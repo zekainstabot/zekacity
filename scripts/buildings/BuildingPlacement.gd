@@ -14,7 +14,9 @@ func can_place_building(
 	placed_buildings,
 	footprints,
 	land_system,
-	road_system
+	road_system,
+	mountain_system = null,
+	forest_system = null
 ):
 	if (
 		footprints == null
@@ -107,5 +109,14 @@ func get_placement_error(
 
 			if tile in existing_tiles:
 				return "BUILDING_OCCUPIED"
+
+	# Terrain checks run after the common footprint, land, road, and overlap
+	# checks to preserve the existing placement-error priority.
+	for tile in new_tiles:
+		if mountain_system != null and mountain_system.is_grid_blocked(tile):
+			return "MOUNTAIN_OCCUPIED"
+
+		if forest_system != null and forest_system.is_grid_blocked(tile):
+			return "FOREST_OCCUPIED"
 
 	return "OK"
