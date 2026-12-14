@@ -531,31 +531,17 @@ func _draw():
 
 
 func _get_building_placement_error(building_id, origin):
-	var road_system = get_node_or_null("../RoadSystem")
-	var mountain_system = get_node_or_null("../MountainSystem")
-	var forest_system = get_node_or_null("../ForestSystem")
-
-	var error = building_placement.get_placement_error(
+	return building_placement.get_placement_error(
 		building_id,
 		origin,
 		grid_size,
 		placed_buildings,
 		building_footprints,
 		land_system,
-		road_system
+		get_node_or_null("../RoadSystem"),
+		get_node_or_null("../MountainSystem"),
+		get_node_or_null("../ForestSystem")
 	)
-
-	if error != "OK":
-		return error
-
-	for tile in building_footprints.get_occupied_tiles(building_id, origin):
-		if mountain_system != null and mountain_system.is_grid_blocked(tile):
-			return "MOUNTAIN_OCCUPIED"
-
-		if forest_system != null and forest_system.is_grid_blocked(tile):
-			return "FOREST_OCCUPIED"
-
-	return "OK"
 
 
 func _draw_building_placement_preview(center):
