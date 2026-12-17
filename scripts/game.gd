@@ -1044,12 +1044,20 @@ func _draw_bulldozer():
     draw_circle(Vector2(x + BULLDOZER_LENGTH - 12.0, floor_y - 42.0), 9.0, Color(1.0, 0.76, 0.2, lamp_pulse))
 
 func _crossed_cave_gate(previous_pos, current_pos):
-    if previous_pos.y > CAVE_GATE_Y or current_pos.y < CAVE_GATE_Y:
+    # Detect the rock crossing the same sloped segment that is drawn at the cave mouth.
+    var gate_start = Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y)
+    var gate_end = Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y + 5.0)
+    var gate_slope = (gate_end.y - gate_start.y) / max(gate_end.x - gate_start.x, 0.001)
+    var previous_gate_y = gate_start.y + (previous_pos.x - gate_start.x) * gate_slope
+    var current_gate_y = gate_start.y + (current_pos.x - gate_start.x) * gate_slope
+    var previous_side = previous_pos.y - previous_gate_y
+    var current_side = current_pos.y - current_gate_y
+    if previous_side > 0.0 or current_side < 0.0:
         return false
-    var dy = current_pos.y - previous_pos.y
-    if abs(dy) < 0.001:
+    var side_change = current_side - previous_side
+    if abs(side_change) < 0.001:
         return false
-    var t = clamp((CAVE_GATE_Y - previous_pos.y) / dy, 0.0, 1.0)
+    var t = clamp(-previous_side / side_change, 0.0, 1.0)
     var crossing_x = lerp(previous_pos.x, current_pos.x, t)
     return crossing_x >= CAVE_GATE_FROM_X and crossing_x <= CAVE_GATE_TO_X
 
