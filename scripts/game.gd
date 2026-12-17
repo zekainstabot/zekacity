@@ -291,7 +291,7 @@ func _assign_spawner_robot():
     bot["state"] = "spawner"
     bot["target"] = -1
     bot["carried"] = false
-    bot["pos"] = Vector2(680 + (spawner_assigned_robots % 6) * 21, 178)
+    bot["pos"] = Vector2(820 + (spawner_assigned_robots % 6) * 24, 178)
     robots[available_robot_index] = bot
     spawner_assigned_robots += 1
     hint_label.text = "ربات به اسپاونر اضافه شد؛ سرعت تولید ۲۰٪ افزایش یافت."
