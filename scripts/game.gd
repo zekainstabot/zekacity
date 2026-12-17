@@ -419,7 +419,7 @@ func _refresh_ui():
         return
     hud_label.text = "سنگ: %d     زکا کوین: %d     ربات: %d/%d     سنگ‌های زمین: %d     وارد غار: %d" % [currency_stone, zeka_coins, robots.size(), capacity, ground_rocks.size(), total_delivered]
     if is_instance_valid(robot_upgrade_info_label):
-        robot_upgrade_info_label.text = "تعداد ربات‌های فعال: %d\nهنوز ارتقایی برای ربات‌ها تعریف نشده؛ بعد از مشخص‌شدن ارتقاها، دکمه‌ها و هزینه‌هایشان در همین پنل اضافه می‌شوند." % robots.size()
+        robot_upgrade_info_label.text = "ربات‌های فعال: %d\n۱) سرعت حرکت — سطح %d\n۲) ارزش سنگ حمل‌شده — سطح %d\n۳) کاهش استراحت کنار دهانه — سطح %d\nهزینه همه ارتقاها با سنگ است؛ قیمت پایه و مقدار اثر هر مرحله هنوز تعیین نشده." % [robots.size(), robot_speed_upgrade_level, robot_rock_value_upgrade_level, robot_rest_upgrade_level]
     if is_instance_valid(robot_cost_label):
         robot_cost_label.text = "قیمت ربات بعدی: %d سنگ     ظرفیت: %d/%d" % [_next_robot_cost(), robots.size(), capacity]
     if is_instance_valid(robot_button):
