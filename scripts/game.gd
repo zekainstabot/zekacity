@@ -116,7 +116,7 @@ func _make_ui():
     bottom.rect_position = Vector2(0, 620)
     bottom.rect_size = Vector2(WORLD_W, 100)
     root.add_child(bottom)
-    _make_button(bottom, "ارتقای ربات‌ها", Rect2(18, 12, 225, 70), "_open_upgrade")
+    _make_button(bottom, "ارتقای اسپاونر", Rect2(18, 12, 225, 70), "_open_upgrade")
     _make_button(bottom, "فروشگاه", Rect2(258, 12, 225, 70), "_open_robot_shop")
     build_button = _make_button(bottom, "ساخت‌وساز", Rect2(498, 5, 245, 82), "_open_build_menu")
     _make_button(bottom, "ریبرث", Rect2(758, 12, 225, 70), "_open_rebirth")
