@@ -15,14 +15,24 @@ const STARTING_GROUND_ROCKS = 15
 const SPAWNER_BUILD_COST = 10
 const STARTING_ROBOT_CAPACITY = 5
 const FIRST_ROBOT_COST = 5
-# Temporary prototype interval; replace when the player specifies the final timing.
 const SPAWNER_INTERVAL_SECONDS = 8.0
+const CAVE_ROCK_FRICTION = 0.86
+const CAVE_ROCK_RESTITUTION = 0.18
+const BULLDOZER_INTERVAL_SECONDS = 120.0
+const BULLDOZER_SPEED = 85.0
+const BULLDOZER_LENGTH = ROCK_RADIUS * 12.0
+const BULLDOZER_BODY_HEIGHT = ROCK_RADIUS * 2.0
+const BULLDOZER_BLADE_HEIGHT = ROCK_RADIUS * 6.0
 
 var currency_stone = STARTING_CURRENCY
 var zeka_coins = 0
 var ground_rocks = []
 var flying_rocks = []
+var cave_rocks = []
 var robots = []
+var bulldozer_active = false
+var bulldozer_x = 218.0
+var bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
 var spawner_built = false
 var spawner_timer = 0.0
 var total_delivered = 0
@@ -53,8 +63,9 @@ func _make_starting_rocks():
         var col = i % 5
         var row = int(i / 5)
         ground_rocks.append({
-            "pos": Vector2(310 + col * 30 + rand_range(-4, 4), 176 - row * 10 + rand_range(-2, 2)),
-            "radius": rand_range(7.0, 10.0)
+            "pos": Vector2(830 + col * 24 + rand_range(-3, 3), 176 - row * 10 + rand_range(-2, 2)),
+            "radius": ROCK_RADIUS,
+            "reserved_by": -1
         })
 
 func _make_ui():
@@ -184,14 +195,16 @@ func _buy_robot():
         return
     currency_stone -= cost
     robots.append({
-        "pos": Vector2(540 + (robots.size() % 3) * 28, 178),
-        "state": "search",
+        "pos": Vector2(220, 405),
+        "state": "idle",
         "target": -1,
         "carried": false,
         "wait": 0.0,
+        "idle_since": OS.get_ticks_msec() / 1000.0,
         "facing": -1.0
     })
-    hint_label.text = "ربات خریداری شد و جمع‌آوری سنگ را شروع می‌کند."
+    hint_label.text = "ربات خریداری شد و از لبه دهانه غار شروع به کار کرد."
+    _assign_idle_robots()
     _refresh_ui()
 
 func _next_robot_cost():
@@ -227,8 +240,11 @@ func _refresh_ui():
 func _process(delta):
     var step = min(delta, 0.04)
     _process_spawner(step)
+    _assign_idle_robots()
     _process_robots(step)
     _process_flying_rocks(step)
+    _process_cave_rocks(step)
+    _process_bulldozer(step)
     _refresh_ui()
     update()
 
@@ -238,10 +254,12 @@ func _process_spawner(delta):
     spawner_timer -= delta
     if spawner_timer <= 0.0:
         ground_rocks.append({
-            "pos": Vector2(740 + rand_range(-28, 28), 178 - rand_range(0, 12)),
-            "radius": rand_range(7.0, 10.0)
+            "pos": Vector2(820 + rand_range(-25, 115), 178 - rand_range(0, 12)),
+            "radius": ROCK_RADIUS,
+            "reserved_by": -1
         })
         spawner_timer = SPAWNER_INTERVAL_SECONDS
+        _assign_idle_robots()
 
 func _process_robots(delta):
     for i in range(robots.size()):
@@ -250,34 +268,27 @@ func _process_robots(delta):
         if bot["wait"] > 0.0:
             robots[i] = bot
             continue
-        if bot["state"] == "search":
-            if ground_rocks.empty():
-                bot["state"] = "idle"
-            else:
-                var nearest = _nearest_ground_rock(bot["pos"])
-                if nearest >= 0:
-                    bot["target"] = nearest
-                    bot["state"] = "to_rock"
-        elif bot["state"] == "idle":
-            if not ground_rocks.empty():
-                bot["state"] = "search"
+        if bot["state"] == "search" or bot["state"] == "idle":
+            bot["state"] = "idle"
         elif bot["state"] == "to_rock":
             var target_index = int(bot["target"])
             if target_index < 0 or target_index >= ground_rocks.size():
-                bot["state"] = "search"
+                bot["state"] = "idle"
+                bot["target"] = -1
+                bot["idle_since"] = OS.get_ticks_msec() / 1000.0
             else:
                 var target_pos = ground_rocks[target_index]["pos"]
                 bot["pos"] = _move_toward(bot["pos"], target_pos + Vector2(0, 4), 105.0 * delta)
                 bot["facing"] = sign(target_pos.x - bot["pos"].x)
                 if bot["pos"].distance_to(target_pos) < 14.0:
                     ground_rocks.remove(target_index)
+                    _adjust_targets_after_removal(target_index)
                     bot["carried"] = true
                     bot["state"] = "to_shaft"
                     bot["target"] = -1
                     bot["wait"] = 0.2
-                    _repair_robot_targets()
         elif bot["state"] == "to_shaft":
-            var shaft_target = Vector2(170, 178)
+            var shaft_target = Vector2(220, 405)
             bot["pos"] = _move_toward(bot["pos"], shaft_target, 115.0 * delta)
             bot["facing"] = -1.0
             if bot["pos"].distance_to(shaft_target) < 18.0:
@@ -292,27 +303,59 @@ func _process_robots(delta):
                 "settled": false
             })
             bot["carried"] = false
-            bot["state"] = "search"
+            bot["state"] = "idle"
+            bot["idle_since"] = OS.get_ticks_msec() / 1000.0
             bot["wait"] = 0.35
         robots[i] = bot
 
-func _nearest_ground_rock(from_pos):
-    var best_index = -1
-    var best_distance = 1.0e20
+func _assign_idle_robots():
+    var free_robots = []
+    var free_rocks = []
+    for i in range(robots.size()):
+        if robots[i]["state"] == "idle" or robots[i]["state"] == "search":
+            free_robots.append(i)
     for i in range(ground_rocks.size()):
-        var distance = from_pos.distance_squared_to(ground_rocks[i]["pos"])
-        if distance < best_distance:
-            best_distance = distance
-            best_index = i
-    return best_index
+        if int(ground_rocks[i].get("reserved_by", -1)) < 0:
+            free_rocks.append(i)
 
-func _repair_robot_targets():
+    # Assign the nearest available robot/rock pair; an occupied rock cannot be claimed twice.
+    while not free_robots.empty() and not free_rocks.empty():
+        var best_robot = -1
+        var best_rock = -1
+        var best_distance = 1.0e20
+        var best_idle_time = 1.0e20
+        for ri in free_robots:
+            var bot = robots[ri]
+            for rock_index in free_rocks:
+                var distance = bot["pos"].distance_squared_to(ground_rocks[rock_index]["pos"])
+                var idle_time = float(bot.get("idle_since", 0.0))
+                if distance < best_distance or (abs(distance - best_distance) < 0.001 and idle_time < best_idle_time):
+                    best_distance = distance
+                    best_idle_time = idle_time
+                    best_robot = ri
+                    best_rock = rock_index
+        if best_robot < 0 or best_rock < 0:
+            break
+        var assigned_bot = robots[best_robot]
+        assigned_bot["target"] = best_rock
+        assigned_bot["state"] = "to_rock"
+        assigned_bot["idle_since"] = 0.0
+        robots[best_robot] = assigned_bot
+        ground_rocks[best_rock]["reserved_by"] = best_robot
+        free_robots.erase(best_robot)
+        free_rocks.erase(best_rock)
+
+func _adjust_targets_after_removal(removed_index):
     for i in range(robots.size()):
         var bot = robots[i]
         if bot["state"] == "to_rock":
-            bot["state"] = "search"
-            bot["target"] = -1
-            robots[i] = bot
+            if int(bot["target"]) > removed_index:
+                bot["target"] = int(bot["target"]) - 1
+            elif int(bot["target"]) == removed_index:
+                bot["target"] = -1
+                bot["state"] = "idle"
+                bot["idle_since"] = OS.get_ticks_msec() / 1000.0
+        robots[i] = bot
 
 func _move_toward(from_pos, to_pos, distance):
     var offset = to_pos - from_pos
@@ -332,12 +375,144 @@ func _process_flying_rocks(delta):
             rock["accepted"] = true
             total_delivered += 1
             currency_stone += 1
-            hint_label.text = "سنگ با موفقیت وارد غار شد؛ ۱ سنگ دریافت کردی."
-        if rock["pos"].y + rock["radius"] >= CAVE_FLOOR:
-            rock["pos"].y = CAVE_FLOOR - rock["radius"]
-            rock["vel"] = Vector2.ZERO
+            hint_label.text = "سنگ وارد دهانه غار شد؛ ۱ سنگ دریافت کردی."
+            # After crossing the gate, this rock joins the shared cave physics simulation.
+            cave_rocks.append({
+                "pos": rock["pos"],
+                "vel": rock["vel"],
+                "radius": ROCK_RADIUS
+            })
             rock["settled"] = true
+            flying_rocks[i] = rock
+            continue
         flying_rocks[i] = rock
+
+
+func _process_cave_rocks(delta):
+    # Fixed substeps reduce tunnelling and keep the rock pile stable at ordinary play speeds.
+    var substeps = 2
+    var step = delta / float(substeps)
+    for substep in range(substeps):
+        for i in range(cave_rocks.size()):
+            var rock = cave_rocks[i]
+            rock["vel"].y += GRAVITY * step
+            rock["pos"] += rock["vel"] * step
+            if rock["pos"].y + ROCK_RADIUS > CAVE_FLOOR:
+                rock["pos"].y = CAVE_FLOOR - ROCK_RADIUS
+                if abs(rock["vel"].y) > 22.0:
+                    rock["vel"].y = -rock["vel"].y * CAVE_ROCK_RESTITUTION
+                else:
+                    rock["vel"].y = 0.0
+                rock["vel"].x *= CAVE_ROCK_FRICTION
+            if rock["pos"].x - ROCK_RADIUS < 226.0:
+                rock["pos"].x = 226.0 + ROCK_RADIUS
+                rock["vel"].x = abs(rock["vel"].x) * 0.25
+            if rock["pos"].x + ROCK_RADIUS > 1276.0:
+                rock["pos"].x = 1276.0 - ROCK_RADIUS
+                rock["vel"].x = -abs(rock["vel"].x) * 0.25
+            cave_rocks[i] = rock
+
+        # Pairwise circle collisions: rocks keep their own weight, bounce gently and roll.
+        for i in range(cave_rocks.size()):
+            for j in range(i + 1, cave_rocks.size()):
+                var a = cave_rocks[i]
+                var b = cave_rocks[j]
+                var offset = b["pos"] - a["pos"]
+                var distance = offset.length()
+                var min_distance = ROCK_RADIUS * 2.0
+                if distance < min_distance:
+                    var normal = Vector2(1, 0)
+                    if distance > 0.001:
+                        normal = offset / distance
+                    var overlap = min_distance - distance
+                    a["pos"] -= normal * overlap * 0.5
+                    b["pos"] += normal * overlap * 0.5
+                    var relative_speed = (b["vel"] - a["vel"]).dot(normal)
+                    if relative_speed < 0.0:
+                        var impulse = -(1.0 + CAVE_ROCK_RESTITUTION) * relative_speed * 0.5
+                        a["vel"] -= normal * impulse
+                        b["vel"] += normal * impulse
+                    cave_rocks[i] = a
+                    cave_rocks[j] = b
+
+        if bulldozer_active:
+            _push_cave_rocks_with_bulldozer(step)
+
+    for i in range(cave_rocks.size()):
+        var rock = cave_rocks[i]
+        rock["vel"].x *= pow(CAVE_ROCK_FRICTION, delta * 8.0)
+        cave_rocks[i] = rock
+
+func _push_cave_rocks_with_bulldozer(delta):
+    var floor_y = CAVE_FLOOR
+    var ramp_start = Vector2(bulldozer_x + BULLDOZER_LENGTH - 30.0, floor_y)
+    var ramp_end = Vector2(bulldozer_x + BULLDOZER_LENGTH, floor_y - BULLDOZER_BLADE_HEIGHT)
+    for i in range(cave_rocks.size()):
+        var rock = cave_rocks[i]
+        var segment = ramp_end - ramp_start
+        var t = clamp((rock["pos"] - ramp_start).dot(segment) / max(segment.length_squared(), 0.001), 0.0, 1.0)
+        var closest = ramp_start + segment * t
+        var offset = rock["pos"] - closest
+        var distance = offset.length()
+        if distance < ROCK_RADIUS:
+            var normal = Vector2(0.65, -0.76)
+            if distance > 0.001:
+                normal = offset / distance
+                if normal.y > -0.15:
+                    normal = Vector2(0.65, -0.76)
+            rock["pos"] += normal * (ROCK_RADIUS - distance + 0.2)
+            rock["vel"].x = max(rock["vel"].x, BULLDOZER_SPEED * 1.15)
+            rock["vel"].y = min(rock["vel"].y, -18.0)
+        # A stone can ride the low body briefly, then fall behind under gravity.
+        var body_top = floor_y - BULLDOZER_BODY_HEIGHT
+        if rock["pos"].x >= bulldozer_x + 8.0 and rock["pos"].x <= bulldozer_x + BULLDOZER_LENGTH - 28.0:
+            if abs((rock["pos"].y + ROCK_RADIUS) - body_top) < 3.0 and rock["vel"].y >= 0.0:
+                rock["pos"].y = body_top - ROCK_RADIUS
+                rock["vel"].y = 0.0
+                rock["vel"].x = BULLDOZER_SPEED
+        cave_rocks[i] = rock
+
+func _process_bulldozer(delta):
+    if not bulldozer_active:
+        bulldozer_timer -= delta
+        if bulldozer_timer <= 0.0:
+            bulldozer_active = true
+            bulldozer_x = 218.0
+        return
+    bulldozer_x += BULLDOZER_SPEED * delta
+    if bulldozer_x > WORLD_W:
+        bulldozer_active = false
+        bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
+
+func _draw_bulldozer():
+    var x = bulldozer_x
+    var floor_y = CAVE_FLOOR
+    # Cartoon bulldozer, six rock diameters long, with a cream/brown/grey palette.
+    draw_rect(Rect2(x, floor_y - 19.0, BULLDOZER_LENGTH, 18.0), Color(0.34, 0.32, 0.29), true)
+    draw_rect(Rect2(x + 8.0, floor_y - 34.0, 70.0, 17.0), Color(0.76, 0.68, 0.52), true)
+    draw_rect(Rect2(x + 8.0, floor_y - 34.0, 70.0, 17.0), Color(0.39, 0.29, 0.20), false, 2.0)
+    draw_rect(Rect2(x + 24.0, floor_y - 50.0, 38.0, 17.0), Color(0.82, 0.74, 0.59), true)
+    draw_rect(Rect2(x + 24.0, floor_y - 50.0, 38.0, 17.0), Color(0.39, 0.29, 0.20), false, 2.0)
+    draw_circle(Vector2(x + 44.0, floor_y - 42.0), 5.0, Color(0.22, 0.24, 0.24))
+    # Three-rock-heights blade, angled so rocks can roll up and over it.
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(x + BULLDOZER_LENGTH - 30.0, floor_y),
+        Vector2(x + BULLDOZER_LENGTH, floor_y - BULLDOZER_BLADE_HEIGHT),
+        Vector2(x + BULLDOZER_LENGTH, floor_y - 2.0),
+        Vector2(x + BULLDOZER_LENGTH - 30.0, floor_y)
+    ]), Color(0.49, 0.48, 0.44))
+    draw_polyline(PoolVector2Array([
+        Vector2(x + BULLDOZER_LENGTH - 30.0, floor_y),
+        Vector2(x + BULLDOZER_LENGTH, floor_y - BULLDOZER_BLADE_HEIGHT),
+        Vector2(x + BULLDOZER_LENGTH, floor_y - 2.0)
+    ]), Color(0.25, 0.25, 0.24), 3.0)
+    # Continuous tracks.
+    draw_rect(Rect2(x + 4.0, floor_y - 20.0, BULLDOZER_LENGTH - 4.0, 18.0), Color(0.25, 0.26, 0.26), false, 3.0)
+    for track_x in range(int(x + 12.0), int(x + BULLDOZER_LENGTH - 4.0), 13):
+        draw_line(Vector2(track_x, floor_y - 19.0), Vector2(track_x + 6.0, floor_y - 3.0), Color(0.58, 0.57, 0.52), 2.0)
+    # Always-on yellow headlamp.
+    draw_circle(Vector2(x + BULLDOZER_LENGTH - 12.0, floor_y - 42.0), 5.0, Color(1.0, 0.78, 0.22))
+    draw_circle(Vector2(x + BULLDOZER_LENGTH - 12.0, floor_y - 42.0), 9.0, Color(1.0, 0.76, 0.2, 0.12))
 
 func _crossed_cave_gate(previous_pos, current_pos):
     if previous_pos.y > CAVE_GATE_Y or current_pos.y < CAVE_GATE_Y:
@@ -390,7 +565,12 @@ func _draw():
     for rock in ground_rocks:
         _draw_rock(rock["pos"], rock["radius"])
     for rock in flying_rocks:
+        if not rock["settled"]:
+            _draw_rock(rock["pos"], rock["radius"])
+    for rock in cave_rocks:
         _draw_rock(rock["pos"], rock["radius"])
+    if bulldozer_active:
+        _draw_bulldozer()
     for bot in robots:
         _draw_robot(bot)
 
