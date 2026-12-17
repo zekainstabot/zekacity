@@ -1044,20 +1044,13 @@ func _draw_bulldozer():
     draw_circle(Vector2(x + BULLDOZER_LENGTH - 12.0, floor_y - 42.0), 9.0, Color(1.0, 0.76, 0.2, lamp_pulse))
 
 func _crossed_cave_gate(previous_pos, current_pos):
-    # Detect the rock crossing the same sloped segment that is drawn at the cave mouth.
-    var gate_start = Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y)
-    var gate_end = Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y + 5.0)
-    var gate_slope = (gate_end.y - gate_start.y) / max(gate_end.x - gate_start.x, 0.001)
-    var previous_gate_y = gate_start.y + (previous_pos.x - gate_start.x) * gate_slope
-    var current_gate_y = gate_start.y + (current_pos.x - gate_start.x) * gate_slope
-    var previous_side = previous_pos.y - previous_gate_y
-    var current_side = current_pos.y - current_gate_y
-    if previous_side > 0.0 or current_side < 0.0:
+    # The cave entrance is a straight horizontal line.
+    if previous_pos.y > CAVE_GATE_Y or current_pos.y < CAVE_GATE_Y:
         return false
-    var side_change = current_side - previous_side
-    if abs(side_change) < 0.001:
+    var dy = current_pos.y - previous_pos.y
+    if abs(dy) < 0.001:
         return false
-    var t = clamp(-previous_side / side_change, 0.0, 1.0)
+    var t = clamp((CAVE_GATE_Y - previous_pos.y) / dy, 0.0, 1.0)
     var crossing_x = lerp(previous_pos.x, current_pos.x, t)
     return crossing_x >= CAVE_GATE_FROM_X and crossing_x <= CAVE_GATE_TO_X
 
@@ -1087,7 +1080,7 @@ func _draw():
         Vector2(610, 430), Vector2(735, 448), Vector2(860, 418), Vector2(1000, 445),
         Vector2(1130, 420), Vector2(1280, 450)
     ]), Color(0.25, 0.23, 0.21), 5.0)
-    draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y + 5), Color(0.88, 0.66, 0.30, 0.95), 4.0)
+    draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y), Color(0.88, 0.66, 0.30, 0.95), 4.0)
     draw_circle(Vector2(270, 475), 118.0, Color(0.22, 0.16, 0.09, 0.10))
     draw_line(Vector2(0, CAVE_FLOOR), Vector2(WORLD_W, CAVE_FLOOR), Color(0.17, 0.16, 0.15), 3.0)
 
