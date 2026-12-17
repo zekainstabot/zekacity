@@ -499,92 +499,100 @@ func _push_cave_rocks_with_bulldozer(delta):
     var blade_start = Vector2(bulldozer_x + BULLDOZER_LENGTH - 30.0, floor_y - 2.0)
     var blade_end = Vector2(bulldozer_x + BULLDOZER_LENGTH, floor_y - BULLDOZER_BLADE_HEIGHT)
     var blade_segment = blade_end - blade_start
-    var body_left = bulldozer_x + 8.0
-    var body_right = bulldozer_x + BULLDOZER_LENGTH - 28.0
-    var body_top = floor_y - BULLDOZER_BODY_HEIGHT
+    var blade_normal_default = Vector2(blade_segment.y, -blade_segment.x).normalized()
+    if blade_normal_default.x < 0.0:
+        blade_normal_default = -blade_normal_default
+
+    # Chassis collision bounds follow the visible lower body, not the track outline.
+    var body_rect = Rect2(
+        bulldozer_x + 8.0,
+        floor_y - 50.0,
+        BULLDOZER_LENGTH - 36.0,
+        48.0
+    )
+    var machine_velocity = Vector2(BULLDOZER_SPEED, 0.0)
 
     for i in range(cave_rocks.size()):
         var rock = cave_rocks[i]
-        # The sloped blade guides rocks upward instead of teleporting them sideways.
-        var t = clamp((rock["pos"] - blade_start).dot(blade_segment) / max(blade_segment.length_squared(), 0.001), 0.0, 1.0)
-        var closest = blade_start + blade_segment * t
-        var offset = rock["pos"] - closest
-        var distance = offset.length()
-        if distance < ROCK_RADIUS:
-            var normal = Vector2(0.65, -0.76)
-            if distance > 0.001:
-                normal = offset / distance
-            if normal.y > -0.12:
-                normal = Vector2(0.65, -0.76)
-            rock["pos"] += normal * (ROCK_RADIUS - distance + 0.15)
-            var into_blade = rock["vel"].dot(normal)
-            if into_blade < 0.0:
-                rock["vel"] -= normal * into_blade * 1.15
-            rock["vel"].x = max(rock["vel"].x, BULLDOZER_SPEED * 0.9)
+        var rock_pos = rock["pos"]
+        var rock_vel = rock["vel"]
 
-        # The low body acts as a platform: rocks can roll across its top and fall behind.
-        if rock["pos"].x >= body_left and rock["pos"].x <= body_right:
-            if rock["pos"].y + ROCK_RADIUS > body_top and rock["pos"].y < floor_y:
-                rock["pos"].y = body_top - ROCK_RADIUS
-                if rock["vel"].y > 0.0:
-                    rock["vel"].y = -rock["vel"].y * CAVE_ROCK_RESTITUTION
-                rock["vel"].x = max(rock["vel"].x, BULLDOZER_SPEED * 0.75)
+        # Resolve contact with the sloped front blade as a moving surface.
+        var projection = clamp(
+            (rock_pos - blade_start).dot(blade_segment) / max(blade_segment.length_squared(), 0.001),
+            0.0,
+            1.0
+        )
+        var blade_point = blade_start + blade_segment * projection
+        var blade_offset = rock_pos - blade_point
+        var blade_distance = blade_offset.length()
+        if blade_distance < ROCK_RADIUS and rock_pos.x >= blade_start.x - ROCK_RADIUS:
+            var blade_normal = blade_normal_default
+            if blade_distance > 0.001:
+                blade_normal = blade_offset / blade_distance
+                if blade_normal.x < 0.0:
+                    blade_normal = blade_normal_default
+            var blade_overlap = ROCK_RADIUS - blade_distance
+            rock_pos += blade_normal * (blade_overlap + 0.05)
 
-        # Keep the rear face solid so a rock cannot pass through the moving chassis.
-        var rear_face = bulldozer_x + 6.0
-        if rock["pos"].x + ROCK_RADIUS > rear_face and rock["pos"].x < body_left + 2.0:
-            if rock["pos"].y > body_top and rock["pos"].y < floor_y - ROCK_RADIUS:
-                rock["pos"].x = rear_face - ROCK_RADIUS
-                rock["vel"].x = min(rock["vel"].x, -BULLDOZER_SPEED * 0.15)
+            var blade_relative_velocity = rock_vel - machine_velocity
+            var blade_normal_speed = blade_relative_velocity.dot(blade_normal)
+            if blade_normal_speed < 0.0:
+                # A small restitution gives a natural bump; the blade's motion supplies the push.
+                blade_relative_velocity -= blade_normal * ((1.0 + CAVE_ROCK_RESTITUTION) * blade_normal_speed)
+                var blade_tangent = Vector2(-blade_normal.y, blade_normal.x)
+                var tangent_speed = blade_relative_velocity.dot(blade_tangent)
+                blade_relative_velocity -= blade_tangent * tangent_speed * 0.10
+                rock_vel = blade_relative_velocity + machine_velocity
+
+        # Resolve the chassis as a solid moving rectangle. Rocks may contact its side
+        # or land on its top, then continue moving and can roll off the rear.
+        var nearest = Vector2(
+            clamp(rock_pos.x, body_rect.position.x, body_rect.position.x + body_rect.size.x),
+            clamp(rock_pos.y, body_rect.position.y, body_rect.position.y + body_rect.size.y)
+        )
+        var body_offset = rock_pos - nearest
+        var body_distance = body_offset.length()
+        if body_distance < ROCK_RADIUS:
+            var body_normal = Vector2(0.0, -1.0)
+            var body_overlap = ROCK_RADIUS - body_distance
+            if body_distance > 0.001:
+                body_normal = body_offset / body_distance
+            else:
+                # If the center is inside the rectangle, push it out through the nearest face.
+                var distances = [
+                    rock_pos.x - body_rect.position.x,
+                    body_rect.position.x + body_rect.size.x - rock_pos.x,
+                    rock_pos.y - body_rect.position.y,
+                    body_rect.position.y + body_rect.size.y - rock_pos.y
+                ]
+                var face = 0
+                for face_index in range(1, distances.size()):
+                    if distances[face_index] < distances[face]:
+                        face = face_index
+                if face == 0:
+                    body_normal = Vector2(-1.0, 0.0)
+                elif face == 1:
+                    body_normal = Vector2(1.0, 0.0)
+                elif face == 2:
+                    body_normal = Vector2(0.0, -1.0)
+                else:
+                    body_normal = Vector2(0.0, 1.0)
+                body_overlap = ROCK_RADIUS + distances[face]
+            rock_pos += body_normal * (body_overlap + 0.05)
+
+            var body_relative_velocity = rock_vel - machine_velocity
+            var body_normal_speed = body_relative_velocity.dot(body_normal)
+            if body_normal_speed < 0.0:
+                body_relative_velocity -= body_normal * ((1.0 + CAVE_ROCK_RESTITUTION) * body_normal_speed)
+                var body_tangent = Vector2(-body_normal.y, body_normal.x)
+                var body_tangent_speed = body_relative_velocity.dot(body_tangent)
+                body_relative_velocity -= body_tangent * body_tangent_speed * 0.08
+                rock_vel = body_relative_velocity + machine_velocity
+
+        rock["pos"] = rock_pos
+        rock["vel"] = rock_vel
         cave_rocks[i] = rock
-
-func _process_bulldozer(delta):
-    if not bulldozer_active:
-        bulldozer_timer -= delta
-        if bulldozer_timer <= 0.0:
-            bulldozer_active = true
-            bulldozer_x = 218.0
-        return
-    bulldozer_x += BULLDOZER_SPEED * delta
-    if bulldozer_x > WORLD_W:
-        bulldozer_active = false
-        bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
-
-
-func _setup_bulldozer_audio():
-    var motor_stream = AudioStreamGenerator.new()
-    motor_stream.mix_rate = 22050
-    motor_stream.buffer_length = 0.25
-    bulldozer_audio_player = AudioStreamPlayer.new()
-    bulldozer_audio_player.stream = motor_stream
-    bulldozer_audio_player.volume_db = -19.0
-    add_child(bulldozer_audio_player)
-
-func _update_bulldozer_audio():
-    if not bulldozer_active:
-        if is_instance_valid(bulldozer_audio_player) and bulldozer_audio_player.playing:
-            bulldozer_audio_player.stop()
-        bulldozer_audio_playback = null
-        return
-    if not bulldozer_audio_player.playing:
-        bulldozer_audio_player.play()
-        bulldozer_audio_playback = bulldozer_audio_player.get_stream_playback()
-    if bulldozer_audio_playback == null:
-        return
-    var frames = min(bulldozer_audio_playback.get_frames_available(), 512)
-    if frames <= 0:
-        return
-    var samples = PoolVector2Array()
-    samples.resize(frames)
-    for i in range(frames):
-        var motor = sin(bulldozer_audio_phase) * 0.055
-        var mechanical = sin(bulldozer_audio_phase * 2.0) * 0.018
-        var sample = motor + mechanical
-        samples[i] = Vector2(sample, sample)
-        bulldozer_audio_phase += 6.28318530718 * 58.0 / 22050.0
-        if bulldozer_audio_phase >= 6.28318530718:
-            bulldozer_audio_phase -= 6.28318530718
-    bulldozer_audio_playback.push_buffer(samples)
 
 func _draw_bulldozer():
     var x = bulldozer_x
