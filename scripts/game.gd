@@ -412,28 +412,49 @@ func _process_cave_rocks(delta):
                 rock["vel"].x = -abs(rock["vel"].x) * 0.25
             cave_rocks[i] = rock
 
-        # Pairwise circle collisions: rocks keep their own weight, bounce gently and roll.
+        # Spatial buckets avoid testing every rock against every other rock.
+        var buckets = {}
+        var cell_size = ROCK_RADIUS * 2.2
+        for rock_index in range(cave_rocks.size()):
+            var cell_x = int(floor(cave_rocks[rock_index]["pos"].x / cell_size))
+            var cell_y = int(floor(cave_rocks[rock_index]["pos"].y / cell_size))
+            var cell_key = str(cell_x) + ":" + str(cell_y)
+            if not buckets.has(cell_key):
+                buckets[cell_key] = []
+            var cell_items = buckets[cell_key]
+            cell_items.append(rock_index)
+            buckets[cell_key] = cell_items
+
         for i in range(cave_rocks.size()):
-            for j in range(i + 1, cave_rocks.size()):
-                var a = cave_rocks[i]
-                var b = cave_rocks[j]
-                var offset = b["pos"] - a["pos"]
-                var distance = offset.length()
-                var min_distance = ROCK_RADIUS * 2.0
-                if distance < min_distance:
-                    var normal = Vector2(1, 0)
-                    if distance > 0.001:
-                        normal = offset / distance
-                    var overlap = min_distance - distance
-                    a["pos"] -= normal * overlap * 0.5
-                    b["pos"] += normal * overlap * 0.5
-                    var relative_speed = (b["vel"] - a["vel"]).dot(normal)
-                    if relative_speed < 0.0:
-                        var impulse = -(1.0 + CAVE_ROCK_RESTITUTION) * relative_speed * 0.5
-                        a["vel"] -= normal * impulse
-                        b["vel"] += normal * impulse
-                    cave_rocks[i] = a
-                    cave_rocks[j] = b
+            var a = cave_rocks[i]
+            var cell_x = int(floor(a["pos"].x / cell_size))
+            var cell_y = int(floor(a["pos"].y / cell_size))
+            for offset_x in range(-1, 2):
+                for offset_y in range(-1, 2):
+                    var cell_key = str(cell_x + offset_x) + ":" + str(cell_y + offset_y)
+                    if not buckets.has(cell_key):
+                        continue
+                    for j in buckets[cell_key]:
+                        if j <= i:
+                            continue
+                        var b = cave_rocks[j]
+                        var offset = b["pos"] - a["pos"]
+                        var distance = offset.length()
+                        var min_distance = ROCK_RADIUS * 2.0
+                        if distance < min_distance:
+                            var normal = Vector2(1, 0)
+                            if distance > 0.001:
+                                normal = offset / distance
+                            var overlap = min_distance - distance
+                            a["pos"] -= normal * overlap * 0.5
+                            b["pos"] += normal * overlap * 0.5
+                            var relative_speed = (b["vel"] - a["vel"]).dot(normal)
+                            if relative_speed < 0.0:
+                                var impulse = -(1.0 + CAVE_ROCK_RESTITUTION) * relative_speed * 0.5
+                                a["vel"] -= normal * impulse
+                                b["vel"] += normal * impulse
+                            cave_rocks[j] = b
+            cave_rocks[i] = a
 
         if bulldozer_active:
             _push_cave_rocks_with_bulldozer(step)
