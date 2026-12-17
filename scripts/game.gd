@@ -8,15 +8,23 @@ const HOLE_X_MIN = 72.0
 const HOLE_X_MAX = 184.0
 const GRAVITY = 820.0
 const ROCK_RADIUS = 9.0
+const CAVE_GATE_FROM_X = 218.0
+const CAVE_GATE_TO_X = 318.0
+const CAVE_GATE_Y = 423.0
+# Reward value intentionally left at zero until the game economy is designed.
+const ROCK_REWARD = 0
 
 var rocks = []
 var held = false
 var hold_start = Vector2()
 var hold_now = Vector2()
 var thrown_count = 0
+var accepted_count = 0
+var money = 0
 var filled_amount = 0.0
 var score_label
 var hint_label
+var money_label
 var last_time = 0.0
 
 func _ready():
@@ -36,8 +44,13 @@ func _make_ui():
     hint_label = Label.new()
     hint_label.rect_position = Vector2(24, 48)
     hint_label.add_color_override("font_color", Color(0.78, 0.77, 0.69))
-    hint_label.text = "از روی سنگ‌های کوچک بکش و به سمت دهانه رها کن"
+    hint_label.text = "سنگ را به سمت خط ورودی غار پرتاب کن"
     layer.add_child(hint_label)
+    money_label = Label.new()
+    money_label.rect_position = Vector2(1030, 18)
+    money_label.add_color_override("font_color", Color(0.95, 0.82, 0.48))
+    money_label.text = "پول: بعداً تعیین می‌شود"
+    layer.add_child(money_label)
 
 func _input(event):
     if event is InputEventMouseButton and event.button_index == BUTTON_LEFT:
@@ -79,7 +92,8 @@ func _release_throw(point):
         "vel": impulse,
         "radius": ROCK_RADIUS + rand_range(-1.5, 1.5),
         "settled": false,
-        "age": 0.0
+        "age": 0.0,
+        "accepted": false
     }
     rocks.append(rock)
     thrown_count += 1
@@ -94,9 +108,19 @@ func _process(delta):
         if rock["settled"]:
             continue
         rock["age"] += step
+        var previous_pos = rock["pos"]
         rock["vel"].y += GRAVITY * step
         rock["pos"] += rock["vel"] * step
 
+        # The thin cave-mouth line is the scoring gate. Only rocks crossing it count.
+        if not rock["accepted"] and _crossed_cave_gate(previous_pos, rock["pos"]):
+            rock["accepted"] = true
+            accepted_count += 1
+            money += ROCK_REWARD
+            score_label.text = "سنگ‌های واردشده به غار: " + str(accepted_count)
+            money_label.text = "پول: بعداً تعیین می‌شود"
+            hint_label.text = "سنگ وارد غار شد!"
+        
         # The unbroken surface blocks stones; the opening at the far left remains passable.
         if rock["pos"].y + rock["radius"] > SURFACE_Y and rock["pos"].x > HOLE_X_MAX:
             rock["pos"].y = SURFACE_Y - rock["radius"]
@@ -146,6 +170,16 @@ func _process(delta):
 
     update()
 
+func _crossed_cave_gate(previous_pos, current_pos):
+    if previous_pos.y > CAVE_GATE_Y or current_pos.y < CAVE_GATE_Y:
+        return false
+    var dx = current_pos.x - previous_pos.x
+    var t = 0.0
+    if abs(dx) > 0.001:
+        t = clamp((CAVE_GATE_FROM_X - previous_pos.x) / dx, 0.0, 1.0)
+    var crossing_x = lerp(previous_pos.x, current_pos.x, t)
+    return crossing_x >= CAVE_GATE_FROM_X and crossing_x <= CAVE_GATE_TO_X
+
 func _pile_height_at(x, ignore_index):
     var height = CAVE_FLOOR
     for j in range(rocks.size()):
@@ -190,6 +224,10 @@ func _draw():
         Vector2(860, 418), Vector2(1000, 445), Vector2(1130, 420),
         Vector2(1280, 450)
     ]), Color(0.25, 0.23, 0.21), 5.0)
+
+    # Thin, visible scoring line at the cave mouth.
+    draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y + 5), Color(0.88, 0.66, 0.30, 0.95), 4.0)
+    draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y - 4), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y + 1), Color(0.95, 0.78, 0.45, 0.25), 10.0)
 
     # Stalactites and rock strata.
     for k in range(10):
