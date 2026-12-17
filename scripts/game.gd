@@ -489,6 +489,7 @@ func _remove_spawner_robot():
         return
     for i in range(robots.size() - 1, -1, -1):
         var bot = robots[i]
+        bot["throw_anim"] = max(0.0, float(bot.get("throw_anim", 0.0)) - delta)
         if bot.get("state", "") == "spawner":
             bot["state"] = "idle"
             bot["target"] = -1
@@ -773,8 +774,10 @@ func _process_robots(delta):
                 bot["state"] = "throw"
                 bot["wait"] = 0.0
         elif bot["state"] == "throw":
+            bot["facing"] = 1.0
+            bot["throw_anim"] = 0.16
             flying_rocks.append({
-                "pos": bot["pos"] + Vector2(13, -17),
+                "pos": bot["pos"] + Vector2(24, -12),
                 "vel": Vector2(100, 250),
                 "radius": ROCK_RADIUS,
                 "accepted": false,
@@ -1297,9 +1300,13 @@ func _draw_robot(bot):
     draw_circle(base + Vector2(3, -11), 1.4, Color(0.70, 0.89, 0.83))
     # One mechanical arm carries the rock visibly above the gripper.
     var arm_start = base + Vector2(8.0 * facing, 3)
-    var arm_end = base + Vector2(13.0 * facing, -7)
+    var arm_reach = 13.0
+    var throw_progress = clamp(float(bot.get("throw_anim", 0.0)) / 0.16, 0.0, 1.0)
+    if throw_progress > 0.0:
+        arm_reach = lerp(24.0, 13.0, 1.0 - throw_progress)
+    var arm_end = base + Vector2(arm_reach * facing, lerp(-12.0, -7.0, 1.0 - throw_progress))
     draw_line(arm_start, arm_end, Color(0.72, 0.66, 0.53), 3.0)
     draw_circle(arm_end, 2.5, Color(0.18, 0.22, 0.22))
-    if bot["carried"]:
+    if bot["carried"] and throw_progress <= 0.0:
         draw_circle(base + Vector2(15.0 * facing, -18), 6.5, Color(0.43, 0.43, 0.40))
         draw_circle(base + Vector2(13.0 * facing, -20), 2.0, Color(0.62, 0.60, 0.55))
