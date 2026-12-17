@@ -25,7 +25,8 @@ const ROBOT_COST_GROWTH = 1.6
 const ROBOT_CAPACITY_UPGRADE_BASE_COST = 25
 const ROBOT_CAPACITY_UPGRADE_COST_GROWTH = 1.6
 const ROBOT_CAPACITY_UPGRADE_STEP = 2
-const ROBOT_THROW_PAUSE_SECONDS = 0.35 # Provisional; later upgrades will reduce this.
+const ROBOT_THROW_PAUSE_SECONDS = 0.35 # Base rest time before shared robot upgrades.
+const ROBOT_UPGRADE_COST_GROWTH = 1.35 # Each next level costs 35% more.
 const SPAWNER_BASE_RATE = 0.5
 const SPAWNER_RATE_PER_UPGRADE = 0.02
 const SPAWNER_UPGRADE_BASE_COST = 7
@@ -71,6 +72,9 @@ var upgrade_panel
 var rebirth_panel
 var robot_upgrade_panel
 var robot_upgrade_info_label
+var robot_speed_upgrade_level = 0
+var robot_rock_value_upgrade_level = 0
+var robot_rest_upgrade_level = 0
 var robot_cost_label
 var robot_capacity_label
 var robot_capacity_upgrade_button
@@ -176,11 +180,11 @@ func _make_ui():
     spawner_remove_robot_button = _make_button(upgrade_panel, "−", Rect2(360, 180, 78, 54), "_remove_spawner_robot")
     _make_button(upgrade_panel, "بستن", Rect2(185, 245, 130, 42), "_close_panels")
 
-    robot_upgrade_panel = _make_panel(root, "ارتقای ربات‌ها", "ارتقاهای اختصاصی ربات‌ها در این بخش قرار می‌گیرند؛ موارد ارتقا را مرحله‌به‌مرحله مشخص می‌کنیم.")
+    robot_upgrade_panel = _make_panel(root, "ارتقای ربات‌ها", "هر ارتقا برای تمام ربات‌ها مشترک است و هزینه خرید آن با سنگ پرداخت می‌شود. قیمت پایه و میزان اثر هر مرحله هنوز باید تعیین شود.")
     robot_upgrade_panel.rect_size = Vector2(500, 300)
     robot_upgrade_info_label = Label.new()
-    robot_upgrade_info_label.rect_position = Vector2(28, 125)
-    robot_upgrade_info_label.rect_size = Vector2(440, 70)
+    robot_upgrade_info_label.rect_position = Vector2(28, 118)
+    robot_upgrade_info_label.rect_size = Vector2(440, 100)
     robot_upgrade_info_label.autowrap = true
     robot_upgrade_info_label.add_color_override("font_color", Color(0.9, 0.85, 0.7))
     robot_upgrade_panel.add_child(robot_upgrade_info_label)
