@@ -291,7 +291,7 @@ func _assign_spawner_robot():
     bot["state"] = "spawner"
     bot["target"] = -1
     bot["carried"] = false
-    bot["pos"] = Vector2(735, 178)
+    bot["pos"] = Vector2(680 + (spawner_assigned_robots % 6) * 21, 178)
     robots[available_robot_index] = bot
     spawner_assigned_robots += 1
     hint_label.text = "ربات به اسپاونر اضافه شد؛ سرعت تولید ۲۰٪ افزایش یافت."
@@ -306,7 +306,7 @@ func _refresh_ui():
     if is_instance_valid(robot_button):
         robot_button.disabled = robots.size() >= capacity or currency_stone < _next_robot_cost()
     if is_instance_valid(spawner_upgrade_info_label):
-        spawner_upgrade_info_label.text = "سرعت فعلی: %.2f سنگ/ثانیه | هر سنگ: %.2f ثانیه | ارتقای بعدی: %d زکا کوین" % [_spawner_rate(), _spawner_interval(), _next_spawner_upgrade_cost()]
+        spawner_upgrade_info_label.text = "سرعت فعلی: %.2f سنگ/ثانیه | هر سنگ: %.2f ثانیه | ارتقای بعدی: %d زکا کوین\nربات‌های اختصاص‌یافته: %d | افزایش سرعت هر ربات: ۲۰٪" % [_spawner_rate(), _spawner_interval(), _next_spawner_upgrade_cost(), spawner_assigned_robots]
     if is_instance_valid(spawner_upgrade_button):
         spawner_upgrade_button.disabled = not spawner_built or zeka_coins < _next_spawner_upgrade_cost()
         spawner_upgrade_button.text = "ارتقای سرعت - %d زکا کوین" % _next_spawner_upgrade_cost()
@@ -314,8 +314,6 @@ func _refresh_ui():
         var available_robots = robots.size() - spawner_assigned_robots
         spawner_robot_button.disabled = not spawner_built or available_robots <= 0
         spawner_robot_button.text = "افزودن ربات (%d آزاد)" % max(0, available_robots)
-    if is_instance_valid(spawner_upgrade_info_label):
-        spawner_upgrade_info_label.text += "\nربات‌های اختصاص‌یافته: %d | افزایش سرعت هر ربات: ۲۰٪" % spawner_assigned_robots
     if is_instance_valid(spawner_button):
         spawner_button.disabled = spawner_built or currency_stone < SPAWNER_BUILD_COST
         if spawner_built:
