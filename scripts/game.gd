@@ -735,6 +735,7 @@ func _process_ground_rocks(delta):
 func _process_robots(delta):
     for i in range(robots.size()):
         var bot = robots[i]
+        bot["throw_anim"] = max(0.0, float(bot.get("throw_anim", 0.0)) - delta)
         if bot.get("state", "") == "spawner":
             robots[i] = bot
             continue
