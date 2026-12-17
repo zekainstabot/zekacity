@@ -431,7 +431,7 @@ func _refresh_ui():
             spawner_button.text = "ساخت اسپاون سنگ - %d سنگ" % SPAWNER_BUILD_COST
     if is_instance_valid(rebirth_button):
         var rebirth_requirement = _next_rebirth_stone_requirement()
-        rebirth_button.text = "ریبرث %d\\n%d سنگ" % [rebirth_count + 1, rebirth_requirement]
+        rebirth_button.text = "ریبرث %d\n%d سنگ" % [rebirth_count + 1, rebirth_requirement]
         if currency_stone >= rebirth_requirement:
             rebirth_button.modulate = Color(1.0, 1.0, 1.0, 1.0)
         else:
