@@ -1,0 +1,30 @@
+name: Godot 3.6 physics checks
+
+on:
+  push:
+    branches:
+      - rock-drop-prototype
+  pull_request:
+    branches:
+      - rock-drop-prototype
+  workflow_dispatch:
+
+jobs:
+  godot-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Godot 3.6
+        uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 3.6.2
+          use-dotnet: false
+          include-templates: false
+
+      - name: Validate project and parse scripts
+        run: godot --no-window --editor --path . --quit
+
+      - name: Run cave physics stress test
+        run: godot --no-window --path . -s tests/physics_stress.gd
