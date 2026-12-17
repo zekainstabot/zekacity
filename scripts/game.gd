@@ -775,7 +775,7 @@ func _process_robots(delta):
                 bot["wait"] = 0.35
         elif bot["state"] == "throw":
             bot["facing"] = 1.0
-            bot["throw_anim"] = 0.16
+            bot["throw_anim"] = 0.06
             flying_rocks.append({
                 "pos": bot["pos"] + Vector2(24, -12),
                 "vel": Vector2(100, 250),
@@ -1301,7 +1301,7 @@ func _draw_robot(bot):
     # One mechanical arm carries the rock visibly above the gripper.
     var arm_start = base + Vector2(8.0 * facing, 3)
     var arm_reach = 13.0
-    var throw_progress = clamp(float(bot.get("throw_anim", 0.0)) / 0.16, 0.0, 1.0)
+    var throw_progress = clamp(float(bot.get("throw_anim", 0.0)) / 0.06, 0.0, 1.0)
     if throw_progress > 0.0:
         arm_reach = lerp(24.0, 13.0, 1.0 - throw_progress)
     var arm_end = base + Vector2(arm_reach * facing, lerp(-12.0, -7.0, 1.0 - throw_progress))
