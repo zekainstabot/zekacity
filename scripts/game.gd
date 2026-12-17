@@ -413,9 +413,6 @@ func _process_cave_rocks(delta):
             if rock["pos"].x - ROCK_RADIUS < 226.0:
                 rock["pos"].x = 226.0 + ROCK_RADIUS
                 rock["vel"].x = abs(rock["vel"].x) * 0.25
-            if rock["pos"].x + ROCK_RADIUS > 1276.0:
-                rock["pos"].x = 1276.0 - ROCK_RADIUS
-                rock["vel"].x = -abs(rock["vel"].x) * 0.25
             cave_rocks[i] = rock
 
         # Spatial buckets avoid testing every rock against every other rock.
@@ -464,6 +461,11 @@ func _process_cave_rocks(delta):
 
         if bulldozer_active:
             _push_cave_rocks_with_bulldozer(step)
+
+        # The right side is an open exit: rocks pushed beyond it are removed.
+        for remove_index in range(cave_rocks.size() - 1, -1, -1):
+            if cave_rocks[remove_index]["pos"].x - ROCK_RADIUS > WORLD_W:
+                cave_rocks.remove(remove_index)
 
     for i in range(cave_rocks.size()):
         var rock = cave_rocks[i]
