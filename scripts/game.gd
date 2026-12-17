@@ -16,7 +16,10 @@ const SPAWNER_BUILD_COST = 10
 const STARTING_ROBOT_CAPACITY = 5
 const FIRST_ROBOT_COST = 5
 const ROBOT_THROW_PAUSE_SECONDS = 0.35 # Provisional; later upgrades will reduce this.
-const SPAWNER_INTERVAL_SECONDS = 2.0
+const SPAWNER_BASE_RATE = 0.5
+const SPAWNER_RATE_PER_UPGRADE = 0.02
+const SPAWNER_UPGRADE_BASE_COST = 7
+const SPAWNER_UPGRADE_COST_GROWTH = 1.35
 const CAVE_ROCK_FRICTION = 0.86
 const CAVE_ROCK_RESTITUTION = 0.18
 const BULLDOZER_INTERVAL_SECONDS = 120.0
@@ -42,6 +45,7 @@ var bulldozer_audio_playback
 var bulldozer_audio_phase = 0.0
 var spawner_built = false
 var spawner_timer = 0.0
+var spawner_upgrade_level = 0
 var total_delivered = 0
 var capacity = STARTING_ROBOT_CAPACITY
 var held_button = ""
@@ -55,6 +59,8 @@ var build_panel
 var upgrade_panel
 var rebirth_panel
 var robot_cost_label
+var spawner_upgrade_info_label
+var spawner_upgrade_button
 var spawner_button
 var last_delta = 0.0
 var cave_roof_points = []
@@ -130,13 +136,15 @@ func _make_ui():
     spawner_button = _make_button(build_panel, "ساخت اسپاون سنگ - ۱۰ سنگ", Rect2(28, 105, 390, 58), "_build_spawner")
     _make_button(build_panel, "بستن", Rect2(270, 174, 150, 48), "_close_panels")
 
-    upgrade_panel = _make_panel(root, "ارتقای ربات‌ها", "ظرفیت اولیه: ۵ ربات | ارتقای ظرفیت با زکا کوین انجام می‌شود.")
-    var upgrade_note = Label.new()
-    upgrade_note.text = "هزینه و مقدار ارتقا هنوز تعیین نشده است."
-    upgrade_note.rect_position = Vector2(28, 105)
-    upgrade_note.add_color_override("font_color", Color(0.9, 0.85, 0.7))
-    upgrade_panel.add_child(upgrade_note)
-    _make_button(upgrade_panel, "بستن", Rect2(270, 174, 150, 48), "_close_panels")
+    upgrade_panel = _make_panel(root, "ارتقای اسپاونر", "هر ارتقا سرعت تولید را ۰٫۰۲ سنگ در ثانیه افزایش می‌دهد. هزینه هر مرحله ۳۵٪ بیشتر می‌شود.")
+    upgrade_panel.rect_size = Vector2(500, 300)
+    spawner_upgrade_info_label = Label.new()
+    spawner_upgrade_info_label.rect_position = Vector2(28, 118)
+    spawner_upgrade_info_label.rect_size = Vector2(440, 48)
+    spawner_upgrade_info_label.add_color_override("font_color", Color(0.9, 0.85, 0.7))
+    upgrade_panel.add_child(spawner_upgrade_info_label)
+    spawner_upgrade_button = _make_button(upgrade_panel, "ارتقای اسپاونر", Rect2(28, 180, 210, 54), "_upgrade_spawner")
+    _make_button(upgrade_panel, "بستن", Rect2(270, 180, 150, 54), "_close_panels")
 
     rebirth_panel = _make_panel(root, "Rebirth", "سیستم ریبرث در بازی وجود خواهد داشت؛ شرایط و پاداش آن هنوز مشخص نشده است.")
     _make_button(rebirth_panel, "بستن", Rect2(270, 130, 150, 48), "_close_panels")
@@ -192,6 +200,7 @@ func _open_build_menu():
 func _open_upgrade():
     _close_panels()
     upgrade_panel.visible = true
+    _refresh_ui()
 
 func _open_rebirth():
     _close_panels()
@@ -235,8 +244,30 @@ func _build_spawner():
         return
     currency_stone -= SPAWNER_BUILD_COST
     spawner_built = true
-    spawner_timer = SPAWNER_INTERVAL_SECONDS
+    spawner_timer = _spawner_interval()
     hint_label.text = "اسپاون سنگ ساخته شد؛ تولید خودکار شروع شد."
+    _refresh_ui()
+
+func _spawner_rate():
+    return SPAWNER_BASE_RATE + SPAWNER_RATE_PER_UPGRADE * spawner_upgrade_level
+
+func _spawner_interval():
+    return 1.0 / _spawner_rate()
+
+func _next_spawner_upgrade_cost():
+    return int(ceil(SPAWNER_UPGRADE_BASE_COST * pow(SPAWNER_UPGRADE_COST_GROWTH, spawner_upgrade_level)))
+
+func _upgrade_spawner():
+    if not spawner_built:
+        hint_label.text = "ابتدا باید اسپاون سنگ را بسازی."
+        return
+    var cost = _next_spawner_upgrade_cost()
+    if zeka_coins < cost:
+        hint_label.text = "زکا کوین کافی برای ارتقای اسپاونر نداری."
+        return
+    zeka_coins -= cost
+    spawner_upgrade_level += 1
+    hint_label.text = "سرعت اسپاونر ارتقا یافت؛ تولید بعدی با سرعت جدید انجام می‌شود."
     _refresh_ui()
 
 func _refresh_ui():
@@ -247,6 +278,11 @@ func _refresh_ui():
         robot_cost_label.text = "قیمت ربات بعدی: %d سنگ     ظرفیت: %d/%d" % [_next_robot_cost(), robots.size(), capacity]
     if is_instance_valid(robot_button):
         robot_button.disabled = robots.size() >= capacity or currency_stone < _next_robot_cost()
+    if is_instance_valid(spawner_upgrade_info_label):
+        spawner_upgrade_info_label.text = "سرعت فعلی: %.2f سنگ/ثانیه | هر سنگ: %.2f ثانیه | ارتقای بعدی: %d زکا کوین" % [_spawner_rate(), _spawner_interval(), _next_spawner_upgrade_cost()]
+    if is_instance_valid(spawner_upgrade_button):
+        spawner_upgrade_button.disabled = not spawner_built or zeka_coins < _next_spawner_upgrade_cost()
+        spawner_upgrade_button.text = "ارتقای اسپاونر - %d زکا کوین" % _next_spawner_upgrade_cost()
     if is_instance_valid(spawner_button):
         spawner_button.disabled = spawner_built or currency_stone < SPAWNER_BUILD_COST
         if spawner_built:
@@ -299,7 +335,7 @@ func _process_spawner(delta):
             "rotation": 0.0,
             "spin": rand_range(-3.0, 3.0)
         })
-        spawner_timer = SPAWNER_INTERVAL_SECONDS
+        spawner_timer = _spawner_interval()
 
 func _process_spawner_rocks(delta):
     for i in range(spawner_falling_rocks.size() - 1, -1, -1):
