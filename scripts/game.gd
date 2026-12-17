@@ -437,7 +437,8 @@ func _refresh_ui():
         else:
             rebirth_button.modulate = Color(0.52, 0.52, 0.52, 1.0)
     if is_instance_valid(spawner_entry_button):
-        spawner_entry_button.visible = not spawner_built and rebirth_count >= SPAWNER_REBIRTH_REQUIREMENT
+        # The building is represented only by its fixed map location, not a duplicate top button.
+        spawner_entry_button.visible = false
 
 func _input(event):
     if event is InputEventMouseButton and event.button_index == BUTTON_LEFT and event.pressed:
@@ -447,14 +448,16 @@ func _input(event):
             get_tree().set_input_as_handled()
             return
         if rebirth_count >= SPAWNER_REBIRTH_REQUIREMENT:
-            var spawner_rect = Rect2(650.0, 80.0, 170.0, 100.0)
+            var spawner_rect = Rect2(650.0, 112.0, 170.0, 65.0)
             if spawner_rect.has_point(event.position):
                 if spawner_built:
                     _close_panels()
                     upgrade_panel.visible = true
                     _refresh_ui()
-                else:
+                elif currency_stone >= SPAWNER_BUILD_COST:
                     _open_build_menu()
+                else:
+                    hint_label.text = "برای ساخت اسپاون سنگ %d سنگ دیگر لازم داری." % (SPAWNER_BUILD_COST - currency_stone)
                 get_tree().set_input_as_handled()
 
 func _process(delta):
