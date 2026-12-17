@@ -299,7 +299,7 @@ func _process_robots(delta):
             bot["facing"] = -1.0
             if bot["pos"].distance_to(shaft_target) < 18.0:
                 bot["state"] = "throw"
-                bot["wait"] = 0.45
+                bot["wait"] = 0.0
         elif bot["state"] == "throw":
             flying_rocks.append({
                 "pos": bot["pos"] + Vector2(13, -17),
@@ -629,10 +629,10 @@ func _draw():
     for rock in flying_rocks:
         if not rock["settled"]:
             _draw_rock(rock["pos"], rock["radius"])
-    for rock in cave_rocks:
-        _draw_rock(rock["pos"], rock["radius"])
     if bulldozer_active:
         _draw_bulldozer()
+    for rock in cave_rocks:
+        _draw_rock(rock["pos"], rock["radius"])
     for bot in robots:
         _draw_robot(bot)
 
