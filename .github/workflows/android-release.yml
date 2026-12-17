@@ -52,7 +52,9 @@ jobs:
           GODOT_BIN="$(find /tmp/godot -type f -name 'Godot_v3.6.2-stable_linux_headless.64' -print -quit)"
           test -n "$GODOT_BIN"
           chmod +x "$GODOT_BIN"
-          echo "$GODOT_BIN" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/godot-bin"
+          ln -sf "$GODOT_BIN" "$RUNNER_TEMP/godot-bin/godot"
+          echo "$RUNNER_TEMP/godot-bin" >> "$GITHUB_PATH"
           curl --fail --location --retry 3 -o /tmp/templates.tpz "https://github.com/godotengine/godot/releases/download/3.6.2-stable/Godot_v3.6.2-stable_export_templates.tpz"
           mkdir -p "$HOME/.local/share/godot/templates/3.6.2.stable"
           unzip -q /tmp/templates.tpz -d /tmp/godot-templates
