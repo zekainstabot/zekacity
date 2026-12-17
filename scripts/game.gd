@@ -499,9 +499,8 @@ func _push_cave_rocks_with_bulldozer(delta):
     var blade_start = Vector2(bulldozer_x + BULLDOZER_LENGTH - 30.0, floor_y - 2.0)
     var blade_end = Vector2(bulldozer_x + BULLDOZER_LENGTH, floor_y - BULLDOZER_BLADE_HEIGHT)
     var blade_segment = blade_end - blade_start
-    var blade_normal_default = Vector2(blade_segment.y, -blade_segment.x).normalized()
-    if blade_normal_default.x < 0.0:
-        blade_normal_default = -blade_normal_default
+    # Bias the contact normal upward so the sloped blade can lift rocks onto the chassis.
+    var blade_normal_default = Vector2(0.65, -0.76).normalized()
 
     # Chassis collision bounds follow the visible lower body, not the track outline.
     var body_rect = Rect2(
