@@ -46,8 +46,8 @@ const SPAWNER_UPGRADE_BASE_COST = 7
 const SPAWNER_UPGRADE_COST_GROWTH = 1.35
 const CAVE_ROCK_FRICTION = 0.86
 const CAVE_ROCK_RESTITUTION = 0.18
-const SURFACE_ROCK_FRICTION = 0.90
-const SURFACE_ROCK_RESTITUTION = 0.22
+const SURFACE_ROCK_FRICTION = 0.84
+const SURFACE_ROCK_RESTITUTION = 0.28
 const BULLDOZER_INTERVAL_SECONDS = 120.0
 const BULLDOZER_EMERGENCY_ROCK_THRESHOLD = 100
 const BULLDOZER_SPEED = 85.0
@@ -666,7 +666,7 @@ func _process_spawner_rocks(delta):
 
 func _process_ground_rocks(delta):
     # Small fixed substeps keep falling stones from tunnelling through the ground or each other.
-    var substeps = 2
+    var substeps = 3
     var step = delta / float(substeps)
     var floor_y = SURFACE_Y - 9.0
     for substep in range(substeps):
