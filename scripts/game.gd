@@ -370,15 +370,13 @@ func _move_toward(from_pos, to_pos, distance):
     return from_pos + offset.normalized() * distance
 
 func _process_flying_rocks(delta):
-    for i in range(flying_rocks.size()):
+    # Iterate backwards so a rock can leave this temporary list as soon as it enters the cave.
+    for i in range(flying_rocks.size() - 1, -1, -1):
         var rock = flying_rocks[i]
-        if rock["settled"]:
-            continue
         var previous = rock["pos"]
         rock["vel"].y += GRAVITY * delta
         rock["pos"] += rock["vel"] * delta
         if not rock["accepted"] and _crossed_cave_gate(previous, rock["pos"]):
-            rock["accepted"] = true
             total_delivered += 1
             currency_stone += 1
             hint_label.text = "سنگ وارد دهانه غار شد؛ ۱ سنگ دریافت کردی."
@@ -388,8 +386,7 @@ func _process_flying_rocks(delta):
                 "vel": rock["vel"],
                 "radius": ROCK_RADIUS
             })
-            rock["settled"] = true
-            flying_rocks[i] = rock
+            flying_rocks.remove(i)
             continue
         flying_rocks[i] = rock
 
