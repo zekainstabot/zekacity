@@ -15,6 +15,11 @@ const STARTING_GROUND_ROCKS = 15
 const SPAWNER_BUILD_COST = 10
 const SPAWNER_ROBOT_CAPACITY = 5
 const STARTING_ROBOT_CAPACITY = 5
+const FIRST_REBIRTH_STONE_REQUIREMENT = 1000
+const REBIRTH_STONE_REQUIREMENT_STEP = 1500
+const FIRST_REBIRTH_ZEKA_REWARD = 20
+const REBIRTH_ZEKA_REWARD_GROWTH = 1.2
+const SPAWNER_REBIRTH_REQUIREMENT = 0
 const FIRST_ROBOT_COST = 5
 const ROBOT_COST_GROWTH = 1.6
 const ROBOT_CAPACITY_UPGRADE_BASE_COST = 25
@@ -68,6 +73,8 @@ var robot_cost_label
 var robot_capacity_label
 var robot_capacity_upgrade_button
 var robot_capacity_upgrade_level = 0
+var rebirth_count = 0
+var rebirth_button
 var spawner_upgrade_info_label
 var spawner_upgrade_button
 var spawner_robot_button
@@ -131,7 +138,7 @@ func _make_ui():
     _make_button(bottom, "ارتقای ربات‌ها", Rect2(18, 12, 225, 70), "_locked_button")
     _make_button(bottom, "فروشگاه", Rect2(258, 12, 225, 70), "_open_robot_shop")
     build_button = _make_button(bottom, "ساخت‌وساز", Rect2(498, 5, 245, 82), "_open_build_menu")
-    _make_button(bottom, "ریبرث", Rect2(758, 12, 225, 70), "_open_rebirth")
+    rebirth_button = _make_button(bottom, "ریبرث", Rect2(758, 12, 225, 70), "_open_rebirth")
     var locked = _make_button(bottom, "🔒 قفل", Rect2(998, 12, 225, 70), "_locked_button")
     locked.disabled = true
 
@@ -222,8 +229,43 @@ func _open_upgrade():
     _locked_button()
 
 func _open_rebirth():
+    var requirement = _next_rebirth_stone_requirement()
+    if currency_stone < requirement:
+        hint_label.text = "منابع کافی نداری؛ %d سنگ دیگر لازم داری." % (requirement - currency_stone)
+        return
+    _perform_rebirth()
+
+func _next_rebirth_stone_requirement():
+    return FIRST_REBIRTH_STONE_REQUIREMENT + REBIRTH_STONE_REQUIREMENT_STEP * rebirth_count
+
+func _next_rebirth_zeka_reward():
+    return int(ceil(FIRST_REBIRTH_ZEKA_REWARD * pow(REBIRTH_ZEKA_REWARD_GROWTH, rebirth_count)))
+
+func _perform_rebirth():
+    var reward = _next_rebirth_zeka_reward()
+    rebirth_count += 1
+    zeka_coins += reward
+    currency_stone = 0
+    robots.clear()
+    ground_rocks.clear()
+    flying_rocks.clear()
+    spawner_falling_rocks.clear()
+    cave_rocks.clear()
+    _make_starting_rocks()
+    spawner_built = false
+    spawner_timer = 0.0
+    spawner_upgrade_level = 0
+    spawner_assigned_robots = 0
+    capacity = STARTING_ROBOT_CAPACITY
+    robot_capacity_upgrade_level = 0
+    total_delivered = 0
+    bulldozer_active = false
+    bulldozer_x = 218.0
+    bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
+    _update_bulldozer_audio()
     _close_panels()
-    rebirth_panel.visible = true
+    hint_label.text = "ریبرث %d انجام شد؛ %d زکا کوین گرفتی." % [rebirth_count, reward]
+    _refresh_ui()
 
 func _locked_button():
     hint_label.text = "این بخش در حال حاضر قفل است."
@@ -385,15 +427,34 @@ func _refresh_ui():
         spawner_button.disabled = spawner_built or currency_stone < SPAWNER_BUILD_COST
         if spawner_built:
             spawner_button.text = "اسپاون سنگ ساخته شده"
+        else:
+            spawner_button.text = "ساخت اسپاون سنگ - %d سنگ" % SPAWNER_BUILD_COST
+    if is_instance_valid(rebirth_button):
+        var rebirth_requirement = _next_rebirth_stone_requirement()
+        rebirth_button.text = "ریبرث %d\\n%d سنگ" % [rebirth_count + 1, rebirth_requirement]
+        if currency_stone >= rebirth_requirement:
+            rebirth_button.modulate = Color(1.0, 1.0, 1.0, 1.0)
+        else:
+            rebirth_button.modulate = Color(0.52, 0.52, 0.52, 1.0)
+    if is_instance_valid(spawner_entry_button):
+        spawner_entry_button.visible = not spawner_built and rebirth_count >= SPAWNER_REBIRTH_REQUIREMENT
 
 func _input(event):
     if event is InputEventMouseButton and event.button_index == BUTTON_LEFT and event.pressed:
-        if spawner_built and upgrade_panel != null:
-            var building_rect = Rect2(665.0, 80.0, 140.0, 100.0)
-            if building_rect.has_point(event.position):
-                _close_panels()
-                upgrade_panel.visible = true
-                _refresh_ui()
+        var robot_house_rect = Rect2(430.0, 80.0, 150.0, 100.0)
+        if robot_house_rect.has_point(event.position):
+            _open_robot_shop()
+            get_tree().set_input_as_handled()
+            return
+        if rebirth_count >= SPAWNER_REBIRTH_REQUIREMENT:
+            var spawner_rect = Rect2(650.0, 80.0, 170.0, 100.0)
+            if spawner_rect.has_point(event.position):
+                if spawner_built:
+                    _close_panels()
+                    upgrade_panel.visible = true
+                    _refresh_ui()
+                else:
+                    _open_build_menu()
                 get_tree().set_input_as_handled()
 
 func _process(delta):
@@ -886,11 +947,17 @@ func _draw():
 
     # Robot workshop and the buildable stone spawner.
     _draw_building(Vector2(505, 145), "ربات‌خانه", Color(0.28, 0.38, 0.43))
-    if spawner_built:
-        _draw_building(Vector2(735, 145), "اسپاون سنگ", Color(0.42, 0.34, 0.22))
-    else:
-        draw_rect(Rect2(650, 112, 170, 65), Color(0.12, 0.14, 0.14, 0.55), true)
-        draw_rect(Rect2(650, 112, 170, 65), Color(0.43, 0.39, 0.29), false, 2.0)
+    if rebirth_count >= SPAWNER_REBIRTH_REQUIREMENT:
+        if spawner_built:
+            _draw_building(Vector2(735, 145), "اسپاون سنگ", Color(0.42, 0.34, 0.22))
+        else:
+            var site_color = Color(0.12, 0.14, 0.14, 0.55)
+            var border_color = Color(0.43, 0.39, 0.29)
+            if currency_stone >= SPAWNER_BUILD_COST:
+                site_color = Color(0.30, 0.36, 0.27, 0.9)
+                border_color = Color(0.76, 0.70, 0.48)
+            draw_rect(Rect2(650, 112, 170, 65), site_color, true)
+            draw_rect(Rect2(650, 112, 170, 65), border_color, false, 2.0)
 
     for rock in ground_rocks:
         _draw_rock(rock["pos"], rock["radius"])
