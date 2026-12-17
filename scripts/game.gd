@@ -107,7 +107,7 @@ func _process(delta):
 
         # Rocks entering the shaft emerge into the cavern and build a visible pile.
         if rock["pos"].y > 405.0:
-            var pile_top = _pile_height_at(rock["pos"].x)
+            var pile_top = _pile_height_at(rock["pos"].x, i)
             if rock["pos"].y + rock["radius"] >= pile_top:
                 rock["pos"].y = pile_top - rock["radius"]
                 rock["vel"] *= 0.18
@@ -146,11 +146,14 @@ func _process(delta):
 
     update()
 
-func _pile_height_at(x):
+func _pile_height_at(x, ignore_index):
     var height = CAVE_FLOOR
-    for rock in rocks:
-        if rock["pos"].y > 405.0 and abs(rock["pos"].x - x) < rock["radius"] + 7.0:
-            height = min(height, rock["pos"].y - rock["radius"] * 0.65)
+    for j in range(rocks.size()):
+        if j == ignore_index:
+            continue
+        var other = rocks[j]
+        if other["pos"].y > 405.0 and abs(other["pos"].x - x) < other["radius"] + 7.0:
+            height = min(height, other["pos"].y - other["radius"] * 0.65)
     return height
 
 func _draw():
