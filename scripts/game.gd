@@ -25,7 +25,17 @@ const ROBOT_COST_GROWTH = 1.6
 const ROBOT_CAPACITY_UPGRADE_BASE_COST = 25
 const ROBOT_CAPACITY_UPGRADE_COST_GROWTH = 1.6
 const ROBOT_CAPACITY_UPGRADE_STEP = 2
-const ROBOT_THROW_PAUSE_SECONDS = 0.35 # Base rest time before shared robot upgrades.
+const ROBOT_BASE_TRAVEL_SECONDS = 6.0
+const ROBOT_MIN_TRAVEL_SECONDS = 2.0
+const ROBOT_BASE_REST_SECONDS = 6.0
+const ROBOT_MIN_REST_SECONDS = 2.0
+const ROBOT_TIME_REDUCTION_PER_LEVEL = 0.02
+const ROBOT_BASE_ROCK_VALUE = 1.0
+const ROBOT_ROCK_VALUE_INCREASE_PER_LEVEL = 0.02
+const ROBOT_MAX_ROCK_VALUE = 10.0
+const ROBOT_REFERENCE_TRIP_DISTANCE = 566.0
+const ROBOT_MAX_UPGRADE_PRICE = 2147483647
+const ROBOT_THROW_PAUSE_SECONDS = ROBOT_BASE_REST_SECONDS
 const ROBOT_UPGRADE_COST_GROWTH = 1.35 # Each next level costs 35% more.
 const ROBOT_SPEED_UPGRADE_BASE_COST = 7
 const ROBOT_ROCK_VALUE_UPGRADE_BASE_COST = 8
@@ -43,7 +53,7 @@ const BULLDOZER_LENGTH = ROCK_RADIUS * 12.0
 const BULLDOZER_BODY_HEIGHT = ROCK_RADIUS * 2.0
 const BULLDOZER_BLADE_HEIGHT = ROCK_RADIUS * 6.0
 
-var currency_stone = STARTING_CURRENCY
+var currency_stone = float(STARTING_CURRENCY)
 var zeka_coins = 0
 var ground_rocks = []
 var flying_rocks = []
@@ -273,7 +283,10 @@ func _perform_rebirth():
     var reward = _next_rebirth_zeka_reward()
     rebirth_count += 1
     zeka_coins += reward
-    currency_stone = 0
+    currency_stone = float(STARTING_CURRENCY)
+    robot_speed_upgrade_level = 0
+    robot_rock_value_upgrade_level = 0
+    robot_rest_upgrade_level = 0
     robots.clear()
     ground_rocks.clear()
     flying_rocks.clear()
@@ -322,6 +335,63 @@ func _buy_robot():
 
 func _next_robot_cost():
     return int(ceil(FIRST_ROBOT_COST * pow(ROBOT_COST_GROWTH, robots.size())))
+
+func _robot_upgrade_price(base_cost, level):
+    return int(min(ceil(float(base_cost) * pow(ROBOT_UPGRADE_COST_GROWTH, level)), float(ROBOT_MAX_UPGRADE_PRICE)))
+
+func _robot_travel_seconds():
+    return max(ROBOT_MIN_TRAVEL_SECONDS, ROBOT_BASE_TRAVEL_SECONDS - ROBOT_TIME_REDUCTION_PER_LEVEL * robot_speed_upgrade_level)
+
+func _robot_rest_seconds():
+    return max(ROBOT_MIN_REST_SECONDS, ROBOT_BASE_REST_SECONDS - ROBOT_TIME_REDUCTION_PER_LEVEL * robot_rest_upgrade_level)
+
+func _robot_move_speed():
+    return ROBOT_REFERENCE_TRIP_DISTANCE / _robot_travel_seconds()
+
+func _robot_rock_value():
+    return min(ROBOT_MAX_ROCK_VALUE, ROBOT_BASE_ROCK_VALUE + ROBOT_ROCK_VALUE_INCREASE_PER_LEVEL * robot_rock_value_upgrade_level)
+
+func _max_robot_speed_or_rest_level():
+    return int(floor((ROBOT_BASE_TRAVEL_SECONDS - ROBOT_MIN_TRAVEL_SECONDS) / ROBOT_TIME_REDUCTION_PER_LEVEL + 0.0001))
+
+func _max_robot_rock_value_level():
+    return int(floor((ROBOT_MAX_ROCK_VALUE - ROBOT_BASE_ROCK_VALUE) / ROBOT_ROCK_VALUE_INCREASE_PER_LEVEL + 0.0001))
+
+func _upgrade_robot_speed():
+    if robot_speed_upgrade_level >= _max_robot_speed_or_rest_level():
+        return
+    var cost = _robot_upgrade_price(ROBOT_SPEED_UPGRADE_BASE_COST, robot_speed_upgrade_level)
+    if currency_stone < cost:
+        hint_label.text = "سنگ کافی برای ارتقای سرعت نداری."
+        return
+    currency_stone -= cost
+    robot_speed_upgrade_level += 1
+    hint_label.text = "سرعت حرکت همه ربات‌ها ارتقا یافت."
+    _refresh_ui()
+
+func _upgrade_robot_rock_value():
+    if robot_rock_value_upgrade_level >= _max_robot_rock_value_level():
+        return
+    var cost = _robot_upgrade_price(ROBOT_ROCK_VALUE_UPGRADE_BASE_COST, robot_rock_value_upgrade_level)
+    if currency_stone < cost:
+        hint_label.text = "سنگ کافی برای ارتقای ارزش سنگ نداری."
+        return
+    currency_stone -= cost
+    robot_rock_value_upgrade_level += 1
+    hint_label.text = "ارزش سنگ تحویلی همه ربات‌ها افزایش یافت."
+    _refresh_ui()
+
+func _upgrade_robot_rest():
+    if robot_rest_upgrade_level >= _max_robot_speed_or_rest_level():
+        return
+    var cost = _robot_upgrade_price(ROBOT_REST_UPGRADE_BASE_COST, robot_rest_upgrade_level)
+    if currency_stone < cost:
+        hint_label.text = "سنگ کافی برای ارتقای استراحت نداری."
+        return
+    currency_stone -= cost
+    robot_rest_upgrade_level += 1
+    hint_label.text = "زمان استراحت همه ربات‌ها کاهش یافت."
+    _refresh_ui()
 
 func _next_robot_capacity_upgrade_cost():
     return int(ceil(ROBOT_CAPACITY_UPGRADE_BASE_COST * pow(ROBOT_CAPACITY_UPGRADE_COST_GROWTH, robot_capacity_upgrade_level)))
@@ -423,12 +493,33 @@ func _remove_spawner_robot():
     _refresh_ui()
 
 
+func _refresh_robot_upgrade_buttons():
+    var levels = [robot_speed_upgrade_level, robot_rock_value_upgrade_level, robot_rest_upgrade_level]
+    var bases = [ROBOT_SPEED_UPGRADE_BASE_COST, ROBOT_ROCK_VALUE_UPGRADE_BASE_COST, ROBOT_REST_UPGRADE_BASE_COST]
+    var buttons = [robot_speed_upgrade_button, robot_rock_value_upgrade_button, robot_rest_upgrade_button]
+    var limits = [_max_robot_speed_or_rest_level(), _max_robot_rock_value_level(), _max_robot_speed_or_rest_level()]
+    var names = ["سرعت", "ارزش سنگ", "استراحت"]
+    for i in range(buttons.size()):
+        var button = buttons[i]
+        if not is_instance_valid(button):
+            continue
+        if levels[i] >= limits[i]:
+            button.text = names[i] + "\\nحداکثر ارتقا"
+            button.disabled = true
+            button.modulate = Color(0.52, 0.52, 0.52, 1.0)
+        else:
+            var cost = _robot_upgrade_price(bases[i], levels[i])
+            button.text = names[i] + " - %d سنگ" % cost
+            button.disabled = currency_stone < cost
+            button.modulate = Color(0.52, 0.52, 0.52, 1.0) if button.disabled else Color(1.0, 1.0, 1.0, 1.0)
+
 func _refresh_ui():
     if not is_instance_valid(hud_label):
         return
-    hud_label.text = "سنگ: %d     زکا کوین: %d     ربات: %d/%d     سنگ‌های زمین: %d     وارد غار: %d" % [currency_stone, zeka_coins, robots.size(), capacity, ground_rocks.size(), total_delivered]
+    hud_label.text = "سنگ: %d     زکا کوین: %d     ربات: %d/%d     سنگ‌های زمین: %d     وارد غار: %d" % [int(floor(currency_stone)), zeka_coins, robots.size(), capacity, ground_rocks.size(), total_delivered]
     if is_instance_valid(robot_upgrade_info_label):
-        robot_upgrade_info_label.text = "ربات‌های فعال: %d\n۱) سرعت حرکت — سطح %d\n۲) ارزش سنگ حمل‌شده — سطح %d\n۳) کاهش استراحت کنار دهانه — سطح %d\nهزینه همه ارتقاها با سنگ است؛ قیمت پایه و مقدار اثر هر مرحله هنوز تعیین نشده." % [robots.size(), robot_speed_upgrade_level, robot_rock_value_upgrade_level, robot_rest_upgrade_level]
+        robot_upgrade_info_label.text = "ربات‌های فعال: %d\\nسرعت مسیر مرجع: %.2f ثانیه | سطح %d\\nارزش هر سنگ: %.2f | سطح %d\\nاستراحت کنار دهانه: %.2f ثانیه | سطح %d" % [robots.size(), _robot_travel_seconds(), robot_speed_upgrade_level, _robot_rock_value(), robot_rock_value_upgrade_level, _robot_rest_seconds(), robot_rest_upgrade_level]
+    _refresh_robot_upgrade_buttons()
     if is_instance_valid(robot_cost_label):
         robot_cost_label.text = "قیمت ربات بعدی: %d سنگ     ظرفیت: %d/%d" % [_next_robot_cost(), robots.size(), capacity]
     if is_instance_valid(robot_button):
@@ -577,7 +668,7 @@ func _process_robots(delta):
                 bot["idle_since"] = OS.get_ticks_msec() / 1000.0
             else:
                 var target_pos = ground_rocks[target_index]["pos"]
-                bot["pos"] = _move_toward(bot["pos"], target_pos + Vector2(0, 4), 105.0 * delta)
+                bot["pos"] = _move_toward(bot["pos"], target_pos + Vector2(0, 4), _robot_move_speed() * delta)
                 bot["facing"] = sign(target_pos.x - bot["pos"].x)
                 if bot["pos"].distance_to(target_pos) < 14.0:
                     ground_rocks.remove(target_index)
@@ -588,7 +679,7 @@ func _process_robots(delta):
                     bot["wait"] = 0.2
         elif bot["state"] == "to_shaft":
             var shaft_target = Vector2(170, 178)
-            bot["pos"] = _move_toward(bot["pos"], shaft_target, 115.0 * delta)
+            bot["pos"] = _move_toward(bot["pos"], shaft_target, _robot_move_speed() * delta)
             bot["facing"] = -1.0
             if bot["pos"].distance_to(shaft_target) < 18.0:
                 bot["state"] = "throw"
@@ -604,7 +695,7 @@ func _process_robots(delta):
             bot["carried"] = false
             bot["state"] = "idle"
             bot["idle_since"] = OS.get_ticks_msec() / 1000.0
-            bot["wait"] = ROBOT_THROW_PAUSE_SECONDS
+            bot["wait"] = _robot_rest_seconds()
         robots[i] = bot
 
 func _assign_idle_robots():
@@ -671,8 +762,9 @@ func _process_flying_rocks(delta):
         rock["pos"] += rock["vel"] * delta
         if not rock["accepted"] and _crossed_cave_gate(previous, rock["pos"]):
             total_delivered += 1
-            currency_stone += 1
-            hint_label.text = "سنگ وارد دهانه غار شد؛ ۱ سنگ دریافت کردی."
+            var earned_value = _robot_rock_value()
+            currency_stone += earned_value
+            hint_label.text = "سنگ وارد دهانه غار شد؛ +%.2f سنگ دریافت کردی." % earned_value
             # After crossing the gate, this rock joins the shared cave physics simulation.
             cave_rocks.append({
                 "pos": rock["pos"],
