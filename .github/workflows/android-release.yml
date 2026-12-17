@@ -1,5 +1,10 @@
 name: Build and release Android APK
 
+# Keep only the newest APK build for this branch.
+concurrency:
+  group: zekacity-android-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
