@@ -69,7 +69,6 @@ func _make_ui():
     hud_label.rect_position = Vector2(24, 16)
     hud_label.rect_size = Vector2(900, 32)
     hud_label.add_color_override("font_color", Color(1.0, 0.91, 0.72))
-    hud_label.add_color_override("font_size", 22)
     root.add_child(hud_label)
 
     hint_label = Label.new()
@@ -129,7 +128,6 @@ func _make_panel(root, title_text, description):
     title.text = title_text
     title.rect_position = Vector2(26, 18)
     title.add_color_override("font_color", Color(1.0, 0.88, 0.58))
-    title.add_color_override("font_size", 24)
     panel.add_child(title)
     var desc = Label.new()
     desc.text = description
@@ -388,7 +386,6 @@ func _draw():
     else:
         draw_rect(Rect2(650, 112, 170, 65), Color(0.12, 0.14, 0.14, 0.55), true)
         draw_rect(Rect2(650, 112, 170, 65), Color(0.43, 0.39, 0.29), false, 2.0)
-        draw_string(get_font("font", "Label"), Vector2(662, 150), "جای ساختمان", Color(0.78, 0.72, 0.58))
 
     for rock in ground_rocks:
         _draw_rock(rock["pos"], rock["radius"])
@@ -402,7 +399,6 @@ func _draw_building(center, label_text, tint):
     draw_rect(Rect2(center.x - 64, center.y - 36, 128, 72), Color(0.08, 0.09, 0.09), false, 3.0)
     draw_rect(Rect2(center.x - 18, center.y - 4, 36, 40), Color(0.12, 0.15, 0.16), true)
     draw_rect(Rect2(center.x - 48, center.y - 24, 22, 20), Color(0.76, 0.67, 0.43), true)
-    draw_string(get_font("font", "Label"), Vector2(center.x - 55, center.y + 57), label_text, Color(0.93, 0.88, 0.74))
 
 func _draw_rock(pos, radius):
     draw_circle(pos + Vector2(2, 3), radius + 1.0, Color(0.01, 0.01, 0.01, 0.5))
