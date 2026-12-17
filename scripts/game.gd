@@ -33,6 +33,9 @@ var robots = []
 var bulldozer_active = false
 var bulldozer_x = 218.0
 var bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
+var bulldozer_audio_player
+var bulldozer_audio_playback
+var bulldozer_audio_phase = 0.0
 var spawner_built = false
 var spawner_timer = 0.0
 var total_delivered = 0
@@ -55,6 +58,7 @@ func _ready():
     randomize()
     _make_starting_rocks()
     _make_ui()
+    _setup_bulldozer_audio()
     set_process(true)
     set_process_input(true)
 
@@ -245,6 +249,7 @@ func _process(delta):
     _process_flying_rocks(step)
     _process_cave_rocks(step)
     _process_bulldozer(step)
+    _update_bulldozer_audio()
     _refresh_ui()
     update()
 
@@ -504,6 +509,42 @@ func _process_bulldozer(delta):
     if bulldozer_x > WORLD_W:
         bulldozer_active = false
         bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
+
+
+func _setup_bulldozer_audio():
+    var motor_stream = AudioStreamGenerator.new()
+    motor_stream.mix_rate = 22050
+    motor_stream.buffer_length = 0.25
+    bulldozer_audio_player = AudioStreamPlayer.new()
+    bulldozer_audio_player.stream = motor_stream
+    bulldozer_audio_player.volume_db = -19.0
+    add_child(bulldozer_audio_player)
+
+func _update_bulldozer_audio():
+    if not bulldozer_active:
+        if is_instance_valid(bulldozer_audio_player) and bulldozer_audio_player.playing:
+            bulldozer_audio_player.stop()
+        bulldozer_audio_playback = null
+        return
+    if not bulldozer_audio_player.playing:
+        bulldozer_audio_player.play()
+        bulldozer_audio_playback = bulldozer_audio_player.get_stream_playback()
+    if bulldozer_audio_playback == null:
+        return
+    var frames = min(bulldozer_audio_playback.get_frames_available(), 512)
+    if frames <= 0:
+        return
+    var samples = PoolVector2Array()
+    samples.resize(frames)
+    for i in range(frames):
+        var motor = sin(bulldozer_audio_phase) * 0.055
+        var mechanical = sin(bulldozer_audio_phase * 2.0) * 0.018
+        var sample = motor + mechanical
+        samples[i] = Vector2(sample, sample)
+        bulldozer_audio_phase += 6.28318530718 * 58.0 / 22050.0
+        if bulldozer_audio_phase >= 6.28318530718:
+            bulldozer_audio_phase -= 6.28318530718
+    bulldozer_audio_playback.push_buffer(samples)
 
 func _draw_bulldozer():
     var x = bulldozer_x
