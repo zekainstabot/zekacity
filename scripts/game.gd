@@ -13,6 +13,7 @@ const CAVE_GATE_Y = 423.0
 const STARTING_CURRENCY = 20
 const STARTING_GROUND_ROCKS = 15
 const SPAWNER_BUILD_COST = 10
+const SPAWNER_ROBOT_CAPACITY = 5
 const STARTING_ROBOT_CAPACITY = 5
 const FIRST_ROBOT_COST = 5
 const ROBOT_THROW_PAUSE_SECONDS = 0.35 # Provisional; later upgrades will reduce this.
@@ -281,6 +282,9 @@ func _assign_spawner_robot():
     if not spawner_built:
         hint_label.text = "ابتدا باید اسپاون سنگ را بسازی."
         return
+    if spawner_assigned_robots >= SPAWNER_ROBOT_CAPACITY:
+        hint_label.text = "ظرفیت اسپاونر پر است؛ حداکثر ۵ ربات."
+        return
     var available_robot_index = -1
     for i in range(robots.size()):
         if robots[i].get("state", "") == "idle" and not robots[i].get("carried", false):
@@ -331,7 +335,7 @@ func _refresh_ui():
     if is_instance_valid(robot_button):
         robot_button.disabled = robots.size() >= capacity or currency_stone < _next_robot_cost()
     if is_instance_valid(spawner_upgrade_info_label):
-        spawner_upgrade_info_label.text = "سرعت فعلی: %.2f سنگ/ثانیه | هر سنگ: %.2f ثانیه | ارتقای بعدی: %d زکا کوین\nربات‌های اختصاص‌یافته: %d | افزایش سرعت هر ربات: ۲۰٪" % [_spawner_rate(), _spawner_interval(), _next_spawner_upgrade_cost(), spawner_assigned_robots]
+        spawner_upgrade_info_label.text = "سرعت فعلی: %.2f سنگ/ثانیه | هر سنگ: %.2f ثانیه | ارتقای بعدی: %d زکا کوین\nربات‌های داخل اسپاونر: %d/%d | افزایش سرعت هر ربات: ۲۰٪" % [_spawner_rate(), _spawner_interval(), _next_spawner_upgrade_cost(), spawner_assigned_robots, SPAWNER_ROBOT_CAPACITY]
     if is_instance_valid(spawner_upgrade_button):
         spawner_upgrade_button.disabled = not spawner_built or zeka_coins < _next_spawner_upgrade_cost()
         spawner_upgrade_button.text = "ارتقای سرعت - %d زکا کوین" % _next_spawner_upgrade_cost()
@@ -340,7 +344,7 @@ func _refresh_ui():
         for bot in robots:
             if bot.get("state", "") == "idle" and not bot.get("carried", false):
                 available_robots += 1
-        spawner_robot_button.disabled = not spawner_built or available_robots <= 0
+        spawner_robot_button.disabled = not spawner_built or available_robots <= 0 or spawner_assigned_robots >= SPAWNER_ROBOT_CAPACITY
         spawner_robot_button.text = "+"
     if is_instance_valid(spawner_remove_robot_button):
         spawner_remove_robot_button.disabled = not spawner_built or spawner_assigned_robots <= 0
