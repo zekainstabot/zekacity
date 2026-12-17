@@ -302,8 +302,8 @@ func _process_robots(delta):
                 bot["wait"] = 0.45
         elif bot["state"] == "throw":
             flying_rocks.append({
-                "pos": Vector2(224, 385),
-                "vel": Vector2(105, 300),
+                "pos": bot["pos"] + Vector2(13, -17),
+                "vel": Vector2(100, 250),
                 "radius": ROCK_RADIUS,
                 "accepted": false,
                 "settled": false
