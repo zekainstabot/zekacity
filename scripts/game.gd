@@ -173,10 +173,10 @@ func _process(delta):
 func _crossed_cave_gate(previous_pos, current_pos):
     if previous_pos.y > CAVE_GATE_Y or current_pos.y < CAVE_GATE_Y:
         return false
-    var dx = current_pos.x - previous_pos.x
-    var t = 0.0
-    if abs(dx) > 0.001:
-        t = clamp((CAVE_GATE_FROM_X - previous_pos.x) / dx, 0.0, 1.0)
+    var dy = current_pos.y - previous_pos.y
+    if abs(dy) < 0.001:
+        return false
+    var t = clamp((CAVE_GATE_Y - previous_pos.y) / dy, 0.0, 1.0)
     var crossing_x = lerp(previous_pos.x, current_pos.x, t)
     return crossing_x >= CAVE_GATE_FROM_X and crossing_x <= CAVE_GATE_TO_X
 
