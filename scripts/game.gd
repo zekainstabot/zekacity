@@ -30,6 +30,7 @@ var currency_stone = STARTING_CURRENCY
 var zeka_coins = 0
 var ground_rocks = []
 var flying_rocks = []
+var spawner_falling_rocks = []
 var cave_rocks = []
 var robots = []
 var bulldozer_active = false
@@ -254,6 +255,7 @@ func _refresh_ui():
 func _process(delta):
     var step = min(delta, 0.04)
     _process_spawner(step)
+    _process_spawner_rocks(step)
     _assign_idle_robots()
     _process_robots(step)
     _process_flying_rocks(step)
@@ -290,13 +292,32 @@ func _process_spawner(delta):
         return
     spawner_timer -= delta
     if spawner_timer <= 0.0:
-        ground_rocks.append({
-            "pos": Vector2(820 + rand_range(-25, 115), 178 - rand_range(0, 12)),
-            "radius": ROCK_RADIUS,
-            "reserved_by": -1
+        # Release a fresh stone from the spawner's visible outlet.
+        spawner_falling_rocks.append({
+            "pos": Vector2(777.0, 166.0),
+            "vel": Vector2(rand_range(5.0, 18.0), 12.0),
+            "rotation": 0.0,
+            "spin": rand_range(-3.0, 3.0)
         })
         spawner_timer = SPAWNER_INTERVAL_SECONDS
-        _assign_idle_robots()
+
+func _process_spawner_rocks(delta):
+    for i in range(spawner_falling_rocks.size() - 1, -1, -1):
+        var rock = spawner_falling_rocks[i]
+        rock["vel"].y += GRAVITY * delta
+        rock["pos"] += rock["vel"] * delta
+        rock["rotation"] += rock["spin"] * delta
+        if rock["pos"].y + ROCK_RADIUS >= SURFACE_Y - 9.0:
+            var landing_pos = Vector2(rock["pos"].x, SURFACE_Y - 9.0 - ROCK_RADIUS)
+            ground_rocks.append({
+                "pos": landing_pos,
+                "radius": ROCK_RADIUS,
+                "reserved_by": -1
+            })
+            spawner_falling_rocks.remove(i)
+            _assign_idle_robots()
+        else:
+            spawner_falling_rocks[i] = rock
 
 func _process_robots(delta):
     for i in range(robots.size()):
@@ -726,6 +747,10 @@ func _draw():
 
     for rock in ground_rocks:
         _draw_rock(rock["pos"], rock["radius"])
+    for rock in spawner_falling_rocks:
+        draw_set_transform(rock["pos"], rock["rotation"], Vector2(1, 1))
+        _draw_rock(Vector2.ZERO, ROCK_RADIUS)
+        draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, 1))
     for rock in flying_rocks:
         if not rock["settled"]:
             _draw_rock(rock["pos"], rock["radius"])
