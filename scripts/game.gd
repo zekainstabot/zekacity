@@ -69,6 +69,8 @@ var shop_panel
 var build_panel
 var upgrade_panel
 var rebirth_panel
+var robot_upgrade_panel
+var robot_upgrade_info_label
 var robot_cost_label
 var robot_capacity_label
 var robot_capacity_upgrade_button
@@ -135,7 +137,7 @@ func _make_ui():
     bottom.rect_position = Vector2(0, 620)
     bottom.rect_size = Vector2(WORLD_W, 100)
     root.add_child(bottom)
-    _make_button(bottom, "ارتقای ربات‌ها", Rect2(18, 12, 225, 70), "_locked_button")
+    _make_button(bottom, "ارتقای ربات‌ها", Rect2(18, 12, 225, 70), "_open_upgrade")
     _make_button(bottom, "فروشگاه", Rect2(258, 12, 225, 70), "_open_robot_shop")
     build_button = _make_button(bottom, "ساخت‌وساز", Rect2(498, 5, 245, 82), "_open_build_menu")
     rebirth_button = _make_button(bottom, "ریبرث", Rect2(758, 12, 225, 70), "_open_rebirth")
@@ -173,6 +175,16 @@ func _make_ui():
     spawner_robot_button = _make_button(upgrade_panel, "+", Rect2(270, 180, 78, 54), "_assign_spawner_robot")
     spawner_remove_robot_button = _make_button(upgrade_panel, "−", Rect2(360, 180, 78, 54), "_remove_spawner_robot")
     _make_button(upgrade_panel, "بستن", Rect2(185, 245, 130, 42), "_close_panels")
+
+    robot_upgrade_panel = _make_panel(root, "ارتقای ربات‌ها", "ارتقاهای اختصاصی ربات‌ها در این بخش قرار می‌گیرند؛ موارد ارتقا را مرحله‌به‌مرحله مشخص می‌کنیم.")
+    robot_upgrade_panel.rect_size = Vector2(500, 300)
+    robot_upgrade_info_label = Label.new()
+    robot_upgrade_info_label.rect_position = Vector2(28, 125)
+    robot_upgrade_info_label.rect_size = Vector2(440, 70)
+    robot_upgrade_info_label.autowrap = true
+    robot_upgrade_info_label.add_color_override("font_color", Color(0.9, 0.85, 0.7))
+    robot_upgrade_panel.add_child(robot_upgrade_info_label)
+    _make_button(robot_upgrade_panel, "بستن", Rect2(185, 235, 130, 42), "_close_panels")
 
     rebirth_panel = _make_panel(root, "Rebirth", "سیستم ریبرث در بازی وجود خواهد داشت؛ شرایط و پاداش آن هنوز مشخص نشده است.")
     _make_button(rebirth_panel, "بستن", Rect2(270, 130, 150, 48), "_close_panels")
@@ -214,6 +226,7 @@ func _close_panels():
     build_panel.visible = false
     upgrade_panel.visible = false
     rebirth_panel.visible = false
+    robot_upgrade_panel.visible = false
 
 func _open_robot_shop():
     _close_panels()
@@ -226,7 +239,9 @@ func _open_build_menu():
     _refresh_ui()
 
 func _open_upgrade():
-    _locked_button()
+    _close_panels()
+    robot_upgrade_panel.visible = true
+    _refresh_ui()
 
 func _open_rebirth():
     var requirement = _next_rebirth_stone_requirement()
@@ -399,6 +414,8 @@ func _refresh_ui():
     if not is_instance_valid(hud_label):
         return
     hud_label.text = "سنگ: %d     زکا کوین: %d     ربات: %d/%d     سنگ‌های زمین: %d     وارد غار: %d" % [currency_stone, zeka_coins, robots.size(), capacity, ground_rocks.size(), total_delivered]
+    if is_instance_valid(robot_upgrade_info_label):
+        robot_upgrade_info_label.text = "تعداد ربات‌های فعال: %d\nهنوز ارتقایی برای ربات‌ها تعریف نشده؛ بعد از مشخص‌شدن ارتقاها، دکمه‌ها و هزینه‌هایشان در همین پنل اضافه می‌شوند." % robots.size()
     if is_instance_valid(robot_cost_label):
         robot_cost_label.text = "قیمت ربات بعدی: %d سنگ     ظرفیت: %d/%d" % [_next_robot_cost(), robots.size(), capacity]
     if is_instance_valid(robot_button):
