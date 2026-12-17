@@ -753,8 +753,10 @@ func _process_robots(delta):
                 bot["idle_since"] = OS.get_ticks_msec() / 1000.0
             else:
                 var target_pos = ground_rocks[target_index]["pos"]
+                var previous_bot_pos = bot["pos"]
                 bot["pos"] = _move_toward(bot["pos"], target_pos + Vector2(0, 4), _robot_move_speed() * delta)
                 bot["facing"] = sign(target_pos.x - bot["pos"].x)
+                _push_surface_rocks_from_robot(bot, delta, target_index, previous_bot_pos)
                 if bot["pos"].distance_to(target_pos) < 14.0:
                     ground_rocks.remove(target_index)
                     _adjust_targets_after_removal(target_index)
@@ -784,6 +786,30 @@ func _process_robots(delta):
             bot["wait"] = _robot_rest_seconds()
             bot["resting"] = true
         robots[i] = bot
+
+func _push_surface_rocks_from_robot(bot, delta, target_index, previous_bot_pos):
+    # A robot pushes nearby loose stones as it walks, but never pushes its reserved pickup target.
+    var movement = bot["pos"] - previous_bot_pos
+    if movement.length_squared() < 0.0001:
+        return
+    var move_direction = movement.normalized()
+    var robot_radius = 10.0
+    var contact_distance = robot_radius + ROCK_RADIUS + 2.0
+    for rock_index in range(ground_rocks.size()):
+        if rock_index == target_index:
+            continue
+        var rock = ground_rocks[rock_index]
+        var offset = rock["pos"] - bot["pos"]
+        var distance = offset.length()
+        if distance >= contact_distance:
+            continue
+        var push_direction = offset.normalized() if distance > 0.001 else move_direction
+        var push_strength = clamp((contact_distance - distance) / contact_distance, 0.0, 1.0)
+        var velocity = rock.get("vel", Vector2.ZERO)
+        velocity += (push_direction * 52.0 + move_direction * 28.0) * push_strength * delta * 60.0
+        velocity.y -= 8.0 * push_strength
+        rock["vel"] = velocity
+        ground_rocks[rock_index] = rock
 
 func _assign_idle_robots():
     var free_robots = []
