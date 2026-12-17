@@ -61,6 +61,7 @@ var rebirth_panel
 var robot_cost_label
 var spawner_upgrade_info_label
 var spawner_upgrade_button
+var spawner_entry_button
 var spawner_button
 var last_delta = 0.0
 var cave_roof_points = []
@@ -110,13 +111,13 @@ func _make_ui():
     root.add_child(hint_label)
 
     _make_button(root, "🤖 ربات‌خانه", Rect2(430, 105, 150, 68), "_open_robot_shop")
-    _make_button(root, "⛏ اسپاون سنگ", Rect2(650, 105, 170, 68), "_open_build_menu")
+    spawner_entry_button = _make_button(root, "⛏ اسپاون سنگ", Rect2(650, 105, 170, 68), "_open_build_menu")
 
     var bottom = Control.new()
     bottom.rect_position = Vector2(0, 620)
     bottom.rect_size = Vector2(WORLD_W, 100)
     root.add_child(bottom)
-    _make_button(bottom, "ارتقای اسپاونر", Rect2(18, 12, 225, 70), "_open_upgrade")
+    _make_button(bottom, "ارتقای ربات‌ها", Rect2(18, 12, 225, 70), "_locked_button")
     _make_button(bottom, "فروشگاه", Rect2(258, 12, 225, 70), "_open_robot_shop")
     build_button = _make_button(bottom, "ساخت‌وساز", Rect2(498, 5, 245, 82), "_open_build_menu")
     _make_button(bottom, "ریبرث", Rect2(758, 12, 225, 70), "_open_rebirth")
@@ -136,7 +137,7 @@ func _make_ui():
     spawner_button = _make_button(build_panel, "ساخت اسپاون سنگ - ۱۰ سنگ", Rect2(28, 105, 390, 58), "_build_spawner")
     _make_button(build_panel, "بستن", Rect2(270, 174, 150, 48), "_close_panels")
 
-    upgrade_panel = _make_panel(root, "ارتقای اسپاونر", "هر ارتقا سرعت تولید را ۰٫۰۲ سنگ در ثانیه افزایش می‌دهد. هزینه هر مرحله ۳۵٪ بیشتر می‌شود.")
+    upgrade_panel = _make_panel(root, "اسپاون سنگ", "هر ارتقا سرعت تولید را ۰٫۰۲ سنگ در ثانیه افزایش می‌دهد. هزینه هر مرحله ۳۵٪ بیشتر می‌شود.")
     upgrade_panel.rect_size = Vector2(500, 300)
     spawner_upgrade_info_label = Label.new()
     spawner_upgrade_info_label.rect_position = Vector2(28, 118)
@@ -198,9 +199,7 @@ func _open_build_menu():
     _refresh_ui()
 
 func _open_upgrade():
-    _close_panels()
-    upgrade_panel.visible = true
-    _refresh_ui()
+    _locked_button()
 
 func _open_rebirth():
     _close_panels()
@@ -244,6 +243,8 @@ func _build_spawner():
         return
     currency_stone -= SPAWNER_BUILD_COST
     spawner_built = true
+    if is_instance_valid(spawner_entry_button):
+        spawner_entry_button.visible = false
     spawner_timer = _spawner_interval()
     hint_label.text = "اسپاون سنگ ساخته شد؛ تولید خودکار شروع شد."
     _refresh_ui()
@@ -287,6 +288,16 @@ func _refresh_ui():
         spawner_button.disabled = spawner_built or currency_stone < SPAWNER_BUILD_COST
         if spawner_built:
             spawner_button.text = "اسپاون سنگ ساخته شده"
+
+func _input(event):
+    if event is InputEventMouseButton and event.button_index == BUTTON_LEFT and event.pressed:
+        if spawner_built and upgrade_panel != null:
+            var building_rect = Rect2(665.0, 80.0, 140.0, 100.0)
+            if building_rect.has_point(event.position):
+                _close_panels()
+                upgrade_panel.visible = true
+                _refresh_ui()
+                get_tree().set_input_as_handled()
 
 func _process(delta):
     var step = min(delta, 0.04)
