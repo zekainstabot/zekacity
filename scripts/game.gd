@@ -46,6 +46,8 @@ const SPAWNER_UPGRADE_BASE_COST = 7
 const SPAWNER_UPGRADE_COST_GROWTH = 1.35
 const CAVE_ROCK_FRICTION = 0.86
 const CAVE_ROCK_RESTITUTION = 0.18
+const SURFACE_ROCK_FRICTION = 0.90
+const SURFACE_ROCK_RESTITUTION = 0.22
 const BULLDOZER_INTERVAL_SECONDS = 120.0
 const BULLDOZER_EMERGENCY_ROCK_THRESHOLD = 100
 const BULLDOZER_SPEED = 85.0
@@ -127,6 +129,8 @@ func _make_starting_rocks():
         ground_rocks.append({
             "pos": Vector2(830 + col * 24 + rand_range(-3, 3), 176 - row * 10 + rand_range(-2, 2)),
             "radius": ROCK_RADIUS,
+            "vel": Vector2.ZERO,
+            "rotation": rand_range(-0.2, 0.2),
             "reserved_by": -1
         })
 
@@ -594,6 +598,7 @@ func _process(delta):
     var step = min(delta, 0.04)
     _process_spawner(step)
     _process_spawner_rocks(step)
+    _process_ground_rocks(step)
     _assign_idle_robots()
     _process_robots(step)
     _process_flying_rocks(step)
@@ -650,12 +655,81 @@ func _process_spawner_rocks(delta):
             ground_rocks.append({
                 "pos": landing_pos,
                 "radius": ROCK_RADIUS,
+                "vel": Vector2(rock["vel"].x * 0.55, -abs(rock["vel"].y) * 0.12),
+                "rotation": rock["rotation"],
                 "reserved_by": -1
             })
             spawner_falling_rocks.remove(i)
             _assign_idle_robots()
         else:
             spawner_falling_rocks[i] = rock
+
+func _process_ground_rocks(delta):
+    # Small fixed substeps keep falling stones from tunnelling through the ground or each other.
+    var substeps = 2
+    var step = delta / float(substeps)
+    var floor_y = SURFACE_Y - 9.0
+    for substep in range(substeps):
+        for i in range(ground_rocks.size()):
+            var rock = ground_rocks[i]
+            var velocity = rock.get("vel", Vector2.ZERO)
+            velocity.y += GRAVITY * step
+            rock["pos"] += velocity * step
+            rock["rotation"] = float(rock.get("rotation", 0.0)) + velocity.x / max(ROCK_RADIUS, 1.0) * step
+            var radius = float(rock.get("radius", ROCK_RADIUS))
+            if rock["pos"].y + radius > floor_y:
+                rock["pos"].y = floor_y - radius
+                if velocity.y > 0.0:
+                    velocity.y = -velocity.y * SURFACE_ROCK_RESTITUTION
+                velocity.x *= pow(SURFACE_ROCK_FRICTION, step * 60.0)
+                if abs(velocity.y) < 10.0:
+                    velocity.y = 0.0
+            if rock["pos"].x < radius:
+                rock["pos"].x = radius
+                velocity.x = abs(velocity.x) * SURFACE_ROCK_RESTITUTION
+            elif rock["pos"].x > WORLD_W - radius:
+                rock["pos"].x = WORLD_W - radius
+                velocity.x = -abs(velocity.x) * SURFACE_ROCK_RESTITUTION
+            rock["vel"] = velocity
+            ground_rocks[i] = rock
+
+        # Resolve stone-to-stone contact so new stones roll against and pile on older ones.
+        for i in range(ground_rocks.size()):
+            var a = ground_rocks[i]
+            for j in range(i + 1, ground_rocks.size()):
+                var b = ground_rocks[j]
+                var offset = b["pos"] - a["pos"]
+                var distance = offset.length()
+                var min_distance = float(a.get("radius", ROCK_RADIUS)) + float(b.get("radius", ROCK_RADIUS))
+                if distance >= min_distance:
+                    continue
+                var normal = offset / distance if distance > 0.001 else Vector2(1.0, 0.0)
+                var overlap = min_distance - distance
+                a["pos"] -= normal * overlap * 0.5
+                b["pos"] += normal * overlap * 0.5
+                var relative_velocity = b.get("vel", Vector2.ZERO) - a.get("vel", Vector2.ZERO)
+                var normal_speed = relative_velocity.dot(normal)
+                if normal_speed < 0.0:
+                    var impulse = -(1.0 + SURFACE_ROCK_RESTITUTION) * normal_speed * 0.5
+                    a["vel"] -= normal * impulse
+                    b["vel"] += normal * impulse
+                    var tangent = Vector2(-normal.y, normal.x)
+                    var tangent_speed = relative_velocity.dot(tangent)
+                    var friction_impulse = tangent_speed * (1.0 - SURFACE_ROCK_FRICTION) * 0.5
+                    a["vel"] += tangent * friction_impulse
+                    b["vel"] -= tangent * friction_impulse
+                ground_rocks[i] = a
+                ground_rocks[j] = b
+
+    for i in range(ground_rocks.size()):
+        var rock = ground_rocks[i]
+        var velocity = rock.get("vel", Vector2.ZERO)
+        if abs(velocity.x) < 0.08:
+            velocity.x = 0.0
+        if abs(velocity.y) < 0.08:
+            velocity.y = 0.0
+        rock["vel"] = velocity
+        ground_rocks[i] = rock
 
 func _process_robots(delta):
     for i in range(robots.size()):
@@ -1099,7 +1173,9 @@ func _draw():
             draw_rect(Rect2(650, 112, 170, 65), border_color, false, 2.0)
 
     for rock in ground_rocks:
-        _draw_rock(rock["pos"], rock["radius"])
+        draw_set_transform(rock["pos"], float(rock.get("rotation", 0.0)), Vector2(1, 1))
+        _draw_rock(Vector2.ZERO, rock["radius"])
+        draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, 1))
     for rock in spawner_falling_rocks:
         draw_set_transform(rock["pos"], rock["rotation"], Vector2(1, 1))
         _draw_rock(Vector2.ZERO, ROCK_RADIUS)
