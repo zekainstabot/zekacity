@@ -494,31 +494,46 @@ func _cave_roof_y(x):
 
 func _push_cave_rocks_with_bulldozer(delta):
     var floor_y = CAVE_FLOOR
-    var ramp_start = Vector2(bulldozer_x + BULLDOZER_LENGTH - 30.0, floor_y)
-    var ramp_end = Vector2(bulldozer_x + BULLDOZER_LENGTH, floor_y - BULLDOZER_BLADE_HEIGHT)
+    var blade_start = Vector2(bulldozer_x + BULLDOZER_LENGTH - 30.0, floor_y - 2.0)
+    var blade_end = Vector2(bulldozer_x + BULLDOZER_LENGTH, floor_y - BULLDOZER_BLADE_HEIGHT)
+    var blade_segment = blade_end - blade_start
+    var body_left = bulldozer_x + 8.0
+    var body_right = bulldozer_x + BULLDOZER_LENGTH - 28.0
+    var body_top = floor_y - BULLDOZER_BODY_HEIGHT
+
     for i in range(cave_rocks.size()):
         var rock = cave_rocks[i]
-        var segment = ramp_end - ramp_start
-        var t = clamp((rock["pos"] - ramp_start).dot(segment) / max(segment.length_squared(), 0.001), 0.0, 1.0)
-        var closest = ramp_start + segment * t
+        # The sloped blade guides rocks upward instead of teleporting them sideways.
+        var t = clamp((rock["pos"] - blade_start).dot(blade_segment) / max(blade_segment.length_squared(), 0.001), 0.0, 1.0)
+        var closest = blade_start + blade_segment * t
         var offset = rock["pos"] - closest
         var distance = offset.length()
         if distance < ROCK_RADIUS:
             var normal = Vector2(0.65, -0.76)
             if distance > 0.001:
                 normal = offset / distance
-                if normal.y > -0.15:
-                    normal = Vector2(0.65, -0.76)
-            rock["pos"] += normal * (ROCK_RADIUS - distance + 0.2)
-            rock["vel"].x = max(rock["vel"].x, BULLDOZER_SPEED * 1.15)
-            rock["vel"].y = min(rock["vel"].y, -18.0)
-        # A stone can ride the low body briefly, then fall behind under gravity.
-        var body_top = floor_y - BULLDOZER_BODY_HEIGHT
-        if rock["pos"].x >= bulldozer_x + 8.0 and rock["pos"].x <= bulldozer_x + BULLDOZER_LENGTH - 28.0:
-            if abs((rock["pos"].y + ROCK_RADIUS) - body_top) < 3.0 and rock["vel"].y >= 0.0:
+            if normal.y > -0.12:
+                normal = Vector2(0.65, -0.76)
+            rock["pos"] += normal * (ROCK_RADIUS - distance + 0.15)
+            var into_blade = rock["vel"].dot(normal)
+            if into_blade < 0.0:
+                rock["vel"] -= normal * into_blade * 1.15
+            rock["vel"].x = max(rock["vel"].x, BULLDOZER_SPEED * 0.9)
+
+        # The low body acts as a platform: rocks can roll across its top and fall behind.
+        if rock["pos"].x >= body_left and rock["pos"].x <= body_right:
+            if rock["pos"].y + ROCK_RADIUS > body_top and rock["pos"].y < floor_y:
                 rock["pos"].y = body_top - ROCK_RADIUS
-                rock["vel"].y = 0.0
-                rock["vel"].x = BULLDOZER_SPEED
+                if rock["vel"].y > 0.0:
+                    rock["vel"].y = -rock["vel"].y * CAVE_ROCK_RESTITUTION
+                rock["vel"].x = max(rock["vel"].x, BULLDOZER_SPEED * 0.75)
+
+        # Keep the rear face solid so a rock cannot pass through the moving chassis.
+        var rear_face = bulldozer_x + 6.0
+        if rock["pos"].x + ROCK_RADIUS > rear_face and rock["pos"].x < body_left + 2.0:
+            if rock["pos"].y > body_top and rock["pos"].y < floor_y - ROCK_RADIUS:
+                rock["pos"].x = rear_face - ROCK_RADIUS
+                rock["vel"].x = min(rock["vel"].x, -BULLDOZER_SPEED * 0.15)
         cave_rocks[i] = rock
 
 func _process_bulldozer(delta):
