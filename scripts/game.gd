@@ -54,9 +54,16 @@ var rebirth_panel
 var robot_cost_label
 var spawner_button
 var last_delta = 0.0
+var cave_roof_points = []
 
 func _ready():
     randomize()
+    cave_roof_points = [
+        Vector2(218, 405), Vector2(310, 438), Vector2(390, 422),
+        Vector2(490, 455), Vector2(610, 430), Vector2(735, 448),
+        Vector2(860, 418), Vector2(1000, 445), Vector2(1130, 420),
+        Vector2(1280, 450)
+    ]
     _make_starting_rocks()
     _make_ui()
     _setup_bulldozer_audio()
@@ -439,7 +446,7 @@ func _process_cave_rocks(delta):
             for rock_index in range(cave_rocks.size()):
                 var cell_x = int(floor(cave_rocks[rock_index]["pos"].x / cell_size))
                 var cell_y = int(floor(cave_rocks[rock_index]["pos"].y / cell_size))
-                var cell_key = str(cell_x) + ":" + str(cell_y)
+                var cell_key = cell_x * 1000 + cell_y
                 if not buckets.has(cell_key):
                     buckets[cell_key] = []
                 var cell_items = buckets[cell_key]
@@ -452,7 +459,7 @@ func _process_cave_rocks(delta):
                 var cell_y = int(floor(a["pos"].y / cell_size))
                 for offset_x in range(-1, 2):
                     for offset_y in range(-1, 2):
-                        var cell_key = str(cell_x + offset_x) + ":" + str(cell_y + offset_y)
+                        var cell_key = (cell_x + offset_x) * 1000 + cell_y + offset_y
                         if not buckets.has(cell_key):
                             continue
                         for j in buckets[cell_key]:
@@ -460,9 +467,10 @@ func _process_cave_rocks(delta):
                                 continue
                             var b = cave_rocks[j]
                             var offset = b["pos"] - a["pos"]
-                            var distance = offset.length()
+                            var distance_squared = offset.length_squared()
                             var min_distance = ROCK_RADIUS * 2.0
-                            if distance < min_distance:
+                            if distance_squared < min_distance * min_distance:
+                                var distance = sqrt(distance_squared)
                                 var normal = Vector2(1, 0)
                                 if distance > 0.001:
                                     normal = offset / distance
@@ -492,12 +500,7 @@ func _process_cave_rocks(delta):
 
 func _cave_roof_y(x):
     # Match the visible cave ceiling polyline and interpolate between its control points.
-    var roof_points = [
-        Vector2(218, 405), Vector2(310, 438), Vector2(390, 422),
-        Vector2(490, 455), Vector2(610, 430), Vector2(735, 448),
-        Vector2(860, 418), Vector2(1000, 445), Vector2(1130, 420),
-        Vector2(1280, 450)
-    ]
+    var roof_points = cave_roof_points
     for i in range(roof_points.size() - 1):
         var a = roof_points[i]
         var b = roof_points[i + 1]
