@@ -780,8 +780,7 @@ func _draw_building(center, label_text, tint):
         draw_rect(Rect2(center.x - 58, center.y - 18, 13, 35), Color(0.27, 0.29, 0.28), true)
         draw_rect(Rect2(center.x + 45, center.y - 18, 13, 35), Color(0.27, 0.29, 0.28), true)
     # Doorway label plaque.
-    draw_rect(Rect2(center.x - 53, center.y + 34, 106, 17), Color(0.10, 0.12, 0.12), true)
-    draw_string(get_font("font"), Vector2(center.x - 45, center.y + 47), label_text, Color(0.88, 0.84, 0.74))
+    draw_rect(Rect2(center.x - 53, center.y + 34, 106, 5), Color(0.10, 0.12, 0.12), true)
 
 
 func _draw_rock(pos, radius):
@@ -800,7 +799,7 @@ func _draw_robot(bot):
         bob = abs(walk_phase) * 0.65
     var base = p + Vector2(0, -bob)
     # Ground shadow.
-    draw_ellipse(base + Vector2(0, 2), Vector2(12, 3), Color(0.01, 0.015, 0.015, 0.42))
+    draw_circle(base + Vector2(0, 2), 9.0, Color(0.01, 0.015, 0.015, 0.28))
     # Small articulated legs and boots.
     var leg_swing = walk_phase if bot["state"] == "to_rock" or bot["state"] == "to_shaft" else 0.0
     draw_line(base + Vector2(-4, 14), base + Vector2(-5 + leg_swing, 22), Color(0.23, 0.27, 0.27), 3.0)
