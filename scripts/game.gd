@@ -1273,19 +1273,15 @@ func _draw_robot(bot):
     var facing = float(bot.get("facing", 1.0))
     if facing == 0.0:
         facing = 1.0
-    var walk_phase = sin((p.x + p.y) * 0.08) * 2.0
-    var bob = 0.0
-    if bot["state"] == "to_rock" or bot["state"] == "to_shaft":
-        bob = abs(walk_phase) * 0.65
-    var base = p + Vector2(0, -bob)
+    # Robots glide across the ground: body and legs remain steady.
+    var base = p
     # Ground shadow.
     draw_circle(base + Vector2(0, 2), 9.0, Color(0.01, 0.015, 0.015, 0.28))
-    # Small articulated legs and boots.
-    var leg_swing = walk_phase if bot["state"] == "to_rock" or bot["state"] == "to_shaft" else 0.0
-    draw_line(base + Vector2(-4, 14), base + Vector2(-5 + leg_swing, 22), Color(0.23, 0.27, 0.27), 3.0)
-    draw_line(base + Vector2(4, 14), base + Vector2(5 - leg_swing, 22), Color(0.23, 0.27, 0.27), 3.0)
-    draw_rect(Rect2(base.x - 9 + leg_swing, base.y + 20, 8, 4), Color(0.17, 0.19, 0.19), true)
-    draw_rect(Rect2(base.x + 2 - leg_swing, base.y + 20, 8, 4), Color(0.17, 0.19, 0.19), true)
+    # Fixed legs and boots; no walking cycle while moving.
+    draw_line(base + Vector2(-4, 14), base + Vector2(-5, 22), Color(0.23, 0.27, 0.27), 3.0)
+    draw_line(base + Vector2(4, 14), base + Vector2(5, 22), Color(0.23, 0.27, 0.27), 3.0)
+    draw_rect(Rect2(base.x - 9, base.y + 20, 8, 4), Color(0.17, 0.19, 0.19), true)
+    draw_rect(Rect2(base.x + 2, base.y + 20, 8, 4), Color(0.17, 0.19, 0.19), true)
     # Compact teal utility body with protective cream panels.
     draw_rect(Rect2(base.x - 10, base.y - 1, 20, 17), Color(0.20, 0.43, 0.46), true)
     draw_rect(Rect2(base.x - 10, base.y - 1, 20, 17), Color(0.09, 0.16, 0.17), false, 1.5)
