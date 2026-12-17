@@ -527,7 +527,7 @@ func _refresh_ui():
         return
     hud_label.text = "سنگ: %d     زکا کوین: %d     ربات: %d/%d     سنگ‌های زمین: %d     وارد غار: %d" % [int(floor(currency_stone)), zeka_coins, robots.size(), capacity, ground_rocks.size(), total_delivered]
     if is_instance_valid(robot_upgrade_info_label):
-        robot_upgrade_info_label.text = "ربات‌های فعال: %d\nسرعت مسیر مرجع: %.2f ثانیه | سطح %d\nارزش هر سنگ: %.2f | سطح %d\nاستراحت کنار دهانه: %.2f ثانیه | سطح %d" % [robots.size(), _robot_travel_seconds(), robot_speed_upgrade_level, _robot_rock_value(), robot_rock_value_upgrade_level, _robot_rest_seconds(), robot_rest_upgrade_level]
+        robot_upgrade_info_label.text = "ربات‌های فعال: %d\nسرعت مسیر مرجع: %.2f ثانیه | سطح %d\nارتقای ارزش سنگ — سطح %d\nاستراحت کنار دهانه: %.2f ثانیه | سطح %d" % [robots.size(), _robot_travel_seconds(), robot_speed_upgrade_level, robot_rock_value_upgrade_level, _robot_rest_seconds(), robot_rest_upgrade_level]
     _refresh_robot_upgrade_buttons()
     if is_instance_valid(robot_cost_label):
         robot_cost_label.text = "قیمت ربات بعدی: %d سنگ     ظرفیت: %d/%d" % [_next_robot_cost(), robots.size(), capacity]
