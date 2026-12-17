@@ -400,13 +400,21 @@ func _process_cave_rocks(delta):
             var rock = cave_rocks[i]
             rock["vel"].y += GRAVITY * step
             rock["pos"] += rock["vel"] * step
-            # Collide with the cave roof as well as the floor so rocks stay inside the cave.
-            var roof_y = _cave_roof_y(rock["pos"].x)
-            if rock["pos"].y - ROCK_RADIUS < roof_y:
-                rock["pos"].y = roof_y + ROCK_RADIUS
-                if rock["vel"].y < 0.0:
-                    rock["vel"].y = -rock["vel"].y * CAVE_ROCK_RESTITUTION
-                rock["vel"].x *= CAVE_ROCK_FRICTION
+            # Resolve the sloped ceiling using its surface normal, not a vertical snap.
+            var roof_x = clamp(rock["pos"].x, 218.0, float(WORLD_W))
+            var roof_y = _cave_roof_y(roof_x)
+            var roof_slope = (_cave_roof_y(min(roof_x + 1.0, float(WORLD_W))) - _cave_roof_y(max(roof_x - 1.0, 218.0))) * 0.5
+            var roof_inward = Vector2(-roof_slope, 1.0).normalized()
+            var roof_distance = (rock["pos"].y - roof_y) / sqrt(1.0 + roof_slope * roof_slope)
+            if roof_distance < ROCK_RADIUS:
+                rock["pos"] += roof_inward * (ROCK_RADIUS - roof_distance + 0.02)
+                var roof_normal_speed = rock["vel"].dot(roof_inward)
+                if roof_normal_speed < 0.0:
+                    rock["vel"] -= roof_inward * ((1.0 + CAVE_ROCK_RESTITUTION) * roof_normal_speed)
+                    var roof_tangent = Vector2(roof_inward.y, -roof_inward.x)
+                    rock["vel"] -= roof_tangent * rock["vel"].dot(roof_tangent) * (1.0 - CAVE_ROCK_FRICTION) * 0.35
+
+            # Flat cave floor: damp vertical impact and strongly resist sliding.
             if rock["pos"].y + ROCK_RADIUS > CAVE_FLOOR:
                 rock["pos"].y = CAVE_FLOOR - ROCK_RADIUS
                 if abs(rock["vel"].y) > 22.0:
@@ -414,9 +422,13 @@ func _process_cave_rocks(delta):
                 else:
                     rock["vel"].y = 0.0
                 rock["vel"].x *= CAVE_ROCK_FRICTION
+
+            # Solid left cave wall; the right edge intentionally remains an open exit.
             if rock["pos"].x - ROCK_RADIUS < 226.0:
                 rock["pos"].x = 226.0 + ROCK_RADIUS
-                rock["vel"].x = abs(rock["vel"].x) * 0.25
+                if rock["vel"].x < 0.0:
+                    rock["vel"].x = -rock["vel"].x * CAVE_ROCK_RESTITUTION
+                rock["vel"].y *= CAVE_ROCK_FRICTION
             cave_rocks[i] = rock
 
         # Two solver passes per substep reduce residual overlap in dense rock piles.
