@@ -393,13 +393,20 @@ func _process_flying_rocks(delta):
 
 func _process_cave_rocks(delta):
     # Fixed substeps reduce tunnelling and keep the rock pile stable at ordinary play speeds.
-    var substeps = 2
+    var substeps = 4
     var step = delta / float(substeps)
     for substep in range(substeps):
         for i in range(cave_rocks.size()):
             var rock = cave_rocks[i]
             rock["vel"].y += GRAVITY * step
             rock["pos"] += rock["vel"] * step
+            # Collide with the cave roof as well as the floor so rocks stay inside the cave.
+            var roof_y = _cave_roof_y(rock["pos"].x)
+            if rock["pos"].y - ROCK_RADIUS < roof_y:
+                rock["pos"].y = roof_y + ROCK_RADIUS
+                if rock["vel"].y < 0.0:
+                    rock["vel"].y = -rock["vel"].y * CAVE_ROCK_RESTITUTION
+                rock["vel"].x *= CAVE_ROCK_FRICTION
             if rock["pos"].y + ROCK_RADIUS > CAVE_FLOOR:
                 rock["pos"].y = CAVE_FLOOR - ROCK_RADIUS
                 if abs(rock["vel"].y) > 22.0:
@@ -468,6 +475,22 @@ func _process_cave_rocks(delta):
         var rock = cave_rocks[i]
         rock["vel"].x *= pow(CAVE_ROCK_FRICTION, delta * 8.0)
         cave_rocks[i] = rock
+
+func _cave_roof_y(x):
+    # Match the visible cave ceiling polyline and interpolate between its control points.
+    var roof_points = [
+        Vector2(218, 405), Vector2(310, 438), Vector2(390, 422),
+        Vector2(490, 455), Vector2(610, 430), Vector2(735, 448),
+        Vector2(860, 418), Vector2(1000, 445), Vector2(1130, 420),
+        Vector2(1280, 450)
+    ]
+    for i in range(roof_points.size() - 1):
+        var a = roof_points[i]
+        var b = roof_points[i + 1]
+        if x >= a.x and x <= b.x:
+            var t = (x - a.x) / max(b.x - a.x, 0.001)
+            return lerp(a.y, b.y, t)
+    return 450.0
 
 func _push_cave_rocks_with_bulldozer(delta):
     var floor_y = CAVE_FLOOR
