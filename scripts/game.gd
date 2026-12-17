@@ -15,6 +15,7 @@ const STARTING_GROUND_ROCKS = 15
 const SPAWNER_BUILD_COST = 10
 const STARTING_ROBOT_CAPACITY = 5
 const FIRST_ROBOT_COST = 5
+const ROBOT_THROW_PAUSE_SECONDS = 0.35 # Provisional; later upgrades will reduce this.
 const SPAWNER_INTERVAL_SECONDS = 8.0
 const CAVE_ROCK_FRICTION = 0.86
 const CAVE_ROCK_RESTITUTION = 0.18
@@ -199,7 +200,7 @@ func _buy_robot():
         return
     currency_stone -= cost
     robots.append({
-        "pos": Vector2(220, 405),
+        "pos": Vector2(170, 178),
         "state": "idle",
         "target": -1,
         "carried": false,
@@ -293,7 +294,7 @@ func _process_robots(delta):
                     bot["target"] = -1
                     bot["wait"] = 0.2
         elif bot["state"] == "to_shaft":
-            var shaft_target = Vector2(220, 405)
+            var shaft_target = Vector2(170, 178)
             bot["pos"] = _move_toward(bot["pos"], shaft_target, 115.0 * delta)
             bot["facing"] = -1.0
             if bot["pos"].distance_to(shaft_target) < 18.0:
@@ -310,7 +311,7 @@ func _process_robots(delta):
             bot["carried"] = false
             bot["state"] = "idle"
             bot["idle_since"] = OS.get_ticks_msec() / 1000.0
-            bot["wait"] = 0.35
+            bot["wait"] = ROBOT_THROW_PAUSE_SECONDS
         robots[i] = bot
 
 func _assign_idle_robots():
