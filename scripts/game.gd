@@ -737,10 +737,52 @@ func _draw():
         _draw_robot(bot)
 
 func _draw_building(center, label_text, tint):
-    draw_rect(Rect2(center.x - 64, center.y - 36, 128, 72), tint, true)
-    draw_rect(Rect2(center.x - 64, center.y - 36, 128, 72), Color(0.08, 0.09, 0.09), false, 3.0)
-    draw_rect(Rect2(center.x - 18, center.y - 4, 36, 40), Color(0.12, 0.15, 0.16), true)
-    draw_rect(Rect2(center.x - 48, center.y - 24, 22, 20), Color(0.76, 0.67, 0.43), true)
+    var is_workshop = label_text == "ربات‌خانه"
+    # Foundation and soft ground shadow.
+    draw_rect(Rect2(center.x - 70, center.y + 31, 140, 9), Color(0.02, 0.025, 0.025, 0.55), true)
+    draw_rect(Rect2(center.x - 66, center.y - 34, 132, 66), tint, true)
+    draw_rect(Rect2(center.x - 66, center.y - 34, 132, 66), Color(0.10, 0.10, 0.09), false, 3.0)
+    # Distinct roof silhouette for each building.
+    if is_workshop:
+        draw_colored_polygon(PoolVector2Array([
+            Vector2(center.x - 73, center.y - 34), Vector2(center.x, center.y - 62),
+            Vector2(center.x + 73, center.y - 34)
+        ]), Color(0.34, 0.39, 0.40))
+        draw_line(Vector2(center.x - 73, center.y - 34), Vector2(center.x, center.y - 62), Color(0.16, 0.18, 0.18), 3.0)
+        draw_line(Vector2(center.x, center.y - 62), Vector2(center.x + 73, center.y - 34), Color(0.16, 0.18, 0.18), 3.0)
+        # Workshop sign and a small robot emblem.
+        draw_rect(Rect2(center.x - 25, center.y - 25, 50, 20), Color(0.12, 0.20, 0.22), true)
+        draw_rect(Rect2(center.x - 25, center.y - 25, 50, 20), Color(0.68, 0.63, 0.50), false, 1.5)
+        draw_rect(Rect2(center.x - 9, center.y - 21, 18, 12), Color(0.72, 0.67, 0.55), true)
+        draw_circle(Vector2(center.x - 4, center.y - 16), 1.5, Color(0.10, 0.16, 0.17))
+        draw_circle(Vector2(center.x + 4, center.y - 16), 1.5, Color(0.10, 0.16, 0.17))
+        # Wide workshop doors and lit side windows.
+        draw_rect(Rect2(center.x - 21, center.y - 2, 42, 34), Color(0.12, 0.16, 0.17), true)
+        draw_line(Vector2(center.x, center.y - 1), Vector2(center.x, center.y + 31), Color(0.39, 0.42, 0.39), 2.0)
+        draw_rect(Rect2(center.x - 54, center.y - 17, 18, 16), Color(0.85, 0.68, 0.34), true)
+        draw_rect(Rect2(center.x + 36, center.y - 17, 18, 16), Color(0.85, 0.68, 0.34), true)
+        draw_rect(Rect2(center.x + 39, center.y - 14, 12, 10), Color(1.0, 0.83, 0.48), true)
+        # Chimney with a faint puff.
+        draw_rect(Rect2(center.x + 43, center.y - 57, 13, 25), Color(0.25, 0.27, 0.26), true)
+        draw_circle(Vector2(center.x + 57, center.y - 65), 5.0, Color(0.62, 0.61, 0.55, 0.24))
+    else:
+        # Stone spawner: hopper, chute and a visible stone output.
+        draw_colored_polygon(PoolVector2Array([
+            Vector2(center.x - 43, center.y - 27), Vector2(center.x + 43, center.y - 27),
+            Vector2(center.x + 27, center.y - 2), Vector2(center.x - 27, center.y - 2)
+        ]), Color(0.55, 0.48, 0.36))
+        draw_rect(Rect2(center.x - 43, center.y - 29, 86, 5), Color(0.28, 0.29, 0.27), true)
+        draw_rect(Rect2(center.x - 12, center.y - 2, 24, 30), Color(0.25, 0.27, 0.26), true)
+        draw_rect(Rect2(center.x - 31, center.y + 9, 62, 8), Color(0.16, 0.18, 0.18), true)
+        draw_line(Vector2(center.x - 27, center.y + 13), Vector2(center.x + 27, center.y + 13), Color(0.72, 0.66, 0.53), 2.0)
+        draw_circle(Vector2(center.x + 42, center.y + 23), 8.0, Color(0.46, 0.45, 0.41))
+        draw_circle(Vector2(center.x + 40, center.y + 20), 3.0, Color(0.63, 0.61, 0.55))
+        draw_rect(Rect2(center.x - 58, center.y - 18, 13, 35), Color(0.27, 0.29, 0.28), true)
+        draw_rect(Rect2(center.x + 45, center.y - 18, 13, 35), Color(0.27, 0.29, 0.28), true)
+    # Doorway label plaque.
+    draw_rect(Rect2(center.x - 53, center.y + 34, 106, 17), Color(0.10, 0.12, 0.12), true)
+    draw_string(get_font("font"), Vector2(center.x - 45, center.y + 47), label_text, Color(0.88, 0.84, 0.74))
+
 
 func _draw_rock(pos, radius):
     draw_circle(pos + Vector2(2, 3), radius + 1.0, Color(0.01, 0.01, 0.01, 0.5))
@@ -749,9 +791,40 @@ func _draw_rock(pos, radius):
 
 func _draw_robot(bot):
     var p = bot["pos"]
-    draw_circle(p + Vector2(0, -8), 9.0, Color(0.78, 0.72, 0.57))
-    draw_rect(Rect2(p.x - 9, p.y, 18, 19), Color(0.25, 0.55, 0.62), true)
-    draw_circle(p + Vector2(-3, -9), 1.8, Color(0.05, 0.08, 0.09))
-    draw_circle(p + Vector2(3, -9), 1.8, Color(0.05, 0.08, 0.09))
+    var facing = float(bot.get("facing", 1.0))
+    if facing == 0.0:
+        facing = 1.0
+    var walk_phase = sin((p.x + p.y) * 0.08) * 2.0
+    var bob = 0.0
+    if bot["state"] == "to_rock" or bot["state"] == "to_shaft":
+        bob = abs(walk_phase) * 0.65
+    var base = p + Vector2(0, -bob)
+    # Ground shadow.
+    draw_ellipse(base + Vector2(0, 2), Vector2(12, 3), Color(0.01, 0.015, 0.015, 0.42))
+    # Small articulated legs and boots.
+    var leg_swing = walk_phase if bot["state"] == "to_rock" or bot["state"] == "to_shaft" else 0.0
+    draw_line(base + Vector2(-4, 14), base + Vector2(-5 + leg_swing, 22), Color(0.23, 0.27, 0.27), 3.0)
+    draw_line(base + Vector2(4, 14), base + Vector2(5 - leg_swing, 22), Color(0.23, 0.27, 0.27), 3.0)
+    draw_rect(Rect2(base.x - 9 + leg_swing, base.y + 20, 8, 4), Color(0.17, 0.19, 0.19), true)
+    draw_rect(Rect2(base.x + 2 - leg_swing, base.y + 20, 8, 4), Color(0.17, 0.19, 0.19), true)
+    # Compact teal utility body with protective cream panels.
+    draw_rect(Rect2(base.x - 10, base.y - 1, 20, 17), Color(0.20, 0.43, 0.46), true)
+    draw_rect(Rect2(base.x - 10, base.y - 1, 20, 17), Color(0.09, 0.16, 0.17), false, 1.5)
+    draw_rect(Rect2(base.x - 7, base.y + 2, 14, 8), Color(0.72, 0.65, 0.51), true)
+    draw_circle(base + Vector2(0, 6), 2.0, Color(0.17, 0.25, 0.25))
+    # Head, antenna and expressive digital eyes.
+    draw_circle(base + Vector2(0, -10), 10.0, Color(0.76, 0.70, 0.57))
+    draw_circle(base + Vector2(0, -10), 10.0, Color(0.24, 0.27, 0.26), false, 1.5)
+    draw_line(base + Vector2(0, -19), base + Vector2(0, -24), Color(0.32, 0.38, 0.36), 2.0)
+    draw_circle(base + Vector2(0, -25), 2.5, Color(0.91, 0.70, 0.30))
+    draw_rect(Rect2(base.x - 6, base.y - 14, 12, 6), Color(0.12, 0.20, 0.21), true)
+    draw_circle(base + Vector2(-3, -11), 1.4, Color(0.70, 0.89, 0.83))
+    draw_circle(base + Vector2(3, -11), 1.4, Color(0.70, 0.89, 0.83))
+    # One mechanical arm carries the rock visibly above the gripper.
+    var arm_start = base + Vector2(8.0 * facing, 3)
+    var arm_end = base + Vector2(13.0 * facing, -7)
+    draw_line(arm_start, arm_end, Color(0.72, 0.66, 0.53), 3.0)
+    draw_circle(arm_end, 2.5, Color(0.18, 0.22, 0.22))
     if bot["carried"]:
-        draw_circle(p + Vector2(13, -17), 6.0, Color(0.55, 0.53, 0.47))
+        draw_circle(base + Vector2(15.0 * facing, -18), 6.5, Color(0.43, 0.43, 0.40))
+        draw_circle(base + Vector2(13.0 * facing, -20), 2.0, Color(0.62, 0.60, 0.55))
