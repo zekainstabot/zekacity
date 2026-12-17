@@ -772,7 +772,7 @@ func _process_robots(delta):
             bot["facing"] = -1.0
             if bot["pos"].distance_to(shaft_target) < 18.0:
                 bot["state"] = "throw"
-                bot["wait"] = 0.0
+                bot["wait"] = 0.35
         elif bot["state"] == "throw":
             bot["facing"] = 1.0
             bot["throw_anim"] = 0.16
