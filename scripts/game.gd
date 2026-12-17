@@ -27,6 +27,9 @@ const ROBOT_CAPACITY_UPGRADE_COST_GROWTH = 1.6
 const ROBOT_CAPACITY_UPGRADE_STEP = 2
 const ROBOT_THROW_PAUSE_SECONDS = 0.35 # Base rest time before shared robot upgrades.
 const ROBOT_UPGRADE_COST_GROWTH = 1.35 # Each next level costs 35% more.
+const ROBOT_SPEED_UPGRADE_BASE_COST = 7
+const ROBOT_ROCK_VALUE_UPGRADE_BASE_COST = 8
+const ROBOT_REST_UPGRADE_BASE_COST = 9
 const SPAWNER_BASE_RATE = 0.5
 const SPAWNER_RATE_PER_UPGRADE = 0.02
 const SPAWNER_UPGRADE_BASE_COST = 7
@@ -75,6 +78,9 @@ var robot_upgrade_info_label
 var robot_speed_upgrade_level = 0
 var robot_rock_value_upgrade_level = 0
 var robot_rest_upgrade_level = 0
+var robot_speed_upgrade_button
+var robot_rock_value_upgrade_button
+var robot_rest_upgrade_button
 var robot_cost_label
 var robot_capacity_label
 var robot_capacity_upgrade_button
@@ -183,12 +189,15 @@ func _make_ui():
     robot_upgrade_panel = _make_panel(root, "ارتقای ربات‌ها", "هر ارتقا برای تمام ربات‌ها مشترک است و هزینه خرید آن با سنگ پرداخت می‌شود. قیمت پایه و میزان اثر هر مرحله هنوز باید تعیین شود.")
     robot_upgrade_panel.rect_size = Vector2(500, 300)
     robot_upgrade_info_label = Label.new()
-    robot_upgrade_info_label.rect_position = Vector2(28, 118)
-    robot_upgrade_info_label.rect_size = Vector2(440, 100)
+    robot_upgrade_info_label.rect_position = Vector2(28, 105)
+    robot_upgrade_info_label.rect_size = Vector2(440, 92)
     robot_upgrade_info_label.autowrap = true
     robot_upgrade_info_label.add_color_override("font_color", Color(0.9, 0.85, 0.7))
     robot_upgrade_panel.add_child(robot_upgrade_info_label)
-    _make_button(robot_upgrade_panel, "بستن", Rect2(185, 235, 130, 42), "_close_panels")
+    robot_speed_upgrade_button = _make_button(robot_upgrade_panel, "سرعت - ۷ سنگ", Rect2(28, 202, 140, 48), "_upgrade_robot_speed")
+    robot_rock_value_upgrade_button = _make_button(robot_upgrade_panel, "ارزش - ۸ سنگ", Rect2(180, 202, 140, 48), "_upgrade_robot_rock_value")
+    robot_rest_upgrade_button = _make_button(robot_upgrade_panel, "استراحت - ۹ سنگ", Rect2(332, 202, 140, 48), "_upgrade_robot_rest")
+    _make_button(robot_upgrade_panel, "بستن", Rect2(185, 258, 130, 34), "_close_panels")
 
     rebirth_panel = _make_panel(root, "Rebirth", "سیستم ریبرث در بازی وجود خواهد داشت؛ شرایط و پاداش آن هنوز مشخص نشده است.")
     _make_button(rebirth_panel, "بستن", Rect2(270, 130, 150, 48), "_close_panels")
