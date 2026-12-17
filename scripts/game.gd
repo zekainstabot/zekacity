@@ -35,6 +35,7 @@ var robots = []
 var bulldozer_active = false
 var bulldozer_x = 218.0
 var bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
+var bulldozer_animation_time = 0.0
 var bulldozer_audio_player
 var bulldozer_audio_playback
 var bulldozer_audio_phase = 0.0
@@ -264,6 +265,7 @@ func _process(delta):
 
 func _process_bulldozer(delta):
     if bulldozer_active:
+        bulldozer_animation_time += delta
         bulldozer_x += BULLDOZER_SPEED * delta
         if bulldozer_x > WORLD_W:
             bulldozer_active = false
@@ -632,7 +634,17 @@ func _push_cave_rocks_with_bulldozer(delta):
 
 func _draw_bulldozer():
     var x = bulldozer_x
-    var floor_y = CAVE_FLOOR
+    # Visual-only vibration; collision geometry remains fixed and stable.
+    var bob = sin(bulldozer_animation_time * 13.0) * 0.7
+    var floor_y = CAVE_FLOOR + bob
+    var track_phase = fmod(bulldozer_animation_time * BULLDOZER_SPEED, 13.0)
+    # Subtle dust puffs trail behind the moving tracks.
+    for dust_index in range(3):
+        var dust_phase = bulldozer_animation_time * 5.0 + float(dust_index) * 2.1
+        var dust_x = x + 5.0 - fmod(dust_phase * 5.0, 24.0)
+        var dust_y = floor_y - 4.0 - abs(sin(dust_phase)) * 5.0
+        var dust_alpha = 0.12 + (1.0 - abs(sin(dust_phase))) * 0.08
+        draw_circle(Vector2(dust_x, dust_y), 3.0 + abs(sin(dust_phase)) * 2.0, Color(0.55, 0.51, 0.43, dust_alpha))
     # Cartoon bulldozer, six rock diameters long, with a cream/brown/grey palette.
     draw_rect(Rect2(x, floor_y - 19.0, BULLDOZER_LENGTH, 18.0), Color(0.34, 0.32, 0.29), true)
     draw_rect(Rect2(x + 8.0, floor_y - 34.0, 70.0, 17.0), Color(0.76, 0.68, 0.52), true)
@@ -652,13 +664,17 @@ func _draw_bulldozer():
         Vector2(x + BULLDOZER_LENGTH, floor_y - BULLDOZER_BLADE_HEIGHT),
         Vector2(x + BULLDOZER_LENGTH, floor_y - 2.0)
     ]), Color(0.25, 0.25, 0.24), 3.0)
-    # Continuous tracks.
+    # Animated track links scroll continuously while the bulldozer moves.
     draw_rect(Rect2(x + 4.0, floor_y - 20.0, BULLDOZER_LENGTH - 4.0, 18.0), Color(0.25, 0.26, 0.26), false, 3.0)
-    for track_x in range(int(x + 12.0), int(x + BULLDOZER_LENGTH - 4.0), 13):
-        draw_line(Vector2(track_x, floor_y - 19.0), Vector2(track_x + 6.0, floor_y - 3.0), Color(0.58, 0.57, 0.52), 2.0)
-    # Always-on yellow headlamp.
+    var link_x = x + 8.0 - track_phase
+    while link_x < x + BULLDOZER_LENGTH - 4.0:
+        if link_x >= x + 5.0:
+            draw_line(Vector2(link_x, floor_y - 19.0), Vector2(link_x + 6.0, floor_y - 3.0), Color(0.58, 0.57, 0.52), 2.0)
+        link_x += 13.0
+    # Always-on yellow headlamp with a gently pulsing halo.
+    var lamp_pulse = 0.10 + (sin(bulldozer_animation_time * 4.0) + 1.0) * 0.035
     draw_circle(Vector2(x + BULLDOZER_LENGTH - 12.0, floor_y - 42.0), 5.0, Color(1.0, 0.78, 0.22))
-    draw_circle(Vector2(x + BULLDOZER_LENGTH - 12.0, floor_y - 42.0), 9.0, Color(1.0, 0.76, 0.2, 0.12))
+    draw_circle(Vector2(x + BULLDOZER_LENGTH - 12.0, floor_y - 42.0), 9.0, Color(1.0, 0.76, 0.2, lamp_pulse))
 
 func _crossed_cave_gate(previous_pos, current_pos):
     if previous_pos.y > CAVE_GATE_Y or current_pos.y < CAVE_GATE_Y:
