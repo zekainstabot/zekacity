@@ -1,5 +1,10 @@
 name: Godot 3.6 physics checks
 
+# New physics checks supersede older checks on the same ref.
+concurrency:
+  group: zekacity-physics-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
