@@ -46,6 +46,7 @@ var bulldozer_audio_phase = 0.0
 var spawner_built = false
 var spawner_timer = 0.0
 var spawner_upgrade_level = 0
+var spawner_assigned_robots = 0
 var total_delivered = 0
 var capacity = STARTING_ROBOT_CAPACITY
 var held_button = ""
@@ -61,6 +62,7 @@ var rebirth_panel
 var robot_cost_label
 var spawner_upgrade_info_label
 var spawner_upgrade_button
+var spawner_robot_button
 var spawner_entry_button
 var spawner_button
 var last_delta = 0.0
@@ -145,7 +147,8 @@ func _make_ui():
     spawner_upgrade_info_label.add_color_override("font_color", Color(0.9, 0.85, 0.7))
     upgrade_panel.add_child(spawner_upgrade_info_label)
     spawner_upgrade_button = _make_button(upgrade_panel, "ارتقای اسپاونر", Rect2(28, 180, 210, 54), "_upgrade_spawner")
-    _make_button(upgrade_panel, "بستن", Rect2(270, 180, 150, 54), "_close_panels")
+    spawner_robot_button = _make_button(upgrade_panel, "افزودن ربات", Rect2(270, 180, 190, 54), "_assign_spawner_robot")
+    _make_button(upgrade_panel, "بستن", Rect2(185, 245, 130, 42), "_close_panels")
 
     rebirth_panel = _make_panel(root, "Rebirth", "سیستم ریبرث در بازی وجود خواهد داشت؛ شرایط و پاداش آن هنوز مشخص نشده است.")
     _make_button(rebirth_panel, "بستن", Rect2(270, 130, 150, 48), "_close_panels")
@@ -250,7 +253,8 @@ func _build_spawner():
     _refresh_ui()
 
 func _spawner_rate():
-    return SPAWNER_BASE_RATE + SPAWNER_RATE_PER_UPGRADE * spawner_upgrade_level
+    var upgraded_base_rate = SPAWNER_BASE_RATE + SPAWNER_RATE_PER_UPGRADE * spawner_upgrade_level
+    return upgraded_base_rate * pow(1.2, spawner_assigned_robots)
 
 func _spawner_interval():
     return 1.0 / _spawner_rate()
@@ -271,6 +275,28 @@ func _upgrade_spawner():
     hint_label.text = "سرعت اسپاونر ارتقا یافت؛ تولید بعدی با سرعت جدید انجام می‌شود."
     _refresh_ui()
 
+func _assign_spawner_robot():
+    if not spawner_built:
+        hint_label.text = "ابتدا باید اسپاون سنگ را بسازی."
+        return
+    var available_robot_index = -1
+    for i in range(robots.size()):
+        if robots[i].get("state", "") != "spawner":
+            available_robot_index = i
+            break
+    if available_robot_index < 0:
+        hint_label.text = "ربات آزاد برای اختصاص به اسپاونر نداری؛ ابتدا ربات بخر."
+        return
+    var bot = robots[available_robot_index]
+    bot["state"] = "spawner"
+    bot["target"] = -1
+    bot["carried"] = false
+    bot["pos"] = Vector2(735, 178)
+    robots[available_robot_index] = bot
+    spawner_assigned_robots += 1
+    hint_label.text = "ربات به اسپاونر اضافه شد؛ سرعت تولید ۲۰٪ افزایش یافت."
+    _refresh_ui()
+
 func _refresh_ui():
     if not is_instance_valid(hud_label):
         return
@@ -283,7 +309,13 @@ func _refresh_ui():
         spawner_upgrade_info_label.text = "سرعت فعلی: %.2f سنگ/ثانیه | هر سنگ: %.2f ثانیه | ارتقای بعدی: %d زکا کوین" % [_spawner_rate(), _spawner_interval(), _next_spawner_upgrade_cost()]
     if is_instance_valid(spawner_upgrade_button):
         spawner_upgrade_button.disabled = not spawner_built or zeka_coins < _next_spawner_upgrade_cost()
-        spawner_upgrade_button.text = "ارتقای اسپاونر - %d زکا کوین" % _next_spawner_upgrade_cost()
+        spawner_upgrade_button.text = "ارتقای سرعت - %d زکا کوین" % _next_spawner_upgrade_cost()
+    if is_instance_valid(spawner_robot_button):
+        var available_robots = robots.size() - spawner_assigned_robots
+        spawner_robot_button.disabled = not spawner_built or available_robots <= 0
+        spawner_robot_button.text = "افزودن ربات (%d آزاد)" % max(0, available_robots)
+    if is_instance_valid(spawner_upgrade_info_label):
+        spawner_upgrade_info_label.text += "\nربات‌های اختصاص‌یافته: %d | افزایش سرعت هر ربات: ۲۰٪" % spawner_assigned_robots
     if is_instance_valid(spawner_button):
         spawner_button.disabled = spawner_built or currency_stone < SPAWNER_BUILD_COST
         if spawner_built:
@@ -369,6 +401,9 @@ func _process_spawner_rocks(delta):
 func _process_robots(delta):
     for i in range(robots.size()):
         var bot = robots[i]
+        if bot.get("state", "") == "spawner":
+            robots[i] = bot
+            continue
         bot["wait"] = max(0.0, bot["wait"] - delta)
         if bot["wait"] > 0.0:
             robots[i] = bot
