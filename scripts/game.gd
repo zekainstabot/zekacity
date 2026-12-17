@@ -63,6 +63,7 @@ var robot_cost_label
 var spawner_upgrade_info_label
 var spawner_upgrade_button
 var spawner_robot_button
+var spawner_remove_robot_button
 var spawner_entry_button
 var spawner_button
 var last_delta = 0.0
@@ -147,7 +148,8 @@ func _make_ui():
     spawner_upgrade_info_label.add_color_override("font_color", Color(0.9, 0.85, 0.7))
     upgrade_panel.add_child(spawner_upgrade_info_label)
     spawner_upgrade_button = _make_button(upgrade_panel, "ارتقای اسپاونر", Rect2(28, 180, 210, 54), "_upgrade_spawner")
-    spawner_robot_button = _make_button(upgrade_panel, "افزودن ربات", Rect2(270, 180, 190, 54), "_assign_spawner_robot")
+    spawner_robot_button = _make_button(upgrade_panel, "+", Rect2(270, 180, 78, 54), "_assign_spawner_robot")
+    spawner_remove_robot_button = _make_button(upgrade_panel, "−", Rect2(360, 180, 78, 54), "_remove_spawner_robot")
     _make_button(upgrade_panel, "بستن", Rect2(185, 245, 130, 42), "_close_panels")
 
     rebirth_panel = _make_panel(root, "Rebirth", "سیستم ریبرث در بازی وجود خواهد داشت؛ شرایط و پاداش آن هنوز مشخص نشده است.")
@@ -281,11 +283,11 @@ func _assign_spawner_robot():
         return
     var available_robot_index = -1
     for i in range(robots.size()):
-        if robots[i].get("state", "") != "spawner":
+        if robots[i].get("state", "") == "idle" and not robots[i].get("carried", false):
             available_robot_index = i
             break
     if available_robot_index < 0:
-        hint_label.text = "ربات آزاد برای اختصاص به اسپاونر نداری؛ ابتدا ربات بخر."
+        hint_label.text = "ربات آزاد برای اضافه کردن وجود ندارد."
         return
     var bot = robots[available_robot_index]
     bot["state"] = "spawner"
@@ -294,8 +296,31 @@ func _assign_spawner_robot():
     bot["pos"] = Vector2(735 + (spawner_assigned_robots % 3 - 1) * 22, 151 + int(spawner_assigned_robots / 3) * 8)
     robots[available_robot_index] = bot
     spawner_assigned_robots += 1
-    hint_label.text = "ربات به اسپاونر اضافه شد؛ سرعت تولید ۲۰٪ افزایش یافت."
+    hint_label.text = "یک ربات به اسپاونر اضافه شد؛ سرعت تولید ۲۰٪ افزایش یافت."
     _refresh_ui()
+
+func _remove_spawner_robot():
+    if spawner_assigned_robots <= 0:
+        hint_label.text = "رباتی داخل اسپاونر نیست که خارج شود."
+        return
+    for i in range(robots.size() - 1, -1, -1):
+        var bot = robots[i]
+        if bot.get("state", "") == "spawner":
+            bot["state"] = "idle"
+            bot["target"] = -1
+            bot["carried"] = false
+            bot["wait"] = 0.0
+            bot["pos"] = Vector2(170, 178)
+            bot["idle_since"] = OS.get_ticks_msec() / 1000.0
+            robots[i] = bot
+            spawner_assigned_robots -= 1
+            _assign_idle_robots()
+            hint_label.text = "یک ربات از اسپاونر خارج شد؛ سرعت تولید به‌روزرسانی شد."
+            _refresh_ui()
+            return
+    spawner_assigned_robots = 0
+    _refresh_ui()
+
 
 func _refresh_ui():
     if not is_instance_valid(hud_label):
@@ -311,9 +336,15 @@ func _refresh_ui():
         spawner_upgrade_button.disabled = not spawner_built or zeka_coins < _next_spawner_upgrade_cost()
         spawner_upgrade_button.text = "ارتقای سرعت - %d زکا کوین" % _next_spawner_upgrade_cost()
     if is_instance_valid(spawner_robot_button):
-        var available_robots = robots.size() - spawner_assigned_robots
+        var available_robots = 0
+        for bot in robots:
+            if bot.get("state", "") == "idle" and not bot.get("carried", false):
+                available_robots += 1
         spawner_robot_button.disabled = not spawner_built or available_robots <= 0
-        spawner_robot_button.text = "افزودن ربات (%d آزاد)" % max(0, available_robots)
+        spawner_robot_button.text = "+"
+    if is_instance_valid(spawner_remove_robot_button):
+        spawner_remove_robot_button.disabled = not spawner_built or spawner_assigned_robots <= 0
+        spawner_remove_robot_button.text = "−"
     if is_instance_valid(spawner_button):
         spawner_button.disabled = spawner_built or currency_stone < SPAWNER_BUILD_COST
         if spawner_built:
