@@ -20,6 +20,7 @@ const SPAWNER_INTERVAL_SECONDS = 8.0
 const CAVE_ROCK_FRICTION = 0.86
 const CAVE_ROCK_RESTITUTION = 0.18
 const BULLDOZER_INTERVAL_SECONDS = 120.0
+const BULLDOZER_EMERGENCY_ROCK_THRESHOLD = 100
 const BULLDOZER_SPEED = 85.0
 const BULLDOZER_LENGTH = ROCK_RADIUS * 12.0
 const BULLDOZER_BODY_HEIGHT = ROCK_RADIUS * 2.0
@@ -260,6 +261,27 @@ func _process(delta):
     _update_bulldozer_audio()
     _refresh_ui()
     update()
+
+func _process_bulldozer(delta):
+    if bulldozer_active:
+        bulldozer_x += BULLDOZER_SPEED * delta
+        if bulldozer_x > WORLD_W:
+            bulldozer_active = false
+            bulldozer_x = 218.0
+            _update_bulldozer_audio()
+        return
+
+    bulldozer_timer -= delta
+    var scheduled_dispatch = bulldozer_timer <= 0.0
+    var emergency_dispatch = cave_rocks.size() >= BULLDOZER_EMERGENCY_ROCK_THRESHOLD
+    if scheduled_dispatch or emergency_dispatch:
+        bulldozer_active = true
+        bulldozer_x = 218.0
+        bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
+        if emergency_dispatch and not scheduled_dispatch:
+            hint_label.text = "تعداد سنگ‌های غار به ۱۰۰ رسید؛ بولدوزر اضطراری اعزام شد."
+        else:
+            hint_label.text = "نوبت زمان‌بندی‌شده بولدوزر شروع شد."
 
 func _process_spawner(delta):
     if not spawner_built:
