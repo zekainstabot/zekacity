@@ -1,0 +1,74 @@
+name: Build and release Android APK
+
+on:
+  push:
+    branches:
+      - rock-drop-prototype
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+          yes | sdkmanager --licenses
+
+      - name: Install Godot 3.6.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/3.6.2-stable/Godot_v3.6.2-stable_linux_headless.64.zip"
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          GODOT_BIN="$(find /tmp/godot -type f -name 'Godot_v3.6.2-stable_linux_headless.64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "$GODOT_BIN" >> "$GITHUB_PATH"
+          curl --fail --location --retry 3 -o /tmp/templates.tpz "https://github.com/godotengine/godot/releases/download/3.6.2-stable/Godot_v3.6.2-stable_export_templates.tpz"
+          mkdir -p "$HOME/.local/share/godot/templates/3.6.2.stable"
+          unzip -q /tmp/templates.tpz -d /tmp/godot-templates
+          cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/templates/3.6.2.stable/"
+          "$GODOT_BIN" --version
+
+      - name: Validate project
+        run: godot --no-window --editor --path . --quit
+
+      - name: Export installable debug-signed APK
+        run: |
+          mkdir -p build
+          godot --no-window --path . --export-debug "Android" build/ZekaCity.apk
+          test -s build/ZekaCity.apk
+          file build/ZekaCity.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZekaCity-Android-APK
+          path: build/ZekaCity.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.${{ github.run_number }}
+          name: ZekaCity v0.1.${{ github.run_number }}
+          prerelease: true
+          generate_release_notes: true
+          files: build/ZekaCity.apk
