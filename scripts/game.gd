@@ -320,12 +320,12 @@ func _make_ui():
     premium_shop_panel = _make_panel(root, "Premium Shop", "Choose a pack. Bigger bundles include automatic savings. Checkout will be connected later.")
     premium_shop_panel.rect_size = Vector2(500, 500)
     # Six compact offer cards in two balanced columns.
-    _make_shop_offer_card(premium_shop_panel, "ZEKA COINS\\n100 COINS\\n15,000 TOMAN", Rect2(28, 118, 212, 102), Color(0.55, 0.39, 0.16))
-    _make_shop_offer_card(premium_shop_panel, "ZEKA COINS\\n500 COINS  •  10% OFF\\n67,500 TOMAN", Rect2(260, 118, 212, 102), Color(0.55, 0.39, 0.16))
-    _make_shop_offer_card(premium_shop_panel, "ZEKA COINS\\n1,000 COINS  •  15% OFF\\n127,500 TOMAN", Rect2(28, 230, 212, 102), Color(0.55, 0.39, 0.16))
-    _make_shop_offer_card(premium_shop_panel, "STONE PACK\\n2,000 STONES\\n15,000 TOMAN", Rect2(260, 230, 212, 102), Color(0.34, 0.43, 0.48))
-    _make_shop_offer_card(premium_shop_panel, "STONE PACK\\n10,000 STONES  •  10% OFF\\n67,500 TOMAN", Rect2(28, 342, 212, 102), Color(0.34, 0.43, 0.48))
-    _make_shop_offer_card(premium_shop_panel, "STONE PACK\\n20,000 STONES  •  15% OFF\\n127,500 TOMAN", Rect2(260, 342, 212, 102), Color(0.34, 0.43, 0.48))
+    _make_shop_offer_card(premium_shop_panel, "ZEKA COINS\n100 COINS\n15,000 TOMAN", Rect2(28, 118, 212, 102), Color(0.55, 0.39, 0.16))
+    _make_shop_offer_card(premium_shop_panel, "ZEKA COINS\n500 COINS  •  10% OFF\n67,500 TOMAN", Rect2(260, 118, 212, 102), Color(0.55, 0.39, 0.16))
+    _make_shop_offer_card(premium_shop_panel, "ZEKA COINS\n1,000 COINS  •  15% OFF\n127,500 TOMAN", Rect2(28, 230, 212, 102), Color(0.55, 0.39, 0.16))
+    _make_shop_offer_card(premium_shop_panel, "STONE PACK\n2,000 STONES\n15,000 TOMAN", Rect2(260, 230, 212, 102), Color(0.34, 0.43, 0.48))
+    _make_shop_offer_card(premium_shop_panel, "STONE PACK\n10,000 STONES  •  10% OFF\n67,500 TOMAN", Rect2(28, 342, 212, 102), Color(0.34, 0.43, 0.48))
+    _make_shop_offer_card(premium_shop_panel, "STONE PACK\n20,000 STONES  •  15% OFF\n127,500 TOMAN", Rect2(260, 342, 212, 102), Color(0.34, 0.43, 0.48))
 
     build_panel = _make_panel(root, "Build", "The Stone Spawner produces stones over time.")
     spawner_button = _make_button(build_panel, "Build Stone Spawner - 10 Stones", Rect2(28, 105, 390, 58), "_request_build_spawner")
