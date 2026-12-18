@@ -77,6 +77,14 @@ func _run():
     game._build_spawner()
     _expect(game.spawner_built, "spawner can be built once")
     _near(game.currency_stone, 90.0, 0.0001, "spawner construction debit")
+    # Put purchased robots into a known idle state before testing worker assignment.
+    # The earlier purchase assertions already verified their rock reservations.
+    for i in range(game.robots.size()):
+        var idle_bot = game.robots[i]
+        idle_bot["state"] = "idle"
+        idle_bot["target"] = -1
+        idle_bot["carried"] = false
+        game.robots[i] = idle_bot
     var base_rate = game._spawner_rate()
     game._assign_spawner_robot()
     _expect(game.spawner_assigned_robots == 1, "one idle robot assigned to spawner")
