@@ -32,6 +32,7 @@ func _run():
     _test_button_label_collisions(game)
     _test_portrait_layout(game)
     _test_cave_geometry_and_lighting(game)
+    _test_robot_cave_throw_direction(game)
     _test_camera_drag(game)
 
     game.queue_free()
@@ -172,6 +173,18 @@ func _test_cave_geometry_and_lighting(game):
         "stone crossing inside the cave mouth must be accepted")
     _expect(not game._crossed_cave_gate(Vector2(170, 680), Vector2(170, 700)),
         "stone crossing outside the cave mouth must be rejected")
+
+func _test_robot_cave_throw_direction(game):
+    var target = game.ROBOT_CAVE_DROP_TARGET
+    var velocity = game.ROBOT_THROW_VELOCITY
+    _expect(target.x > game.CAVE_END_X - 40.0 and target.x < game.CAVE_END_X,
+        "robot must travel to the cave right edge")
+    _expect(target.y > game.CAVE_GATE_Y,
+        "robot drop point must be inside the cave below its entrance")
+    _expect(velocity.x < 0.0 and velocity.y > 0.0,
+        "robot must throw stones left and downward")
+    _expect(is_equal_approx(velocity.x, -100.0) and is_equal_approx(velocity.y, 250.0),
+        "robot throw must use the configured left-down trajectory")
 
 func _test_camera_drag(game):
     var max_camera_x = float(game.WORLD_W - game.SCREEN_W)
