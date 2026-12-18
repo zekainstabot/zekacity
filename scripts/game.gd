@@ -19,11 +19,11 @@ const STARTING_GROUND_ROCKS = 15
 const SPAWNER_BUILD_COST = 10
 const SPAWNER_ROBOT_CAPACITY = 5
 const STARTING_ROBOT_CAPACITY = 5
-const FIRST_REBIRTH_STONE_REQUIREMENT = 1000
-const REBIRTH_STONE_REQUIREMENT_STEP = 1500
-const FIRST_REBIRTH_ZEKA_REWARD = 20
-const REBIRTH_ZEKA_REWARD_GROWTH = 1.2
-const SPAWNER_REBIRTH_REQUIREMENT = 0
+const FIRST_prestige_STONE_REQUIREMENT = 1000
+const prestige_STONE_REQUIREMENT_STEP = 1500
+const FIRST_prestige_ZEKA_REWARD = 20
+const prestige_ZEKA_REWARD_GROWTH = 1.2
+const SPAWNER_prestige_REQUIREMENT = 0
 const FIRST_ROBOT_COST = 5
 const ROBOT_COST_GROWTH = 1.6
 const ROBOT_CAPACITY_UPGRADE_BASE_COST = 25
@@ -90,7 +90,7 @@ var build_button
 var shop_panel
 var build_panel
 var upgrade_panel
-var rebirth_panel
+var prestige_panel
 var robot_upgrade_panel
 var robot_upgrade_info_label
 var robot_speed_upgrade_level = 0
@@ -103,8 +103,8 @@ var robot_cost_label
 var robot_capacity_label
 var robot_capacity_upgrade_button
 var robot_capacity_upgrade_level = 0
-var rebirth_count = 0
-var rebirth_button
+var prestige_count = 0
+var prestige_button
 var spawner_upgrade_info_label
 var spawner_upgrade_button
 var spawner_robot_button
@@ -207,7 +207,7 @@ func _make_ui():
     _make_button(bottom, "ربات‌ها", Rect2(6, 12, 132, 94), "_open_robot_shop")
     _make_button(bottom, "فروشگاه", Rect2(148, 12, 132, 94), "_open_robot_shop")
     build_button = _make_button(bottom, "ساخت‌وساز", Rect2(290, 12, 132, 94), "_open_build_menu")
-    rebirth_button = _make_button(bottom, "ریبرث", Rect2(432, 12, 132, 94), "_open_rebirth")
+    prestige_button = _make_button(bottom, "پرستیژ", Rect2(432, 12, 132, 94), "_open_prestige")
     var locked = _make_button(bottom, "🔒 قفل", Rect2(574, 12, 140, 94), "_locked_button")
     locked.disabled = true
 
@@ -256,8 +256,8 @@ func _make_ui():
     robot_rest_upgrade_button = _make_button(robot_upgrade_panel, "استراحت - ۹ سنگ", Rect2(332, 202, 140, 48), "_upgrade_robot_rest")
     _make_button(robot_upgrade_panel, "بستن", Rect2(185, 258, 130, 34), "_close_panels")
 
-    rebirth_panel = _make_panel(root, "Rebirth", "سیستم ریبرث در بازی وجود خواهد داشت؛ شرایط و پاداش آن هنوز مشخص نشده است.")
-    _make_button(rebirth_panel, "بستن", Rect2(270, 130, 150, 48), "_close_panels")
+    prestige_panel = _make_panel(root, "prestige", "سیستم پرستیژ در بازی وجود خواهد داشت؛ شرایط و پاداش آن هنوز مشخص نشده است.")
+    _make_button(prestige_panel, "بستن", Rect2(270, 130, 150, 48), "_close_panels")
 
     _close_panels()
     _refresh_ui()
@@ -340,10 +340,10 @@ func _make_button(parent, text_value, rect, method_name):
     var hover_border = Color(0.83, 0.62, 0.35)
     var pressed_bg = Color(0.075, 0.095, 0.115)
     var pressed_border = Color(0.72, 0.52, 0.30)
-    var is_primary = method_name in ["_build_spawner", "_upgrade_spawner", "_upgrade_robot_speed", "_upgrade_robot_rock_value", "_upgrade_robot_rest", "_upgrade_robot_capacity", "_buy_robot", "_open_rebirth"]
+    var is_primary = method_name in ["_build_spawner", "_upgrade_spawner", "_upgrade_robot_speed", "_upgrade_robot_rock_value", "_upgrade_robot_rest", "_upgrade_robot_capacity", "_buy_robot", "_open_prestige"]
     if method_name in ["_build_spawner", "_upgrade_robot_speed", "_upgrade_robot_rock_value", "_upgrade_robot_rest", "_buy_robot"]:
         button.icon = load("res://assets/icons/stone.svg")
-    elif method_name == "_open_rebirth":
+    elif method_name == "_open_prestige":
         button.icon = load("res://assets/icons/prestige.svg")
     elif method_name in ["_upgrade_spawner", "_upgrade_robot_capacity"]:
         button.icon = load("res://assets/icons/zeka_coin.svg")
@@ -390,7 +390,7 @@ func _close_panels():
     shop_panel.visible = false
     build_panel.visible = false
     upgrade_panel.visible = false
-    rebirth_panel.visible = false
+    prestige_panel.visible = false
     robot_upgrade_panel.visible = false
 
 func _open_robot_shop():
@@ -408,22 +408,22 @@ func _open_upgrade():
     robot_upgrade_panel.visible = true
     _refresh_ui()
 
-func _open_rebirth():
-    var requirement = _next_rebirth_stone_requirement()
+func _open_prestige():
+    var requirement = _next_prestige_stone_requirement()
     if currency_stone < requirement:
         hint_label.text = "منابع کافی نداری؛ %d سنگ دیگر لازم داری." % (requirement - currency_stone)
         return
-    _perform_rebirth()
+    _perform_prestige()
 
-func _next_rebirth_stone_requirement():
-    return FIRST_REBIRTH_STONE_REQUIREMENT + REBIRTH_STONE_REQUIREMENT_STEP * rebirth_count
+func _next_prestige_stone_requirement():
+    return FIRST_prestige_STONE_REQUIREMENT + prestige_STONE_REQUIREMENT_STEP * prestige_count
 
-func _next_rebirth_zeka_reward():
-    return int(ceil(FIRST_REBIRTH_ZEKA_REWARD * pow(REBIRTH_ZEKA_REWARD_GROWTH, rebirth_count)))
+func _next_prestige_zeka_reward():
+    return int(ceil(FIRST_prestige_ZEKA_REWARD * pow(prestige_ZEKA_REWARD_GROWTH, prestige_count)))
 
-func _perform_rebirth():
-    var reward = _next_rebirth_zeka_reward()
-    rebirth_count += 1
+func _perform_prestige():
+    var reward = _next_prestige_zeka_reward()
+    prestige_count += 1
     zeka_coins += reward
     currency_stone = float(STARTING_CURRENCY)
     robot_speed_upgrade_level = 0
@@ -448,7 +448,7 @@ func _perform_rebirth():
     bulldozer_animation_time = 0.0
     _update_bulldozer_audio()
     _close_panels()
-    hint_label.text = "ریبرث %d انجام شد؛ %d زکا کوین گرفتی." % [rebirth_count, reward]
+    hint_label.text = "پرستیژ %d انجام شد؛ %d زکا کوین گرفتی." % [prestige_count, reward]
     _refresh_ui()
 
 func _locked_button():
@@ -670,7 +670,7 @@ func _refresh_ui():
     stone_counter_label.text = "%d" % int(floor(currency_stone))
     zeka_counter_label.text = "%d" % zeka_coins
     if is_instance_valid(prestige_counter_label):
-        prestige_counter_label.text = "%d" % rebirth_count
+        prestige_counter_label.text = "%d" % prestige_count
     if is_instance_valid(robot_upgrade_info_label):
         robot_upgrade_info_label.text = "ربات‌های فعال: %d\nسرعت مسیر مرجع: %.2f ثانیه | سطح %d\nارتقای ارزش سنگ — سطح %d\nاستراحت کنار دهانه: %.2f ثانیه | سطح %d" % [robots.size(), _robot_travel_seconds(), robot_speed_upgrade_level, robot_rock_value_upgrade_level, _robot_rest_seconds(), robot_rest_upgrade_level]
     _refresh_robot_upgrade_buttons()
@@ -704,13 +704,13 @@ func _refresh_ui():
             spawner_button.text = "اسپاون سنگ ساخته شده"
         else:
             spawner_button.text = "ساخت اسپاون سنگ - %d سنگ" % SPAWNER_BUILD_COST
-    if is_instance_valid(rebirth_button):
-        var rebirth_requirement = _next_rebirth_stone_requirement()
-        rebirth_button.text = "ریبرث\n%d سنگ" % rebirth_requirement
-        if currency_stone >= rebirth_requirement:
-            rebirth_button.modulate = Color(1.0, 1.0, 1.0, 1.0)
+    if is_instance_valid(prestige_button):
+        var prestige_requirement = _next_prestige_stone_requirement()
+        prestige_button.text = "پرستیژ\n%d سنگ" % prestige_requirement
+        if currency_stone >= prestige_requirement:
+            prestige_button.modulate = Color(1.0, 1.0, 1.0, 1.0)
         else:
-            rebirth_button.modulate = Color(0.52, 0.52, 0.52, 1.0)
+            prestige_button.modulate = Color(0.52, 0.52, 0.52, 1.0)
     if is_instance_valid(spawner_entry_button):
         # The building is represented only by its fixed map location, not a duplicate top button.
         spawner_entry_button.visible = false
@@ -753,7 +753,7 @@ func _input(event):
             _open_robot_shop()
             get_tree().set_input_as_handled()
             return
-        if rebirth_count >= SPAWNER_REBIRTH_REQUIREMENT:
+        if prestige_count >= SPAWNER_prestige_REQUIREMENT:
             var spawner_rect = Rect2(485.0, 385.0, 170.0, 75.0)
             if spawner_rect.has_point(world_point):
                 if spawner_built:
@@ -767,7 +767,7 @@ func _input(event):
                 get_tree().set_input_as_handled()
 
 func _any_panel_open():
-    return shop_panel.visible or build_panel.visible or upgrade_panel.visible or rebirth_panel.visible or robot_upgrade_panel.visible
+    return shop_panel.visible or build_panel.visible or upgrade_panel.visible or prestige_panel.visible or robot_upgrade_panel.visible
 
 func _process(delta):
     var step = min(delta, 0.04)
@@ -1451,7 +1451,7 @@ func _draw():
 
     # Robot workshop and the buildable stone spawner.
     _draw_building(Vector2(350, 420), "ربات‌خانه", Color(0.28, 0.38, 0.43))
-    if rebirth_count >= SPAWNER_REBIRTH_REQUIREMENT:
+    if prestige_count >= SPAWNER_prestige_REQUIREMENT:
         if spawner_built:
             _draw_building(Vector2(570, 420), "اسپاون سنگ", Color(0.42, 0.34, 0.22))
         else:
