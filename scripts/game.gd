@@ -74,7 +74,6 @@ var bulldozer_audio_player
 var bulldozer_audio_playback
 var bulldozer_audio_phase = 0.0
 var spawner_built = false
-var building_placement_mode = false
 var spawner_position = Vector2(570.0, 420.0)
 var spawner_timer = 0.0
 var spawner_upgrade_level = 0
@@ -468,7 +467,7 @@ func _open_robot_shop():
 func _open_build_menu():
     _close_panels()
     if spawner_built:
-        hint_label.text = "All currently available buildings are already built."
+        hint_label.text = "The Stone Spawner is already built at its designated location."
         return
     if prestige_count < SPAWNER_prestige_REQUIREMENT:
         hint_label.text = "More buildings will unlock as you progress."
@@ -476,9 +475,7 @@ func _open_build_menu():
     if currency_stone < SPAWNER_BUILD_COST:
         hint_label.text = "You need %d more stones to build the Stone Spawner." % (SPAWNER_BUILD_COST - currency_stone)
         return
-    building_placement_mode = true
-    hint_label.text = "Choose an open spot on the ground to place the Stone Spawner. Tap to build; tap Build again to cancel."
-    _refresh_ui()
+    _build_spawner()
 
 func _open_upgrade():
     _close_panels()
@@ -522,7 +519,6 @@ func _perform_prestige():
     cave_rocks.clear()
     _make_starting_rocks()
     spawner_built = false
-    building_placement_mode = false
     spawner_position = Vector2(570.0, 420.0)
     spawner_timer = 0.0
     spawner_upgrade_level = 0
@@ -646,27 +642,6 @@ func _upgrade_robot_capacity():
     hint_label.text = "Robot Workshop capacity increased to %d." % capacity
     _refresh_ui()
 
-func _place_spawner_at(world_point):
-    if not building_placement_mode:
-        return
-    # Keep buildings on the visible surface and away from the Robot Workshop.
-    var candidate = Vector2(world_point.x, world_point.y)
-    if candidate.x < 470.0 or candidate.y < 360.0 or candidate.y > 650.0:
-        hint_label.text = "Choose an open ground area to the right of the Robot Workshop."
-        return
-    var candidate_rect = Rect2(candidate - Vector2(85.0, 38.0), Vector2(170.0, 76.0))
-    var workshop_rect = Rect2(275.0, 365.0, 150.0, 110.0)
-    if candidate_rect.intersects(workshop_rect):
-        hint_label.text = "This spot is occupied. Choose another location."
-        return
-    if currency_stone < SPAWNER_BUILD_COST:
-        building_placement_mode = false
-        hint_label.text = "Not enough stones to build the Stone Spawner."
-        return
-    spawner_position = candidate
-    building_placement_mode = false
-    _build_spawner()
-
 func _build_spawner():
     if spawner_built:
         hint_label.text = "The Stone Spawner has already been built."
@@ -676,7 +651,6 @@ func _build_spawner():
         return
     currency_stone -= SPAWNER_BUILD_COST
     spawner_built = true
-    building_placement_mode = false
     if is_instance_valid(spawner_entry_button):
         spawner_entry_button.visible = false
     spawner_timer = _spawner_interval()
@@ -865,10 +839,6 @@ func _input(event):
         return
     if event is InputEventMouseButton and event.button_index == BUTTON_LEFT and event.pressed:
         var world_point = Vector2(event.position.x + camera_x, event.position.y)
-        if building_placement_mode:
-            _place_spawner_at(world_point)
-            get_tree().set_input_as_handled()
-            return
         var robot_house_rect = Rect2(275.0, 365.0, 150.0, 110.0)
         if robot_house_rect.has_point(world_point):
             _open_robot_shop()
