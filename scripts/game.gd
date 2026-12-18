@@ -720,6 +720,10 @@ func _spawner_interval():
     interval /= pow(1.2, spawner_assigned_robots)
     return max(SPAWNER_MIN_INTERVAL, interval)
 
+func _spawner_rate():
+    # Keep the existing rate-based UI and callers in sync with the new interval system.
+    return 1.0 / _spawner_interval()
+
 func _next_spawner_upgrade_cost():
     return int(ceil(SPAWNER_UPGRADE_BASE_COST * pow(SPAWNER_UPGRADE_COST_GROWTH, spawner_upgrade_level)))
 
