@@ -112,6 +112,13 @@ var premium_shop_panel
 var build_panel
 var upgrade_panel
 var prestige_panel
+var prestige_progress_fill
+var prestige_status_label
+var prestige_requirement_label
+var prestige_reward_label
+var prestige_reset_label
+var prestige_confirm_button
+var prestige_confirmation_dialog
 var robot_upgrade_panel
 var robot_upgrade_info_label
 var robot_speed_upgrade_level = 0
@@ -357,7 +364,62 @@ func _make_ui():
     robot_rest_upgrade_detail = _make_robot_upgrade_detail_label(robot_upgrade_panel, Rect2(28, 260, 286, 48))
     robot_rest_upgrade_button = _make_button(robot_upgrade_panel, "9 Stones", Rect2(326, 260, 146, 48), "_upgrade_robot_rest")
 
-    prestige_panel = _make_panel(root, "prestige", "Prestige system. Reach the level cap to prestige and earn rewards.")
+    prestige_panel = _make_panel(root, "PRESTIGE CHAMBER", "Reset your run, claim a permanent Zeka Coin reward, and begin the next era.")
+    prestige_panel.rect_position = Vector2(90, 330)
+    prestige_panel.rect_size = Vector2(540, 620)
+    var prestige_hero = Panel.new()
+    prestige_hero.rect_position = Vector2(24, 118)
+    prestige_hero.rect_size = Vector2(492, 112)
+    var prestige_hero_style = _button_style(Color(0.13, 0.12, 0.19), Color(0.67, 0.55, 0.88), 16, false, true)
+    prestige_hero_style.set_border_width_all(2)
+    prestige_hero.add_stylebox_override("panel", prestige_hero_style)
+    prestige_panel.add_child(prestige_hero)
+    var prestige_emblem = TextureRect.new()
+    prestige_emblem.texture = load("res://assets/icons/prestige.svg")
+    prestige_emblem.rect_position = Vector2(18, 18)
+    prestige_emblem.rect_size = Vector2(72, 72)
+    prestige_emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    prestige_hero.add_child(prestige_emblem)
+    prestige_status_label = _make_prestige_label(prestige_hero, Rect2(108, 16, 360, 32), 22, Color(1.0, 0.91, 0.68), true)
+    prestige_requirement_label = _make_prestige_label(prestige_hero, Rect2(108, 52, 360, 42), 15, Color(0.86, 0.87, 0.92), false)
+
+    var progress_title = _make_prestige_label(prestige_panel, Rect2(28, 248, 300, 26), 16, Color(0.91, 0.92, 0.94), true)
+    progress_title.text = "CURRENT ERA PROGRESS"
+    var progress_track = Panel.new()
+    progress_track.rect_position = Vector2(28, 280)
+    progress_track.rect_size = Vector2(484, 20)
+    var progress_style = _button_style(Color(0.045, 0.055, 0.075), Color(0.34, 0.36, 0.43), 9)
+    progress_style.set_border_width_all(1)
+    progress_track.add_stylebox_override("panel", progress_style)
+    prestige_panel.add_child(progress_track)
+    prestige_progress_fill = ColorRect.new()
+    prestige_progress_fill.rect_position = Vector2(3, 3)
+    prestige_progress_fill.rect_size = Vector2(0, 14)
+    prestige_progress_fill.color = Color(0.72, 0.56, 0.95)
+    progress_track.add_child(prestige_progress_fill)
+
+    var reward_card = Panel.new()
+    reward_card.rect_position = Vector2(28, 320)
+    reward_card.rect_size = Vector2(484, 92)
+    var reward_style = _button_style(Color(0.16, 0.14, 0.09), Color(0.84, 0.66, 0.30), 14, false, true)
+    reward_style.set_border_width_all(2)
+    reward_card.add_stylebox_override("panel", reward_style)
+    prestige_panel.add_child(reward_card)
+    var reward_heading = _make_prestige_label(reward_card, Rect2(18, 12, 440, 24), 14, Color(1.0, 0.85, 0.48), true)
+    reward_heading.text = "PERMANENT REWARD"
+    prestige_reward_label = _make_prestige_label(reward_card, Rect2(18, 38, 440, 42), 25, Color(1.0, 0.96, 0.82), true)
+
+    var reset_heading = _make_prestige_label(prestige_panel, Rect2(28, 426, 460, 26), 16, Color(0.91, 0.92, 0.94), true)
+    reset_heading.text = "WHAT RESETS IN THE NEXT ERA"
+    prestige_reset_label = _make_prestige_label(prestige_panel, Rect2(30, 456, 478, 78), 14, Color(0.73, 0.77, 0.82), false)
+    prestige_confirm_button = _make_button(prestige_panel, "CONFIRM PRESTIGE", Rect2(28, 548, 484, 54), "_request_prestige_confirmation")
+    prestige_confirmation_dialog = ConfirmationDialog.new()
+    prestige_confirmation_dialog.window_title = "Begin a New Era?"
+    prestige_confirmation_dialog.dialog_text = "Prestige will reset your current run and grant the displayed Zeka Coin reward. Continue?"
+    prestige_confirmation_dialog.get_ok().text = "Begin New Era"
+    prestige_confirmation_dialog.get_cancel().text = "Keep Playing"
+    root.add_child(prestige_confirmation_dialog)
+    prestige_confirmation_dialog.connect("confirmed", self, "_perform_prestige")
 
     _close_panels()
     _refresh_ui()
@@ -381,6 +443,20 @@ func _make_shop_offer_card(parent, card_text, rect, accent_color):
     button.add_color_override("font_color_pressed", Color(1.0, 0.88, 0.62))
     button.add_constant_override("outline_size", 1)
     return button
+
+
+func _make_prestige_label(parent, rect, font_size, font_color, centered):
+    var label = Label.new()
+    label.rect_position = rect.position
+    label.rect_size = rect.size
+    label.align = Label.ALIGN_CENTER if centered else Label.ALIGN_LEFT
+    label.valign = Label.VALIGN_CENTER
+    label.autowrap = true
+    label.add_color_override("font_color", font_color)
+    label.add_constant_override("font_size", font_size)
+    label.add_constant_override("outline_size", 1)
+    parent.add_child(label)
+    return label
 
 
 func _make_robot_upgrade_detail_label(parent, rect):
@@ -578,11 +654,32 @@ func _open_upgrade():
     _refresh_ui()
 
 func _open_prestige():
+    _close_panels()
+    prestige_panel.visible = true
+    _refresh_prestige_panel()
+
+func _request_prestige_confirmation():
     var level_cap = _level_cap_for_prestige(prestige_count)
     if total_delivered < level_cap:
-        hint_label.text = "Reach the level cap to Prestige; %d more stones required." % (level_cap - total_delivered)
+        hint_label.text = "Complete the current era before you can Prestige."
         return
-    _perform_prestige()
+    prestige_confirmation_dialog.dialog_text = "You will receive %d Zeka Coins. Your current stones, robots, upgrades and spawner progress will reset. This cannot be undone. Continue?" % _next_prestige_zeka_reward()
+    prestige_confirmation_dialog.popup_centered(Vector2(480, 220))
+
+func _refresh_prestige_panel():
+    if not is_instance_valid(prestige_panel):
+        return
+    var level_cap = _level_cap_for_prestige(prestige_count)
+    var ready_to_prestige = total_delivered >= level_cap
+    var progress = clamp(float(total_delivered) / float(level_cap), 0.0, 1.0)
+    prestige_status_label.text = "ERA %d  •  %s" % [prestige_count + 1, "READY TO ASCEND" if ready_to_prestige else "ASCENSION IN PROGRESS"]
+    var remaining = max(level_cap - total_delivered, 0)
+    prestige_requirement_label.text = "%d / %d stones delivered  |  %d remaining" % [total_delivered, level_cap, remaining]
+    prestige_progress_fill.rect_size = Vector2(478.0 * progress, 14.0)
+    prestige_reward_label.text = "+%d ZEKA COINS" % _next_prestige_zeka_reward()
+    prestige_reset_label.text = "• Stone balance and delivered progress\n• Robots, capacity and all robot upgrades\n• Stone Spawner, its upgrades and assigned robots\nYour permanent Prestige count and Zeka Coins are kept."
+    prestige_confirm_button.disabled = not ready_to_prestige
+    prestige_confirm_button.text = "CONFIRM PRESTIGE" if ready_to_prestige else "REACH %d STONES TO UNLOCK" % level_cap
 
 func _level_cap_for_prestige(current_prestige):
     # Keep the explicitly agreed milestones exact; continue the progression
@@ -600,6 +697,8 @@ func _next_prestige_zeka_reward():
     return int(ceil(FIRST_prestige_ZEKA_REWARD * pow(prestige_ZEKA_REWARD_GROWTH, prestige_count)))
 
 func _perform_prestige():
+    if total_delivered < _level_cap_for_prestige(prestige_count):
+        return
     var reward = _next_prestige_zeka_reward()
     prestige_count += 1
     zeka_coins += reward
@@ -923,6 +1022,8 @@ func _refresh_ui():
             spawner_button.text = "Build Stone Spawner - %d Stones" % SPAWNER_BUILD_COST
     if is_instance_valid(prestige_button):
         prestige_button.text = "Prestige"
+    if is_instance_valid(prestige_panel) and prestige_panel.visible:
+        _refresh_prestige_panel()
     if is_instance_valid(spawner_entry_button):
         # The building is represented only by its fixed map location, not a duplicate top button.
         spawner_entry_button.visible = false
@@ -980,7 +1081,7 @@ func _handle_world_tap(screen_position):
             get_tree().set_input_as_handled()
 
 func _any_panel_open():
-    return shop_panel.visible or build_panel.visible or upgrade_panel.visible or prestige_panel.visible or robot_upgrade_panel.visible
+    return shop_panel.visible or premium_shop_panel.visible or build_panel.visible or upgrade_panel.visible or prestige_panel.visible or robot_upgrade_panel.visible
 
 func _process(delta):
     var step = min(delta, 0.04)
