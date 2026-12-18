@@ -1,7 +1,7 @@
 extends Node2D
 
 # ZekaCity - first playable automation prototype (Godot 3.6)
-const WORLD_W = 720
+const WORLD_W = 1440
 const WORLD_H = 1600
 const SCREEN_W = 720
 const SCREEN_H = 1280
@@ -110,19 +110,20 @@ var spawner_entry_button
 var spawner_button
 var last_delta = 0.0
 var cave_roof_points = []
-var camera_y = 0.0
+var camera_x = 0.0
 var camera_dragging = false
-var camera_last_y = 0.0
+var camera_last_x = 0.0
 
 func _ready():
     randomize()
     # Native portrait world: no non-uniform scaling; gravity remains downward.
     scale = Vector2.ONE
-    position.y = -camera_y
+    position.x = -camera_x
     cave_roof_points = [
         Vector2(72, 690), Vector2(150, 720), Vector2(250, 700),
         Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
-        Vector2(720, 700)
+        Vector2(720, 700), Vector2(840, 730), Vector2(960, 705),
+        Vector2(1080, 700), Vector2(1200, 730), Vector2(1320, 705), Vector2(1440, 700)
     ]
     _make_starting_rocks()
     _make_ui()
@@ -633,22 +634,22 @@ func _refresh_ui():
         # The building is represented only by its fixed map location, not a duplicate top button.
         spawner_entry_button.visible = false
 
-func _set_camera_y(next_y):
-    camera_y = clamp(float(next_y), 0.0, float(WORLD_H - SCREEN_H))
-    position.y = -camera_y
+func _set_camera_x(next_x):
+    camera_x = clamp(float(next_x), 0.0, float(WORLD_W - SCREEN_W))
+    position.x = -camera_x
 
 func _begin_camera_drag(screen_x, screen_y):
     if screen_y <= 190.0 or screen_y >= 1145.0 or _any_panel_open():
         camera_dragging = false
         return false
     camera_dragging = true
-    camera_last_y = float(screen_y)
+    camera_last_x = float(screen_x)
     return true
 
-func _move_camera_drag(delta_y):
+func _move_camera_drag(delta_x):
     if not camera_dragging:
         return
-    _set_camera_y(camera_y - float(delta_y))
+    _set_camera_x(camera_x - float(delta_x))
 
 func _end_camera_drag():
     camera_dragging = false
@@ -661,11 +662,11 @@ func _input(event):
             _end_camera_drag()
         return
     if event is InputEventScreenDrag and camera_dragging:
-        _move_camera_drag(event.relative.y)
+        _move_camera_drag(event.relative.x)
         get_tree().set_input_as_handled()
         return
     if event is InputEventMouseButton and event.button_index == BUTTON_LEFT and event.pressed:
-        var world_point = Vector2(event.position.x, event.position.y + camera_y)
+        var world_point = Vector2(event.position.x + camera_x, event.position.y)
         var robot_house_rect = Rect2(275.0, 365.0, 150.0, 110.0)
         if robot_house_rect.has_point(world_point):
             _open_robot_shop()
@@ -1325,7 +1326,7 @@ func _draw():
     var cave_outline = PoolVector2Array([
         Vector2(72, 690), Vector2(150, 720), Vector2(250, 700),
         Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
-        Vector2(720, 700), Vector2(720, WORLD_H), Vector2(72, WORLD_H)
+        Vector2(720, 700), Vector2(WORLD_W, WORLD_H), Vector2(72, WORLD_H)
     ])
     draw_colored_polygon(cave_outline, Color(0.045, 0.052, 0.063))
     draw_polyline(PoolVector2Array([
