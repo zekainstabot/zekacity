@@ -86,7 +86,7 @@ var cave_rocks = []
 var reward_popups = []
 var robots = []
 var bulldozer_active = false
-var bulldozer_x = 152.0
+var bulldozer_x = 38.0
 var bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
 var bulldozer_animation_time = 0.0
 var bulldozer_audio_player
@@ -768,7 +768,7 @@ func _perform_prestige():
     robot_capacity_upgrade_level = 0
     total_delivered = 0
     bulldozer_active = false
-    bulldozer_x = 152.0
+    bulldozer_x = 38.0
     bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
     bulldozer_animation_time = 0.0
     _update_bulldozer_audio()
