@@ -197,9 +197,15 @@ func _test_portrait_layout(game):
 
 func _test_cave_geometry_and_lighting(game):
     # The new cross-section is green grass over a single soft-brown soil layer.
+    var sky_top = game.SKY_TOP_COLOR
+    var sky_horizon = game.SKY_HORIZON_COLOR
     var grass = game.GROUND_GRASS_COLOR
     var grass_edge = game.GROUND_GRASS_EDGE_COLOR
     var soil = game.GROUND_SOIL_COLOR
+    _expect(sky_top.b > sky_top.r and sky_top.b > sky_top.g,
+        "sky must use a natural blue palette, not green")
+    _expect(sky_horizon.b > sky_horizon.r and sky_horizon.b > sky_horizon.g,
+        "sky near the horizon must remain blue and softly lit")
     var cave = game.CAVE_INTERIOR_COLOR
     var entrance_light = game.CAVE_LIGHT_COLOR
     var roof_line = game.CAVE_ROOF_LINE_COLOR
@@ -225,7 +231,9 @@ func _test_cave_geometry_and_lighting(game):
         "cave floor must remain inside the underground world")
     _expect(game.CAVE_END_X > 152.0 and game.CAVE_END_X < game.WORLD_W,
         "cave hollow must fit inside the soil layer")
-    _expect(game.CAVE_END_X - 152.0 >= 340.0,
+    _expect(game.CAVE_END_X == 620.0,
+        "cave chamber must extend a little farther right without moving the entrance")
+    _expect(game.CAVE_END_X - 152.0 >= 450.0,
         "cave interior must remain wide enough for gameplay")
     _expect(game.CAVE_GATE_FROM_X >= 152.0 and game.CAVE_GATE_TO_X <= game.CAVE_END_X,
         "cave mouth must sit fully inside the cave opening")
@@ -233,6 +241,8 @@ func _test_cave_geometry_and_lighting(game):
         "cave mouth must remain visibly wide")
     _expect(is_equal_approx(game.CAVE_GATE_Y, 690.0),
         "cave mouth must stay aligned with the cave entrance height")
+    _expect(is_equal_approx(game.CAVE_GATE_FROM_X, 185.0) and is_equal_approx(game.CAVE_GATE_TO_X, 325.0),
+        "cave entrance width and position must remain unchanged")
 
     # Keep delivery collision aligned with the visible cave entrance.
     _expect(game._crossed_cave_gate(Vector2(250, 680), Vector2(250, 700)),
