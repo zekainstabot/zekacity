@@ -12,20 +12,19 @@ func _run():
 
     var game = game_script.new()
     game.cave_roof_points = [
-        Vector2(218, 405), Vector2(310, 438), Vector2(390, 422),
-        Vector2(490, 455), Vector2(610, 430), Vector2(735, 448),
-        Vector2(860, 418), Vector2(1000, 445), Vector2(1130, 420),
-        Vector2(1280, 450)
+        Vector2(72, 690), Vector2(150, 720), Vector2(250, 700),
+        Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
+        Vector2(720, 700)
     ]
     game.bulldozer_active = false
 
     var initial_count = 480
-    var columns = 40
+    var columns = 32
     for i in range(initial_count):
         var col = i % columns
         var row = int(i / columns)
         game.cave_rocks.append({
-            "pos": Vector2(250.0 + col * 19.0, 475.0 + row * 8.0),
+            "pos": Vector2(90.0 + col * 18.0, 760.0 + row * 8.0),
             "vel": Vector2(0.0, 0.0),
             "radius": 9.0
         })
