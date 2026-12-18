@@ -120,6 +120,9 @@ var robot_rest_upgrade_level = 0
 var robot_speed_upgrade_button
 var robot_rock_value_upgrade_button
 var robot_rest_upgrade_button
+var robot_speed_upgrade_detail
+var robot_rock_value_upgrade_detail
+var robot_rest_upgrade_detail
 var robot_cost_label
 var robot_capacity_label
 var robot_capacity_upgrade_button
@@ -345,14 +348,30 @@ func _make_ui():
     robot_upgrade_info_label.autowrap = true
     robot_upgrade_info_label.add_color_override("font_color", Color(0.9, 0.85, 0.7))
     robot_upgrade_panel.add_child(robot_upgrade_info_label)
-    robot_speed_upgrade_button = _make_button(robot_upgrade_panel, "Speed - 7 Stones", Rect2(28, 148, 444, 48), "_upgrade_robot_speed")
-    robot_rock_value_upgrade_button = _make_button(robot_upgrade_panel, "Value - 8 Stones", Rect2(28, 204, 444, 48), "_upgrade_robot_rock_value")
-    robot_rest_upgrade_button = _make_button(robot_upgrade_panel, "Rest - 9 Stones", Rect2(28, 260, 444, 48), "_upgrade_robot_rest")
+    # Each upgrade row is split into an effect/details area and a dedicated price/action button.
+    robot_speed_upgrade_detail = _make_robot_upgrade_detail_label(robot_upgrade_panel, Rect2(28, 148, 286, 48))
+    robot_speed_upgrade_button = _make_button(robot_upgrade_panel, "7 Stones", Rect2(326, 148, 146, 48), "_upgrade_robot_speed")
+    robot_rock_value_upgrade_detail = _make_robot_upgrade_detail_label(robot_upgrade_panel, Rect2(28, 204, 286, 48))
+    robot_rock_value_upgrade_button = _make_button(robot_upgrade_panel, "8 Stones", Rect2(326, 204, 146, 48), "_upgrade_robot_rock_value")
+    robot_rest_upgrade_detail = _make_robot_upgrade_detail_label(robot_upgrade_panel, Rect2(28, 260, 286, 48))
+    robot_rest_upgrade_button = _make_button(robot_upgrade_panel, "9 Stones", Rect2(326, 260, 146, 48), "_upgrade_robot_rest")
 
     prestige_panel = _make_panel(root, "prestige", "Prestige system. Reach the level cap to prestige and earn rewards.")
 
     _close_panels()
     _refresh_ui()
+
+func _make_robot_upgrade_detail_label(parent, rect):
+    var label = Label.new()
+    label.rect_position = rect.position
+    label.rect_size = rect.size
+    label.valign = Label.VALIGN_CENTER
+    label.autowrap = true
+    label.add_color_override("font_color", Color(0.90, 0.92, 0.91))
+    label.add_constant_override("line_spacing", 3)
+    parent.add_child(label)
+    return label
+
 
 func _make_panel(root, title_text, description):
     var panel = Panel.new()
@@ -801,34 +820,32 @@ func _refresh_robot_upgrade_buttons():
     var levels = [robot_speed_upgrade_level, robot_rock_value_upgrade_level, robot_rest_upgrade_level]
     var bases = [ROBOT_SPEED_UPGRADE_BASE_COST, ROBOT_ROCK_VALUE_UPGRADE_BASE_COST, ROBOT_REST_UPGRADE_BASE_COST]
     var buttons = [robot_speed_upgrade_button, robot_rock_value_upgrade_button, robot_rest_upgrade_button]
+    var detail_labels = [robot_speed_upgrade_detail, robot_rock_value_upgrade_detail, robot_rest_upgrade_detail]
     var limits = [_max_robot_speed_or_rest_level(), _max_robot_rock_value_level(), _max_robot_speed_or_rest_level()]
     var names = ["Speed", "Stone Value", "Rest"]
+    var details = [
+        "%.2f  ->  %.2f" % [1.0 + ROBOT_TIME_REDUCTION_PER_LEVEL * robot_speed_upgrade_level, 1.0 + ROBOT_TIME_REDUCTION_PER_LEVEL * (robot_speed_upgrade_level + 1)],
+        "%.2f  ->  %.2f" % [_robot_rock_value(), min(ROBOT_MAX_ROCK_VALUE, ROBOT_BASE_ROCK_VALUE + ROBOT_ROCK_VALUE_INCREASE_PER_LEVEL * (robot_rock_value_upgrade_level + 1))],
+        "%.2fs  ->  %.2fs" % [_robot_rest_seconds(), max(ROBOT_MIN_REST_SECONDS, ROBOT_BASE_REST_SECONDS - ROBOT_TIME_REDUCTION_PER_LEVEL * (robot_rest_upgrade_level + 1))]
+    ]
     for i in range(buttons.size()):
         var button = buttons[i]
-        if not is_instance_valid(button):
+        var detail_label = detail_labels[i]
+        if not is_instance_valid(button) or not is_instance_valid(detail_label):
             continue
         if levels[i] >= limits[i]:
-            button.text = names[i] + "\nMAX LEVEL"
+            detail_label.text = names[i] + "\\nMAX LEVEL"
+            button.text = "MAX"
             button.disabled = true
             button.modulate = Color(0.52, 0.52, 0.52, 1.0)
         else:
             var cost = _robot_upgrade_price(bases[i], levels[i])
-            if i == 0:
-                # Display the game's normalized speed rating; movement duration is
-                # independently calculated internally as 6.00s - 0.02s per level.
-                var current_speed = 1.0 + ROBOT_TIME_REDUCTION_PER_LEVEL * robot_speed_upgrade_level
-                var next_speed = 1.0 + ROBOT_TIME_REDUCTION_PER_LEVEL * (robot_speed_upgrade_level + 1)
-                button.text = "Speed   %.2f  ->  %.2f   |   %d Stones" % [current_speed, next_speed, cost]
-            elif i == 1:
-                var current_value = _robot_rock_value()
-                var next_value = min(ROBOT_MAX_ROCK_VALUE, ROBOT_BASE_ROCK_VALUE + ROBOT_ROCK_VALUE_INCREASE_PER_LEVEL * (robot_rock_value_upgrade_level + 1))
-                button.text = names[i] + "   %.2f  ->  %.2f   |   %d Stones" % [current_value, next_value, cost]
-            else:
-                var current_rest = _robot_rest_seconds()
-                var next_rest = max(ROBOT_MIN_REST_SECONDS, ROBOT_BASE_REST_SECONDS - ROBOT_TIME_REDUCTION_PER_LEVEL * (robot_rest_upgrade_level + 1))
-                button.text = names[i] + "   %.2fs  ->  %.2fs   |   %d Stones" % [current_rest, next_rest, cost]
+            detail_label.text = names[i] + "\\n" + details[i]
+            button.text = "%d Stones" % cost
             button.disabled = currency_stone < cost
             button.modulate = Color(0.52, 0.52, 0.52, 1.0) if button.disabled else Color(1.0, 1.0, 1.0, 1.0)
+
+
 
 func _refresh_ui():
     if not is_instance_valid(stone_counter_label) or not is_instance_valid(zeka_counter_label):
