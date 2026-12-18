@@ -81,7 +81,6 @@ var total_delivered = 0
 var capacity = STARTING_ROBOT_CAPACITY
 var held_button = ""
 var ui_layer
-var hud_label
 var stone_counter_label
 var zeka_counter_label
 var hint_label
@@ -179,14 +178,8 @@ func _make_ui():
     zeka_counter_label.add_color_override("font_color", Color(1.0, 0.82, 0.35))
     root.add_child(zeka_counter_label)
 
-    hud_label = Label.new()
-    hud_label.rect_position = Vector2(20, 57)
-    hud_label.rect_size = Vector2(680, 34)
-    hud_label.add_color_override("font_color", Color(1.0, 0.91, 0.72))
-    root.add_child(hud_label)
-
     hint_label = Label.new()
-    hint_label.rect_position = Vector2(20, 91)
+    hint_label.rect_position = Vector2(20, 60)
     hint_label.rect_size = Vector2(680, 31)
     hint_label.add_color_override("font_color", Color(0.82, 0.84, 0.81))
     root.add_child(hint_label)
@@ -657,11 +650,10 @@ func _refresh_robot_upgrade_buttons():
             button.modulate = Color(0.52, 0.52, 0.52, 1.0) if button.disabled else Color(1.0, 1.0, 1.0, 1.0)
 
 func _refresh_ui():
-    if not is_instance_valid(hud_label):
+    if not is_instance_valid(stone_counter_label) or not is_instance_valid(zeka_counter_label):
         return
     stone_counter_label.text = "%d" % int(floor(currency_stone))
     zeka_counter_label.text = "%d" % zeka_coins
-    hud_label.text = "ربات: %d/%d     سنگ‌های زمین: %d     وارد غار: %d" % [robots.size(), capacity, ground_rocks.size(), total_delivered]
     if is_instance_valid(robot_upgrade_info_label):
         robot_upgrade_info_label.text = "ربات‌های فعال: %d\nسرعت مسیر مرجع: %.2f ثانیه | سطح %d\nارتقای ارزش سنگ — سطح %d\nاستراحت کنار دهانه: %.2f ثانیه | سطح %d" % [robots.size(), _robot_travel_seconds(), robot_speed_upgrade_level, robot_rock_value_upgrade_level, _robot_rest_seconds(), robot_rest_upgrade_level]
     _refresh_robot_upgrade_buttons()
