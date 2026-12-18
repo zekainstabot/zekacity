@@ -114,6 +114,45 @@ func _run():
     _expect(game.robots[0]["state"] == "idle", "robot targeting removed rock becomes idle")
     _expect(game.robots[1]["target"] == 3, "later target index shifts down")
 
+    # A rock crossing the horizontal cave gate is delivered exactly once and paid.
+    game.flying_rocks = [{
+        "pos": Vector2(260, 410),
+        "vel": Vector2(0, 1000),
+        "radius": game.ROCK_RADIUS,
+        "accepted": false,
+        "settled": false
+    }]
+    var delivered_before = game.total_delivered
+    var money_before = game.currency_stone
+    var cave_before = game.cave_rocks.size()
+    game._process_flying_rocks(0.02)
+    _expect(game.total_delivered == delivered_before + 1, "gate crossing increments delivery count")
+    _near(game.currency_stone, money_before + game._robot_rock_value(), 0.0001, "gate crossing pays current rock value")
+    _expect(game.cave_rocks.size() == cave_before + 1, "delivered rock enters cave simulation")
+    _expect(game.flying_rocks.empty(), "delivered rock leaves flying list")
+
+    # Rebirth clears progression, returns starting resources and grants the reward.
+    for panel_name in ["shop_panel", "build_panel", "upgrade_panel", "rebirth_panel", "robot_upgrade_panel"]:
+        game.set(panel_name, Control.new())
+        game.add_child(game.get(panel_name))
+    game.currency_stone = 2500.0
+    game.robot_speed_upgrade_level = 3
+    game.robot_rock_value_upgrade_level = 4
+    game.robot_rest_upgrade_level = 2
+    game.spawner_built = true
+    game.spawner_upgrade_level = 2
+    game.capacity = 9
+    game.total_delivered = 12
+    game._perform_rebirth()
+    _expect(game.rebirth_count == 1, "rebirth count increments")
+    _expect(game.zeka_coins == 20, "first rebirth grants 20 Zeka coins")
+    _near(game.currency_stone, game.STARTING_CURRENCY, 0.0001, "rebirth restores starting stone")
+    _expect(game.robot_speed_upgrade_level == 0 and game.robot_rock_value_upgrade_level == 0 and game.robot_rest_upgrade_level == 0, "rebirth resets all shared robot upgrades")
+    _expect(game.robots.empty(), "rebirth clears purchased robots")
+    _expect(game.spawner_built == false and game.spawner_upgrade_level == 0, "rebirth resets spawner")
+    _expect(game.capacity == game.STARTING_ROBOT_CAPACITY, "rebirth resets robot capacity")
+    _expect(game.total_delivered == 0, "rebirth resets delivered count")
+
     game.hint_label.free()
     game.free()
     if failures > 0:
