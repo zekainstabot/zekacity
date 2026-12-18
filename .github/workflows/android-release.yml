@@ -74,6 +74,9 @@ jobs:
       - name: Run cave physics stress tests
         run: godot --no-window --path . -s tests/physics_stress.gd
 
+      - name: Run surface physics stress tests
+        run: godot --no-window --path . -s tests/surface_physics_stress.gd
+
       - name: Configure temporary Android debug keystore
         shell: bash
         run: |
