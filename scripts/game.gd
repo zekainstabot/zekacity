@@ -89,6 +89,7 @@ var bulldozer_audio_player
 var bulldozer_audio_playback
 var bulldozer_audio_phase = 0.0
 var spawner_built = false
+var build_mode = false
 var spawner_position = Vector2(570.0, 420.0)
 var spawner_timer = 0.0
 var spawner_upgrade_level = 0
@@ -200,6 +201,7 @@ func _setup_spawner_site_button():
     spawner_site_button.add_stylebox_override("focus", normal_style)
     add_child(spawner_site_button)
     spawner_site_button.connect("pressed", self, "_request_build_spawner")
+    spawner_site_button.visible = false
     spawner_build_confirmation = ConfirmationDialog.new()
     spawner_build_confirmation.window_title = "Confirm Construction"
     spawner_build_confirmation.dialog_text = "Build the Stone Spawner here for %d stones?" % SPAWNER_BUILD_COST
@@ -306,7 +308,7 @@ func _make_ui():
     bottom_navigation_buttons.clear()
     bottom_navigation_buttons.append(_make_button(bottom, "Shop", Rect2(6, 12, 132, 94), "_open_premium_shop"))
     bottom_navigation_buttons.append(_make_button(bottom, "Robots", Rect2(148, 12, 132, 94), "_open_upgrade"))
-    build_button = _make_button(bottom, "Build", Rect2(290, 12, 132, 94), "_open_build_menu")
+    build_button = _make_button(bottom, "Build", Rect2(290, 12, 132, 94), "_enter_build_mode")
     bottom_navigation_buttons.append(build_button)
     prestige_button = _make_button(bottom, "Prestige", Rect2(432, 12, 132, 94), "_open_prestige")
     bottom_navigation_buttons.append(prestige_button)
@@ -669,9 +671,13 @@ func _open_robot_shop():
     shop_panel.visible = true
     _refresh_ui()
 
-func _open_build_menu():
+func _enter_build_mode():
+    # Build is a world interaction mode, not a menu or panel.
     _close_panels()
-    build_panel.visible = true
+    build_mode = true
+    if is_instance_valid(spawner_site_button):
+        spawner_site_button.visible = not spawner_built
+    hint_label.text = "Build mode: select the marked construction site on the world."
     _refresh_ui()
 
 func _request_build_spawner():
@@ -884,6 +890,7 @@ func _build_spawner():
         return
     currency_stone -= SPAWNER_BUILD_COST
     spawner_built = true
+    build_mode = false
     if is_instance_valid(spawner_entry_button):
         spawner_entry_button.visible = false
     if is_instance_valid(spawner_site_button):
