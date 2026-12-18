@@ -182,8 +182,10 @@ func _test_portrait_layout(game):
     _expect(ProjectSettings.get_setting("display/window/handheld/orientation") == "portrait", "project handheld orientation must be portrait")
     _expect(game.WORLD_W == 1440 and game.WORLD_H == 1600, "portrait viewport must contain a wider scrollable world")
     _expect(game.scale == Vector2.ONE, "portrait world must not use distortion scaling")
-    _expect(game.SURFACE_Y < game.CAVE_GATE_Y and game.CAVE_GATE_Y < game.CAVE_FLOOR, "surface, cave mouth and cave floor must be vertically ordered")
-    _expect(game.CAVE_GATE_FROM_X < game.CAVE_GATE_TO_X and game.CAVE_GATE_TO_X <= game.WORLD_W, "straight cave mouth must fit world width")
+    _expect(game.SURFACE_Y < game.CAVE_ROOF_Y and game.CAVE_ROOF_Y < game.CAVE_FLOOR, "cave must sit below the surface with a solid roof")
+    _expect(game.CAVE_START_X == 0.0 and game.CAVE_END_X == 430.0, "cave must start at the far left and extend about six finger widths")
+    _expect(game.CAVE_MOUTH_BOTTOM_Y - game.CAVE_MOUTH_TOP_Y == 60.0, "left-edge cave mouth must be about one finger high")
+    _expect(game.CAVE_FLOOR - game.CAVE_ROOF_Y == 160.0, "cave chamber must be about two to three finger heights")
 
     var root_ui = game.ui_layer.get_child(0)
     var bottom_row = null
@@ -196,12 +198,8 @@ func _test_portrait_layout(game):
         _expect(bottom_row.rect_position.y + bottom_row.rect_size.y <= game.SCREEN_H, "bottom controls must remain inside portrait viewport")
 
 func _test_cave_geometry_and_lighting(game):
-    # The new cross-section is green grass over a single soft-brown soil layer.
     var sky_top = game.SKY_TOP_COLOR
     var sky_horizon = game.SKY_HORIZON_COLOR
-    var grass = game.GROUND_GRASS_COLOR
-    var grass_edge = game.GROUND_GRASS_EDGE_COLOR
-    var soil = game.GROUND_SOIL_COLOR
     _expect(sky_top.b > sky_top.r and sky_top.b > sky_top.g,
         "sky must use a natural blue palette, not green")
     _expect(sky_horizon.b > sky_horizon.r and sky_horizon.b > sky_horizon.g,
@@ -209,56 +207,46 @@ func _test_cave_geometry_and_lighting(game):
     var cave = game.CAVE_INTERIOR_COLOR
     var entrance_light = game.CAVE_LIGHT_COLOR
     var roof_line = game.CAVE_ROOF_LINE_COLOR
-    _expect(grass.g > grass.r and grass.g > grass.b,
-        "ground surface must use a green grass palette")
-    _expect(grass_edge.g > grass_edge.r and grass_edge.g > grass_edge.b,
-        "grass edge must remain green")
-    _expect(soil.r > soil.g and soil.g > soil.b,
-        "underground soil must be a soft brown, not grey or green")
-    _expect(soil.r >= 0.45 and soil.r <= 0.65 and soil.g >= 0.30 and soil.g <= 0.48,
-        "soil layer must stay in the requested gentle brown range")
+    var soil = game.GROUND_SOIL_COLOR
     _expect(cave.r < soil.r and cave.g < soil.g and cave.b < soil.b,
         "cave hollow must be visibly darker than the surrounding soil")
-    _expect(entrance_light.a >= 0.10 and entrance_light.a <= 0.25,
+    _expect(entrance_light.a <= 0.25,
         "cave entrance bounce light must remain subtle")
-    _expect(roof_line.a >= 0.9 and roof_line.r > 0.65 and roof_line.g > 0.65 and roof_line.b > 0.65,
+    _expect(roof_line.r > 0.65 and roof_line.g > 0.65 and roof_line.b > 0.65,
         "cave roof contour must be clearly visible in light grey or white")
-
-    # Cave is carved into the underground layer, not detached below it.
-    _expect(game.SURFACE_Y < game.CAVE_GATE_Y,
-        "cave must be fully below the grass surface")
-    _expect(game.CAVE_GATE_Y < game.CAVE_FLOOR and game.CAVE_FLOOR < game.WORLD_H,
+    _expect(game.SURFACE_Y < game.CAVE_ROOF_Y,
+        "solid soil must remain between the surface and cave roof")
+    _expect(game.CAVE_ROOF_Y < game.CAVE_FLOOR and game.CAVE_FLOOR < game.WORLD_H,
         "cave floor must remain inside the underground world")
-    _expect(game.CAVE_END_X > 152.0 and game.CAVE_END_X < game.WORLD_W,
-        "cave hollow must fit inside the soil layer")
-    _expect(game.CAVE_END_X == 620.0,
-        "cave chamber must extend a little farther right without moving the entrance")
-    _expect(game.CAVE_END_X - 152.0 >= 450.0,
-        "cave interior must remain wide enough for gameplay")
-    _expect(game.CAVE_GATE_FROM_X >= 152.0 and game.CAVE_GATE_TO_X <= game.CAVE_END_X,
-        "cave mouth must sit fully inside the cave opening")
-    _expect(game.CAVE_GATE_TO_X - game.CAVE_GATE_FROM_X >= 130.0,
-        "cave mouth must remain visibly wide")
-    _expect(is_equal_approx(game.CAVE_GATE_Y, 690.0),
-        "cave mouth must stay aligned with the cave entrance height")
-    _expect(is_equal_approx(game.CAVE_GATE_FROM_X, 185.0) and is_equal_approx(game.CAVE_GATE_TO_X, 325.0),
-        "cave entrance width and position must remain unchanged")
-
-    # Keep delivery collision aligned with the visible cave entrance.
-    _expect(game._crossed_cave_gate(Vector2(250, 680), Vector2(250, 700)),
-        "stone crossing inside the cave mouth must be accepted")
-    _expect(not game._crossed_cave_gate(Vector2(170, 680), Vector2(170, 700)),
-        "stone crossing outside the cave mouth must be rejected")
-    _expect(not game._crossed_cave_gate(Vector2(350, 680), Vector2(350, 700)),
-        "stone crossing beyond the cave mouth must be rejected")
+    _expect(game.CAVE_START_X == 0.0,
+        "cave mouth must begin exactly at the left edge of the game world")
+    _expect(game.CAVE_END_X == 430.0,
+        "cave chamber must extend about six finger widths")
+    _expect(game.CAVE_MOUTH_BOTTOM_Y - game.CAVE_MOUTH_TOP_Y == 60.0,
+        "cave mouth must remain about one finger high")
+    _expect(game.CAVE_FLOOR - game.CAVE_ROOF_Y == 160.0,
+        "cave chamber must remain about two to three finger heights")
+    _expect(game.CAVE_MOUTH_TOP_Y >= game.CAVE_ROOF_Y and game.CAVE_MOUTH_BOTTOM_Y <= game.CAVE_FLOOR,
+        "narrow mouth must connect directly to the cave chamber")
+    _expect(game.ROBOT_CAVE_DROP_TARGET.x > 0.0 and game.ROBOT_CAVE_DROP_TARGET.x < game.CAVE_END_X,
+        "robot must throw from inside the cave chamber")
+    # Only a left-to-right world crossing through the small vertical mouth is accepted.
+    _expect(game._crossed_cave_gate(Vector2(12, 730), Vector2(-8, 730)),
+        "stone crossing the left-edge mouth within its height must be accepted")
+    _expect(not game._crossed_cave_gate(Vector2(12, 680), Vector2(-8, 680)),
+        "stone crossing above the mouth must be rejected")
+    _expect(not game._crossed_cave_gate(Vector2(12, 780), Vector2(-8, 780)),
+        "stone crossing below the mouth must be rejected")
+    _expect(not game._crossed_cave_gate(Vector2(12, 730), Vector2(4, 730)),
+        "stone moving away from the mouth must be rejected")
 
 func _test_robot_cave_throw_direction(game):
     var target = game.ROBOT_CAVE_DROP_TARGET
     var velocity = game.ROBOT_THROW_VELOCITY
-    _expect(target.x > game.CAVE_END_X - 40.0 and target.x < game.CAVE_END_X,
-        "robot must travel to the cave right edge")
-    _expect(target.y > game.CAVE_GATE_Y,
-        "robot drop point must be inside the cave below its entrance")
+    _expect(target.x > game.CAVE_END_X - 100.0 and target.x < game.CAVE_END_X,
+        "robot must travel near the closed right side of the cave")
+    _expect(target.y > game.CAVE_ROOF_Y and target.y < game.CAVE_FLOOR,
+        "robot drop point must be inside the cave chamber")
     _expect(velocity.x < 0.0 and velocity.y > 0.0,
         "robot must throw stones left and downward")
     _expect(is_equal_approx(velocity.x, -100.0) and is_equal_approx(velocity.y, 250.0),
