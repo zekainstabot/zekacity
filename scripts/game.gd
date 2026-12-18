@@ -1361,6 +1361,33 @@ func _draw():
     ]), Color(0.22, 0.16, 0.12))
     draw_line(Vector2(72, SURFACE_Y), Vector2(72, 690), Color(0.12, 0.10, 0.09), 16.0)
 
+    var cave_roof = PoolVector2Array([
+        Vector2(72, 690), Vector2(150, 720), Vector2(250, 700),
+        Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
+        Vector2(720, 700), Vector2(840, 730), Vector2(960, 705),
+        Vector2(1080, 700), Vector2(1200, 730), Vector2(1320, 705),
+        Vector2(WORLD_W, 700)
+    ])
+    # Cream-and-brown rocky layer between the surface and cave ceiling.
+    var rock_layer = PoolVector2Array([
+        Vector2(0, SURFACE_Y), Vector2(WORLD_W, SURFACE_Y),
+        Vector2(WORLD_W, 700), Vector2(1320, 705), Vector2(1200, 730),
+        Vector2(1080, 700), Vector2(960, 705), Vector2(840, 730),
+        Vector2(720, 700), Vector2(600, 730), Vector2(480, 705),
+        Vector2(360, 735), Vector2(250, 700), Vector2(150, 720),
+        Vector2(72, 690), Vector2(0, 760)
+    ])
+    draw_colored_polygon(rock_layer, Color(0.48, 0.34, 0.22))
+    # Irregular cream mineral bands and darker brown seams add a natural rock texture.
+    for band_y in [525, 565, 610, 650]:
+        draw_line(Vector2(0, band_y), Vector2(WORLD_W, band_y + 12), Color(0.72, 0.59, 0.41, 0.38), 9.0)
+        draw_line(Vector2(0, band_y + 15), Vector2(WORLD_W, band_y + 27), Color(0.24, 0.16, 0.11, 0.28), 4.0)
+    for chip_x in range(45, WORLD_W, 115):
+        var chip_y = 500 + int((chip_x * 17) % 145)
+        draw_colored_polygon(PoolVector2Array([
+            Vector2(chip_x, chip_y), Vector2(chip_x + 34, chip_y - 9),
+            Vector2(chip_x + 57, chip_y + 8), Vector2(chip_x + 19, chip_y + 17)
+        ]), Color(0.78, 0.67, 0.49, 0.42))
     var cave_outline = PoolVector2Array([
         Vector2(72, 690), Vector2(150, 720), Vector2(250, 700),
         Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
