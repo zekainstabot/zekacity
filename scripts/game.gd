@@ -227,14 +227,6 @@ func _make_starting_rocks():
             "reserved_by": -1
         })
 
-func _make_hud_counter_font():
-    var font = DynamicFont.new()
-    font.font_data = load("res://assets/fonts/Roboto-Regular.ttf")
-    font.size = 15
-    font.use_filter = true
-    return font
-
-
 func _make_ui():
     ui_layer = CanvasLayer.new()
     add_child(ui_layer)
@@ -250,7 +242,6 @@ func _make_ui():
     stone_counter_label.rect_position = Vector2(18, 15)
     stone_counter_label.rect_size = Vector2(105, 28)
     stone_counter_label.add_color_override("font_color", Color(1.0, 0.88, 0.68))
-    stone_counter_label.add_font_override("font", _make_hud_counter_font())
     root.add_child(stone_counter_label)
 
     zeka_counter_label = Label.new()
@@ -258,7 +249,6 @@ func _make_ui():
     zeka_counter_label.rect_position = Vector2(151, 15)
     zeka_counter_label.rect_size = Vector2(105, 28)
     zeka_counter_label.add_color_override("font_color", Color(1.0, 0.82, 0.35))
-    zeka_counter_label.add_font_override("font", _make_hud_counter_font())
     root.add_child(zeka_counter_label)
 
     prestige_counter_label = Label.new()
@@ -266,7 +256,6 @@ func _make_ui():
     prestige_counter_label.rect_position = Vector2(285, 15)
     prestige_counter_label.rect_size = Vector2(105, 28)
     prestige_counter_label.add_color_override("font_color", Color(0.78, 0.83, 1.0))
-    prestige_counter_label.add_font_override("font", _make_hud_counter_font())
     root.add_child(prestige_counter_label)
 
     # Centered level progress bar at the top of the portrait HUD.
