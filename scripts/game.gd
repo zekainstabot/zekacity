@@ -92,6 +92,7 @@ var hint_label
 var robot_button
 var build_button
 var shop_panel
+var premium_shop_panel
 var build_panel
 var upgrade_panel
 var prestige_panel
@@ -233,8 +234,8 @@ func _make_ui():
     bottom.rect_position = Vector2(0, 1158)
     bottom.rect_size = Vector2(SCREEN_W, 122)
     root.add_child(bottom)
-    _make_button(bottom, "Robots", Rect2(6, 12, 132, 94), "_open_robot_shop")
-    _make_button(bottom, "Shop", Rect2(148, 12, 132, 94), "_open_robot_shop")
+    _make_button(bottom, "Shop", Rect2(6, 12, 132, 94), "_open_premium_shop")
+    _make_button(bottom, "Robots", Rect2(148, 12, 132, 94), "_open_robot_shop")
     build_button = _make_button(bottom, "Build", Rect2(290, 12, 132, 94), "_open_build_menu")
     prestige_button = _make_button(bottom, "Prestige", Rect2(432, 12, 132, 94), "_open_prestige")
     var locked = _make_button(bottom, "🔒 Locked", Rect2(574, 12, 140, 94), "_locked_button")
@@ -255,6 +256,13 @@ func _make_ui():
     shop_panel.add_child(robot_capacity_label)
     robot_capacity_upgrade_button = _make_button(shop_panel, "Increase Capacity", Rect2(28, 244, 440, 48), "_upgrade_robot_capacity")
     _make_button(shop_panel, "Close", Rect2(175, 298, 150, 34), "_close_panels")
+
+    premium_shop_panel = _make_panel(root, "Premium Shop", "Purchase Zeka Coins, Stones and bundles with real money. Store billing must be connected before purchases can be completed.")
+    premium_shop_panel.rect_size = Vector2(500, 390)
+    _make_button(premium_shop_panel, "Zeka Coins Pack — Price shown by store", Rect2(28, 122, 440, 54), "_premium_purchase_unavailable")
+    _make_button(premium_shop_panel, "Stone Pack — Price shown by store", Rect2(28, 190, 440, 54), "_premium_purchase_unavailable")
+    _make_button(premium_shop_panel, "Starter Bundle — Price shown by store", Rect2(28, 258, 440, 54), "_premium_purchase_unavailable")
+    _make_button(premium_shop_panel, "Close", Rect2(175, 330, 150, 40), "_close_panels")
 
     build_panel = _make_panel(root, "Build", "The Stone Spawner produces stones over time.")
     spawner_button = _make_button(build_panel, "Build Stone Spawner - 10 Stones", Rect2(28, 105, 390, 58), "_build_spawner")
@@ -427,6 +435,8 @@ func _make_button(parent, text_value, rect, method_name):
     parent.add_child(button)
     return button
 func _close_panels():
+    if is_instance_valid(premium_shop_panel):
+        premium_shop_panel.visible = false
     if is_instance_valid(shop_panel):
         shop_panel.visible = false
     if is_instance_valid(build_panel):
@@ -437,6 +447,13 @@ func _close_panels():
         prestige_panel.visible = false
     if is_instance_valid(robot_upgrade_panel):
         robot_upgrade_panel.visible = false
+
+func _open_premium_shop():
+    _close_panels()
+    premium_shop_panel.visible = true
+
+func _premium_purchase_unavailable():
+    hint_label.text = "Real-money purchases are not active yet. Store billing integration is required."
 
 func _open_robot_shop():
     _close_panels()
