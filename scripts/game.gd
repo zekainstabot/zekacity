@@ -1559,7 +1559,7 @@ func _draw():
     # Warm bounce light near the opening; the cave remains readable, not black.
     draw_colored_polygon(PoolVector2Array([
         Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
-        Vector2(360, 735), Vector2(480, 705), Vector2(CAVE_END_X, 700),
+        Vector2(360, 735), Vector2(480, 705), Vector2(CAVE_END_X, 711),
         Vector2(CAVE_END_X, 1080), Vector2(152, 1080)
     ]), Color(0.77, 0.59, 0.39, 0.20))
     draw_colored_polygon(PoolVector2Array([
