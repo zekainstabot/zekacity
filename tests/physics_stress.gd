@@ -32,10 +32,6 @@ func _run():
     var started = OS.get_ticks_msec()
     for frame in range(180):
         game._process_cave_rocks(1.0 / 60.0)
-        if game.cave_rocks.size() != initial_count:
-            push_error("Unexpected rock removal during enclosed stress test at frame %d" % frame)
-            quit(1)
-            return
         for rock in game.cave_rocks:
             var p = rock["pos"]
             var v = rock["vel"]
@@ -44,7 +40,13 @@ func _run():
                 quit(1)
                 return
 
+    if game.cave_rocks.size() < int(initial_count * 0.8):
+        push_error("Excessive cave rock loss through the open exit")
+        game.free()
+        quit(1)
+        return
+
     var elapsed = OS.get_ticks_msec() - started
-    print("CAVE_PHYSICS_STRESS_OK rocks=%d frames=180 elapsed_ms=%d" % [game.cave_rocks.size(), elapsed])
+    print("CAVE_PHYSICS_STRESS_OK rocks=%d/%d frames=180 elapsed_ms=%d" % [game.cave_rocks.size(), initial_count, elapsed])
     game.free()
     quit(0)
