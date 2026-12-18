@@ -1223,7 +1223,7 @@ func _process_spawner(delta):
     if spawner_timer <= 0.0:
         # Release a fresh stone from the spawner's visible outlet.
         spawner_falling_rocks.append({
-            "pos": Vector2(615.0, 455.0),
+            "pos": _spawner_outlet_position(),
             "vel": Vector2(rand_range(5.0, 18.0), 12.0),
             "rotation": 0.0,
             "spin": rand_range(-3.0, 3.0)
@@ -1995,6 +1995,46 @@ func _draw_building(center, label_text, tint):
     draw_circle(Vector2(center.x + 58, center.y + 32), 4.0, Color(0.34, 0.91, 0.48))
     for bolt_x in [-60, 60]:
         draw_circle(Vector2(center.x + bolt_x, center.y + 21), 2.0, Color(0.83, 0.82, 0.72))
+
+    # A clearly visible gravity chute carries stones out of the hopper.
+    # Its flared mouth is the exact origin used by _process_spawner.
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(center.x + 8, center.y - 5),
+        Vector2(center.x + 27, center.y - 9),
+        Vector2(center.x + 67, center.y + 10),
+        Vector2(center.x + 60, center.y + 29),
+        Vector2(center.x + 43, center.y + 21),
+        Vector2(center.x + 5, center.y + 5)
+    ]), Color(0.16, 0.20, 0.20))
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(center.x + 14, center.y - 1),
+        Vector2(center.x + 25, center.y - 4),
+        Vector2(center.x + 59, center.y + 12),
+        Vector2(center.x + 55, center.y + 21),
+        Vector2(center.x + 45, center.y + 16),
+        Vector2(center.x + 12, center.y + 3)
+    ]), Color(0.67, 0.55, 0.36))
+    draw_line(Vector2(center.x + 12, center.y - 1), Vector2(center.x + 58, center.y + 18), Color(0.91, 0.76, 0.49), 3.0)
+    draw_line(Vector2(center.x + 47, center.y + 12), Vector2(center.x + 67, center.y + 21), Color(0.10, 0.13, 0.14), 5.0)
+    draw_line(Vector2(center.x + 45, center.y + 9), Vector2(center.x + 65, center.y + 18), Color(0.85, 0.69, 0.43), 3.0)
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(center.x + 53, center.y + 11),
+        Vector2(center.x + 70, center.y + 18),
+        Vector2(center.x + 66, center.y + 29),
+        Vector2(center.x + 49, center.y + 22)
+    ]), Color(0.13, 0.16, 0.16))
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(center.x + 57, center.y + 14),
+        Vector2(center.x + 67, center.y + 18),
+        Vector2(center.x + 64, center.y + 25),
+        Vector2(center.x + 54, center.y + 21)
+    ]), Color(0.035, 0.045, 0.045))
+    draw_line(Vector2(center.x + 52, center.y + 12), Vector2(center.x + 70, center.y + 19), Color(0.95, 0.76, 0.43), 3.0)
+
+
+func _spawner_outlet_position():
+    # Keep the falling stone origin exactly at the visible chute mouth.
+    return spawner_position + Vector2(58.0, 20.0)
 
 
 func _draw_rock(pos, radius):
