@@ -226,7 +226,7 @@ func _test_rock_delivery_reward_popup(game):
         "accepted": false,
         "settled": false
     }]
-    game._process_flying_rocks(0.001)
+    game._process_flying_rocks(0.05)
     _expect(is_equal_approx(game.currency_stone, 10.0 + game._robot_rock_value()),
         "stone must award its value when thrown stone crosses the cave entrance line downward")
     _expect(game.total_delivered == 1, "each accepted stone must count as one delivery")
