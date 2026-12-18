@@ -552,16 +552,17 @@ func _make_button(parent, text_value, rect, method_name):
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     # Navigation labels are kept on one line and paired with small, dedicated icons.
     button.clip_text = true
-    var is_bottom_nav = method_name in ["_open_premium_shop", "_open_upgrade", "_open_build_menu", "_open_prestige", "_locked_button"]
+    var is_bottom_nav = method_name in ["_open_premium_shop", "_open_upgrade", "_enter_build_mode", "_open_prestige", "_locked_button"]
     if is_bottom_nav:
-        var nav_icon_paths = {
-            "_open_premium_shop": "res://assets/icons/shop.svg",
-            "_open_upgrade": "res://assets/icons/robots.svg",
-            "_open_build_menu": "res://assets/icons/build.svg",
-            "_open_prestige": "res://assets/icons/prestige.svg",
-            "_locked_button": "res://assets/icons/locked.svg"
+        # Stack a small text emoji above its label; no separate image/icon node.
+        var nav_text = {
+            "_open_premium_shop": "🛍️\\nShop",
+            "_open_upgrade": "🤖\\nRobots",
+            "_enter_build_mode": "🏗️\\nBuild",
+            "_open_prestige": "🏆\\nPrestige",
+            "_locked_button": "🔒\\nLocked"
         }
-        button.icon = _load_button_icon(nav_icon_paths[method_name], 12)
+        button.text = nav_text[method_name]
 
     # Shared visual language, with clear roles for navigation, actions and closing.
     var normal_bg = Color(0.105, 0.135, 0.16)
@@ -575,16 +576,6 @@ func _make_button(parent, text_value, rect, method_name):
     # to nearby labels; SVG source dimensions must never dictate UI icon size.
     if method_name in ["_build_spawner", "_upgrade_robot_speed", "_upgrade_robot_rock_value", "_upgrade_robot_rest", "_buy_robot"]:
         button.text = "🪨 " + text_value
-    elif method_name == "_open_prestige":
-        button.text = text_value
-        var prestige_icon_texture = load("res://assets/icons/prestige.svg")
-        if prestige_icon_texture != null:
-            var prestige_icon_image = prestige_icon_texture.get_data()
-            if prestige_icon_image != null and prestige_icon_image.get_width() > 0 and prestige_icon_image.get_height() > 0:
-                prestige_icon_image.resize(12, 12, Image.INTERPOLATE_LANCZOS)
-                var small_prestige_icon = ImageTexture.new()
-                small_prestige_icon.create_from_image(prestige_icon_image)
-                button.icon = small_prestige_icon
     elif method_name in ["_upgrade_spawner", "_upgrade_robot_capacity"]:
         button.text = "🪙 " + text_value
     var is_close = method_name == "_close_panels"
