@@ -376,7 +376,15 @@ func _make_button(parent, text_value, rect, method_name):
     if method_name in ["_build_spawner", "_upgrade_robot_speed", "_upgrade_robot_rock_value", "_upgrade_robot_rest", "_buy_robot"]:
         button.text = "🪨 " + text_value
     elif method_name == "_open_prestige":
-        button.text = "🏅 " + text_value
+        button.text = text_value
+        var prestige_icon_texture = load("res://assets/icons/prestige.svg")
+        if prestige_icon_texture != null:
+            var prestige_icon_image = prestige_icon_texture.get_data()
+            if prestige_icon_image != null and not prestige_icon_image.empty():
+                prestige_icon_image.resize(18, 18, Image.INTERPOLATE_LANCZOS)
+                var small_prestige_icon = ImageTexture.new()
+                small_prestige_icon.create_from_image(prestige_icon_image)
+                button.icon = small_prestige_icon
     elif method_name in ["_upgrade_spawner", "_upgrade_robot_capacity"]:
         button.text = "🪙 " + text_value
     var is_close = method_name == "_close_panels"
