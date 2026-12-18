@@ -48,7 +48,7 @@ func _test_panel_close_buttons(game):
         "shop_panel",
         "build_panel",
         "upgrade_panel",
-        "rebirth_panel",
+        "prestige_panel",
         "robot_upgrade_panel"
     ]
 
