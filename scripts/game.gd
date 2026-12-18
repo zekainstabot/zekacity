@@ -130,6 +130,8 @@ var spawner_robot_button
 var spawner_remove_robot_button
 var spawner_entry_button
 var spawner_button
+var spawner_site_button
+var spawner_build_confirmation
 var last_delta = 0.0
 var cave_roof_points = []
 var camera_x = 0.0
@@ -150,9 +152,49 @@ func _ready():
     ]
     _make_starting_rocks()
     _make_ui()
+    _setup_spawner_site_button()
     _setup_bulldozer_audio()
     set_process(true)
     set_process_input(true)
+
+func _setup_spawner_site_button():
+    spawner_site_button = Button.new()
+    spawner_site_button.text = "BUILD\n%d STONES" % SPAWNER_BUILD_COST
+    spawner_site_button.rect_position = spawner_position + Vector2(-66.0, -26.0)
+    spawner_site_button.rect_size = Vector2(132.0, 52.0)
+    spawner_site_button.align = Button.ALIGN_CENTER
+    spawner_site_button.add_color_override("font_color", Color(1.0, 0.94, 0.78))
+    spawner_site_button.add_color_override("font_color_hover", Color(1.0, 1.0, 1.0))
+    spawner_site_button.add_color_override("font_color_pressed", Color(1.0, 0.88, 0.62))
+    spawner_site_button.add_color_override("font_color_disabled", Color(0.65, 0.65, 0.62))
+    spawner_site_button.add_color_override("font_color", Color(1.0, 0.94, 0.78))
+    var normal_style = StyleBoxFlat.new()
+    normal_style.bg_color = Color(0.13, 0.19, 0.16, 0.96)
+    normal_style.border_color = Color(0.82, 0.72, 0.48)
+    normal_style.set_border_width_all(3)
+    normal_style.set_corner_radius_all(12)
+    normal_style.content_margin_left = 5
+    normal_style.content_margin_right = 5
+    normal_style.content_margin_top = 4
+    normal_style.content_margin_bottom = 4
+    var hover_style = normal_style.duplicate()
+    hover_style.bg_color = Color(0.20, 0.29, 0.22, 1.0)
+    var pressed_style = normal_style.duplicate()
+    pressed_style.bg_color = Color(0.09, 0.13, 0.11, 1.0)
+    spawner_site_button.add_stylebox_override("normal", normal_style)
+    spawner_site_button.add_stylebox_override("hover", hover_style)
+    spawner_site_button.add_stylebox_override("pressed", pressed_style)
+    spawner_site_button.add_stylebox_override("focus", normal_style)
+    add_child(spawner_site_button)
+    spawner_site_button.connect("pressed", self, "_request_build_spawner")
+    spawner_build_confirmation = ConfirmationDialog.new()
+    spawner_build_confirmation.window_title = "Confirm Construction"
+    spawner_build_confirmation.dialog_text = "Build the Stone Spawner here for %d stones?" % SPAWNER_BUILD_COST
+    spawner_build_confirmation.get_ok().text = "Build"
+    spawner_build_confirmation.get_cancel().text = "Cancel"
+    add_child(spawner_build_confirmation)
+    spawner_build_confirmation.connect("confirmed", self, "_build_spawner")
+
 
 func _make_starting_rocks():
     for i in range(STARTING_GROUND_ROCKS):
@@ -280,7 +322,7 @@ func _make_ui():
     _make_button(premium_shop_panel, "20,000 Stones — 127,500 Toman (15% OFF)", Rect2(28, 384, 440, 48), "_premium_purchase_unavailable")
 
     build_panel = _make_panel(root, "Build", "The Stone Spawner produces stones over time.")
-    spawner_button = _make_button(build_panel, "Build Stone Spawner - 10 Stones", Rect2(28, 105, 390, 58), "_build_spawner")
+    spawner_button = _make_button(build_panel, "Build Stone Spawner - 10 Stones", Rect2(28, 105, 390, 58), "_request_build_spawner")
 
     upgrade_panel = _make_panel(root, "Stone Spawner", "Each upgrade increases production by 0.02 stones per second. Each level costs 35% more.")
     upgrade_panel.rect_size = Vector2(500, 300)
@@ -472,9 +514,11 @@ func _open_robot_shop():
     _refresh_ui()
 
 func _open_build_menu():
-    _close_panels()
+    _request_build_spawner()
+
+func _request_build_spawner():
     if spawner_built:
-        hint_label.text = "The Stone Spawner is already built at its designated location."
+        hint_label.text = "The Stone Spawner has already been built at its designated location."
         return
     if prestige_count < SPAWNER_prestige_REQUIREMENT:
         hint_label.text = "More buildings will unlock as you progress."
@@ -482,7 +526,8 @@ func _open_build_menu():
     if currency_stone < SPAWNER_BUILD_COST:
         hint_label.text = "You need %d more stones to build the Stone Spawner." % (SPAWNER_BUILD_COST - currency_stone)
         return
-    _build_spawner()
+    spawner_build_confirmation.dialog_text = "Build the Stone Spawner here for %d stones?" % SPAWNER_BUILD_COST
+    spawner_build_confirmation.popup_centered(Vector2(420, 190))
 
 func _open_upgrade():
     _close_panels()
@@ -660,6 +705,8 @@ func _build_spawner():
     spawner_built = true
     if is_instance_valid(spawner_entry_button):
         spawner_entry_button.visible = false
+    if is_instance_valid(spawner_site_button):
+        spawner_site_button.visible = false
     spawner_timer = _spawner_interval()
     hint_label.text = "Stone Spawner built. Automatic production has started."
     _refresh_ui()
@@ -870,17 +917,12 @@ func _handle_world_tap(screen_position):
         _open_robot_shop()
         get_tree().set_input_as_handled()
         return
-    if prestige_count >= SPAWNER_prestige_REQUIREMENT:
+    if spawner_built:
         var spawner_rect = Rect2(spawner_position - Vector2(85.0, 37.5), Vector2(170.0, 75.0))
         if spawner_rect.has_point(world_point):
-            if spawner_built:
-                _close_panels()
-                upgrade_panel.visible = true
-                _refresh_ui()
-            elif currency_stone >= SPAWNER_BUILD_COST:
-                _open_build_menu()
-            else:
-                hint_label.text = "You need %d more stones to build the Stone Spawner." % (SPAWNER_BUILD_COST - currency_stone)
+            _close_panels()
+            upgrade_panel.visible = true
+            _refresh_ui()
             get_tree().set_input_as_handled()
 
 func _any_panel_open():
@@ -1628,18 +1670,8 @@ func _draw():
 
     # Robot workshop and the buildable stone spawner.
     _draw_building(Vector2(350, 420), "Robot Workshop", Color(0.28, 0.38, 0.43))
-    if prestige_count >= SPAWNER_prestige_REQUIREMENT:
-        if spawner_built:
-            _draw_building(spawner_position, "Stone Spawner", Color(0.42, 0.34, 0.22))
-        else:
-            var site_color = Color(0.12, 0.14, 0.14, 0.55)
-            var border_color = Color(0.43, 0.39, 0.29)
-            if currency_stone >= SPAWNER_BUILD_COST:
-                site_color = Color(0.30, 0.36, 0.27, 0.9)
-                border_color = Color(0.76, 0.70, 0.48)
-            var site_rect = Rect2(spawner_position - Vector2(85, 37.5), Vector2(170, 75))
-            draw_rect(site_rect, site_color, true)
-            draw_rect(site_rect, border_color, false, 2.0)
+    if prestige_count >= SPAWNER_prestige_REQUIREMENT and spawner_built:
+        _draw_building(spawner_position, "Stone Spawner", Color(0.42, 0.34, 0.22))
 
     for rock in ground_rocks:
         draw_set_transform(rock["pos"], float(rock.get("rotation", 0.0)), Vector2(1, 1))
