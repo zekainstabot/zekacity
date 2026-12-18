@@ -248,18 +248,36 @@ func _test_rock_delivery_reward_popup(game):
             "floating reward must fade while visible")
 
 func _test_spawner_production_rate_and_rock_cap(game):
-    _expect(is_equal_approx(game._spawner_interval(), 5.0),
-        "spawner must start with a five-second production interval")
+    _expect(is_equal_approx(game._spawner_interval(), 7.0),
+        "spawner must start with a seven-second production interval")
     game.spawner_upgrade_level = 1
-    _expect(is_equal_approx(game._spawner_interval(), 4.75),
-        "each spawner upgrade must reduce interval by 0.25 seconds")
+    _expect(is_equal_approx(game._spawner_interval(), 6.98),
+        "each spawner upgrade must reduce interval by 0.02 seconds")
     game.spawner_upgrade_level = 16
+    _expect(is_equal_approx(game._spawner_interval(), 6.68),
+        "sixteen upgrades must reduce the interval by 0.32 seconds")
+    game.spawner_upgrade_level = 300
     _expect(is_equal_approx(game._spawner_interval(), 1.0),
-        "spawner interval must never fall below one second")
+        "spawner interval must stop at one second after enough upgrades")
+
     game.spawner_upgrade_level = 0
-    game.spawner_assigned_robots = 10
+    game.spawner_assigned_robots = 1
+    _expect(is_equal_approx(game._spawner_interval(), 5.84),
+        "one assigned robot must compound production speed by 20 percent")
+    game.spawner_assigned_robots = 2
+    _expect(is_equal_approx(game._spawner_interval(), 4.87),
+        "two assigned robots must compound the 20 percent speed bonus")
+    game.spawner_assigned_robots = 0
+    _expect(is_equal_approx(game._round_up_two_decimals(1.231), 1.24),
+        "values beyond two decimal places must round upward")
+    _expect(is_equal_approx(game._round_up_two_decimals(1.23), 1.23),
+        "values with two decimal places must remain unchanged")
+
+    game.spawner_upgrade_level = 300
+    game.spawner_assigned_robots = 5
     _expect(is_equal_approx(game._spawner_interval(), 1.0),
-        "assigned robots must not bypass the one-second minimum")
+        "robot bonuses must never reduce the interval below one second")
+    game.spawner_upgrade_level = 0
     game.spawner_assigned_robots = 0
 
     game.spawner_built = true
