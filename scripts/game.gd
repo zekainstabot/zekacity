@@ -859,8 +859,8 @@ func _process_ground_rocks(delta):
             if rock["pos"].x < radius:
                 rock["pos"].x = radius
                 velocity.x = abs(velocity.x) * SURFACE_ROCK_RESTITUTION
-            elif rock["pos"].x > CAVE_END_X - radius:
-                rock["pos"].x = CAVE_END_X - radius
+            elif rock["pos"].x > WORLD_W - radius:
+                rock["pos"].x = WORLD_W - radius
                 velocity.x = -abs(velocity.x) * SURFACE_ROCK_RESTITUTION
             rock["vel"] = velocity
             ground_rocks[i] = rock
@@ -1390,8 +1390,7 @@ func _draw():
     var cave_outline = PoolVector2Array([
         Vector2(72, 690), Vector2(150, 720), Vector2(250, 700),
         Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
-        Vector2(720, 700), Vector2(840, 730), Vector2(960, 705),
-        Vector2(1080, 700), Vector2(1200, 730), Vector2(1320, 705),
+        Vector2(720, 700), Vector2(820, 720),
         Vector2(CAVE_END_X, 700), Vector2(CAVE_END_X, WORLD_H), Vector2(72, WORLD_H)
     ])
     # Warm cave illumination: replace the near-black interior with layered ambient light.
