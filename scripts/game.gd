@@ -11,8 +11,8 @@ const CAVE_FLOOR = 1500.0
 const CAVE_END_X = 504.0
 const GRAVITY = 820.0
 const ROCK_RADIUS = 9.0
-const CAVE_GATE_FROM_X = 105.0
-const CAVE_GATE_TO_X = 245.0
+const CAVE_GATE_FROM_X = 185.0
+const CAVE_GATE_TO_X = 325.0
 const CAVE_GATE_Y = 690.0
 const STARTING_CURRENCY = 20
 const STARTING_GROUND_ROCKS = 15
@@ -67,7 +67,7 @@ var spawner_falling_rocks = []
 var cave_rocks = []
 var robots = []
 var bulldozer_active = false
-var bulldozer_x = 72.0
+var bulldozer_x = 152.0
 var bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
 var bulldozer_animation_time = 0.0
 var bulldozer_audio_player
@@ -127,7 +127,7 @@ func _ready():
     scale = Vector2.ONE
     position.x = -camera_x
     cave_roof_points = [
-        Vector2(72, 690), Vector2(150, 720), Vector2(250, 700),
+        Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
         Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
         Vector2(720, 700), Vector2(840, 730), Vector2(960, 705),
         Vector2(1080, 700), Vector2(1200, 730), Vector2(1320, 705), Vector2(1440, 700)
@@ -1196,9 +1196,9 @@ func _process_cave_rocks(delta):
             rock["vel"].y += GRAVITY * step
             rock["pos"] += rock["vel"] * step
             # Resolve the sloped ceiling using its surface normal, not a vertical snap.
-            var roof_x = clamp(rock["pos"].x, 72.0, CAVE_END_X)
+            var roof_x = clamp(rock["pos"].x, 152.0, CAVE_END_X)
             var roof_y = _cave_roof_y(roof_x)
-            var roof_slope = (_cave_roof_y(min(roof_x + 1.0, CAVE_END_X)) - _cave_roof_y(max(roof_x - 1.0, 72.0))) * 0.5
+            var roof_slope = (_cave_roof_y(min(roof_x + 1.0, CAVE_END_X)) - _cave_roof_y(max(roof_x - 1.0, 152.0))) * 0.5
             var roof_inward = Vector2(-roof_slope, 1.0).normalized()
             var roof_distance = (rock["pos"].y - roof_y) / sqrt(1.0 + roof_slope * roof_slope)
             if roof_distance < ROCK_RADIUS:
@@ -1219,8 +1219,8 @@ func _process_cave_rocks(delta):
                 rock["vel"].x *= CAVE_ROCK_FRICTION
 
             # Solid walls keep rocks inside the shortened underground tunnel.
-            if rock["pos"].x - ROCK_RADIUS < 72.0:
-                rock["pos"].x = 72.0 + ROCK_RADIUS
+            if rock["pos"].x - ROCK_RADIUS < 152.0:
+                rock["pos"].x = 152.0 + ROCK_RADIUS
                 if rock["vel"].x < 0.0:
                     rock["vel"].x = -rock["vel"].x * CAVE_ROCK_RESTITUTION
                 rock["vel"].y *= CAVE_ROCK_FRICTION
@@ -1286,8 +1286,8 @@ func _process_cave_rocks(delta):
         # cave constraints at the end of every substep.
         for rock_index in range(cave_rocks.size()):
             var bounded_rock = cave_rocks[rock_index]
-            if bounded_rock["pos"].x - ROCK_RADIUS < 72.0:
-                bounded_rock["pos"].x = 72.0 + ROCK_RADIUS
+            if bounded_rock["pos"].x - ROCK_RADIUS < 152.0:
+                bounded_rock["pos"].x = 152.0 + ROCK_RADIUS
                 if bounded_rock["vel"].x < 0.0:
                     bounded_rock["vel"].x = -bounded_rock["vel"].x * CAVE_ROCK_RESTITUTION
             elif bounded_rock["pos"].x + ROCK_RADIUS > CAVE_END_X:
@@ -1476,14 +1476,14 @@ func _draw():
 
     # Mountain wall and a deep cave occupy the lower part of the portrait world.
     draw_colored_polygon(PoolVector2Array([
-        Vector2(0, SURFACE_Y), Vector2(72, SURFACE_Y), Vector2(72, 690),
+        Vector2(0, SURFACE_Y), Vector2(152, SURFACE_Y), Vector2(72, 690),
         Vector2(0, 760)
     ]), Color(0.22, 0.16, 0.12))
     draw_line(Vector2(72, SURFACE_Y), Vector2(72, 690), Color(0.12, 0.10, 0.09), 16.0)
 
     # The underground tunnel ends naturally; the rest of the world remains solid rock.
     var cave_roof = PoolVector2Array([
-        Vector2(72, 690), Vector2(150, 720), Vector2(250, 700),
+        Vector2(152, 690), Vector2(230, 720), Vector2(250, 700),
         Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
         Vector2(720, 700), Vector2(820, 720), Vector2(CAVE_END_X, 700)
     ])
@@ -1493,7 +1493,7 @@ func _draw():
         Vector2(WORLD_W, 700), Vector2(CAVE_END_X, 700),
         Vector2(820, 720), Vector2(720, 700), Vector2(600, 730),
         Vector2(480, 705), Vector2(360, 735), Vector2(250, 700),
-        Vector2(150, 720), Vector2(72, 690), Vector2(0, 760)
+        Vector2(150, 720), Vector2(152, 690), Vector2(0, 760)
     ])
     draw_colored_polygon(rock_layer, Color(0.48, 0.34, 0.22))
     # Irregular cream mineral bands and darker brown seams add a natural rock texture.
@@ -1507,22 +1507,22 @@ func _draw():
             Vector2(chip_x + 57, chip_y + 8), Vector2(chip_x + 19, chip_y + 17)
         ]), Color(0.78, 0.67, 0.49, 0.42))
     var cave_outline = PoolVector2Array([
-        Vector2(72, 690), Vector2(150, 720), Vector2(250, 700),
+        Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
         Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
         Vector2(720, 700), Vector2(820, 720),
-        Vector2(CAVE_END_X, 700), Vector2(CAVE_END_X, WORLD_H), Vector2(72, WORLD_H)
+        Vector2(CAVE_END_X, 700), Vector2(CAVE_END_X, WORLD_H), Vector2(152, WORLD_H)
     ])
     # Naturally bright, evenly lit cave: no lamps, glow pools, or artificial light sources.
     draw_colored_polygon(cave_outline, Color(0.34, 0.29, 0.22))
     draw_polyline(PoolVector2Array([
-        Vector2(72, 690), Vector2(150, 720), Vector2(250, 700),
+        Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
         Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
         Vector2(720, 700), Vector2(820, 720), Vector2(CAVE_END_X, 700)
     ]), Color(0.25, 0.23, 0.21), 5.0)
     # The cave mouth stays a straight, horizontal opening.
     draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y), Color(0.88, 0.66, 0.30, 0.95), 4.0)
-    draw_circle(Vector2(160, 790), 100.0, Color(0.22, 0.16, 0.09, 0.10))
-    draw_line(Vector2(72, CAVE_FLOOR), Vector2(CAVE_END_X, CAVE_FLOOR), Color(0.17, 0.16, 0.15), 3.0)
+    draw_circle(Vector2(240, 790), 100.0, Color(0.22, 0.16, 0.09, 0.10))
+    draw_line(Vector2(152, CAVE_FLOOR), Vector2(CAVE_END_X, CAVE_FLOOR), Color(0.17, 0.16, 0.15), 3.0)
 
     # Robot workshop and the buildable stone spawner.
     _draw_building(Vector2(350, 420), "ربات‌خانه", Color(0.28, 0.38, 0.43))
