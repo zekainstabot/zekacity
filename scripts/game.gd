@@ -2073,12 +2073,14 @@ func _draw_rock(pos, radius):
     draw_circle(pos, radius, Color(0.43, 0.42, 0.38))
     draw_circle(pos + Vector2(-2, -2), radius * 0.38, Color(0.62, 0.59, 0.52))
 
-const ROBOT_ENAMEL_COLOR = Color(0.18, 0.48, 0.52)
-const ROBOT_ENAMEL_LIGHT = Color(0.48, 0.78, 0.76)
-const ROBOT_BODY_COLOR = Color(0.08, 0.30, 0.35)
-const ROBOT_BODY_LIGHT = Color(0.16, 0.55, 0.58)
-const ROBOT_BRASS_COLOR = Color(0.82, 0.61, 0.29)
-const ROBOT_INK_COLOR = Color(0.055, 0.09, 0.11)
+# Faded ivory enamel, old oxblood tin, tarnished brass and dark iron.
+# The light shell stays distinct from the earth while the painted body feels aged.
+const ROBOT_ENAMEL_COLOR = Color(0.78, 0.68, 0.49)
+const ROBOT_ENAMEL_LIGHT = Color(0.94, 0.85, 0.67)
+const ROBOT_BODY_COLOR = Color(0.43, 0.22, 0.15)
+const ROBOT_BODY_LIGHT = Color(0.63, 0.34, 0.22)
+const ROBOT_BRASS_COLOR = Color(0.72, 0.52, 0.25)
+const ROBOT_INK_COLOR = Color(0.12, 0.085, 0.065)
 
 func _draw_robot(bot):
     var p = bot["pos"]
@@ -2152,6 +2154,24 @@ func _draw_robot(bot):
     for button_y in [7.0, 12.0]:
         draw_circle(base + Vector2(0, button_y), 1.2, ROBOT_ENAMEL_LIGHT)
 
+    # Worn finish: an old analogue gauge, chipped enamel and rusty scratches.
+    draw_circle(base + Vector2(0, 5), 4.2, ROBOT_INK_COLOR)
+    draw_circle(base + Vector2(0, 5), 3.2, Color(0.76, 0.68, 0.49))
+    draw_arc(base + Vector2(0, 5), 2.5, PI, TAU, 12, ROBOT_BRASS_COLOR, 0.9, true)
+    draw_line(base + Vector2(0, 5), base + Vector2(1.7, 3.4), ROBOT_INK_COLOR, 0.9)
+    draw_circle(base + Vector2(-10, -1), 1.1, ROBOT_BRASS_COLOR)
+    draw_circle(base + Vector2(10, -1), 1.1, ROBOT_BRASS_COLOR)
+    draw_colored_polygon(PoolVector2Array([
+        base + Vector2(-12, 8), base + Vector2(-9, 6),
+        base + Vector2(-8, 10), base + Vector2(-11, 12)
+    ]), Color(0.24, 0.12, 0.085))
+    draw_colored_polygon(PoolVector2Array([
+        base + Vector2(8, -4), base + Vector2(12, -5),
+        base + Vector2(11, -2), base + Vector2(9, -1)
+    ]), Color(0.30, 0.15, 0.10))
+    draw_line(base + Vector2(-6, 14), base + Vector2(-3, 15), ROBOT_ENAMEL_LIGHT.darkened(0.35), 1.0)
+    draw_line(base + Vector2(5, -2), base + Vector2(7, 0), Color(0.30, 0.15, 0.10), 1.0)
+
     # Shoulder caps and little mitten hands.
     for side in [-1, 1]:
         draw_circle(base + Vector2(side * 13, 1), 4.0, ROBOT_BRASS_COLOR)
@@ -2171,6 +2191,10 @@ func _draw_robot(bot):
         base + Vector2(-7, -15)
     ]), Color(0.62, 0.48, 0.31))
     draw_line(base + Vector2(-8, -19), base + Vector2(8, -19), ROBOT_BRASS_COLOR, 2.0)
+    # Scratched, slightly dented crown plate and a tiny old maker's badge.
+    draw_line(base + Vector2(-5, -23), base + Vector2(-1, -24), Color(0.35, 0.20, 0.12), 1.0)
+    draw_circle(base + Vector2(0, -21), 1.6, ROBOT_BRASS_COLOR)
+    draw_circle(base + Vector2(0, -21), 0.7, ROBOT_INK_COLOR)
     # Ear pieces are cast side plates, not exposed high-tech components.
     for side in [-1, 1]:
         draw_circle(base + Vector2(side * 11, -12), 3.8, ROBOT_INK_COLOR)
