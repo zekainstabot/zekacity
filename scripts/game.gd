@@ -36,7 +36,7 @@ const ROBOT_TIME_REDUCTION_PER_LEVEL = 0.02
 const ROBOT_BASE_ROCK_VALUE = 1.0
 const ROBOT_ROCK_VALUE_INCREASE_PER_LEVEL = 0.02
 const ROBOT_MAX_ROCK_VALUE = 10.0
-const ROBOT_REFERENCE_TRIP_DISTANCE = 566.0
+const ROBOT_REFERENCE_TRIP_DISTANCE = 465.0
 const ROBOT_MAX_UPGRADE_PRICE = 2147483647
 const ROBOT_THROW_PAUSE_SECONDS = ROBOT_BASE_REST_SECONDS
 const ROBOT_UPGRADE_COST_GROWTH = 1.35 # Each next level costs 35% more.
@@ -553,7 +553,7 @@ func _remove_spawner_robot():
             bot["target"] = -1
             bot["carried"] = false
             bot["wait"] = 0.0
-            bot["pos"] = Vector2(170, 178)
+            bot["pos"] = Vector2(105, 455)
             bot["idle_since"] = OS.get_ticks_msec() / 1000.0
             robots[i] = bot
             spawner_assigned_robots -= 1
@@ -755,7 +755,7 @@ func _process_bulldozer(delta):
     var emergency_dispatch = cave_rocks.size() >= BULLDOZER_EMERGENCY_ROCK_THRESHOLD
     if scheduled_dispatch or emergency_dispatch:
         bulldozer_active = true
-        bulldozer_x = 218.0
+        bulldozer_x = 72.0
         bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
         if emergency_dispatch and not scheduled_dispatch:
             hint_label.text = "تعداد سنگ‌های غار به ۱۰۰ رسید؛ بولدوزر اضطراری اعزام شد."
@@ -1350,7 +1350,7 @@ func _draw():
                 site_color = Color(0.30, 0.36, 0.27, 0.9)
                 border_color = Color(0.76, 0.70, 0.48)
             draw_rect(Rect2(485, 385, 170, 75), site_color, true)
-            draw_rect(Rect2(650, 112, 170, 65), border_color, false, 2.0)
+            draw_rect(Rect2(485, 385, 170, 75), border_color, false, 2.0)
 
     for rock in ground_rocks:
         draw_set_transform(rock["pos"], float(rock.get("rotation", 0.0)), Vector2(1, 1))
