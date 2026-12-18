@@ -747,12 +747,7 @@ func _refresh_ui():
         else:
             spawner_button.text = "ساخت اسپاون سنگ - %d سنگ" % SPAWNER_BUILD_COST
     if is_instance_valid(prestige_button):
-        var prestige_requirement = _next_prestige_stone_requirement()
-        prestige_button.text = "پرستیژ\n%d سنگ" % prestige_requirement
-        if currency_stone >= prestige_requirement:
-            prestige_button.modulate = Color(1.0, 1.0, 1.0, 1.0)
-        else:
-            prestige_button.modulate = Color(0.52, 0.52, 0.52, 1.0)
+        prestige_button.text = "پرستیژ"
     if is_instance_valid(spawner_entry_button):
         # The building is represented only by its fixed map location, not a duplicate top button.
         spawner_entry_button.visible = false
