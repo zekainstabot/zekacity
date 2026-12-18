@@ -169,7 +169,7 @@ func _make_ui():
     var stone_icon = TextureRect.new()
     stone_icon.texture = load("res://assets/icons/stone.svg")
     stone_icon.rect_position = Vector2(20, 21.25)
-    stone_icon.rect_size = Vector2(5.5, 5.5)
+    stone_icon.rect_size = Vector2(0.8, 0.8)
     stone_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     root.add_child(stone_icon)
     stone_counter_label = Label.new()
@@ -181,7 +181,7 @@ func _make_ui():
     var zeka_icon = TextureRect.new()
     zeka_icon.texture = load("res://assets/icons/zeka_coin.svg")
     zeka_icon.rect_position = Vector2(165, 21.25)
-    zeka_icon.rect_size = Vector2(5.5, 5.5)
+    zeka_icon.rect_size = Vector2(0.8, 0.8)
     zeka_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     root.add_child(zeka_icon)
     zeka_counter_label = Label.new()
@@ -193,7 +193,7 @@ func _make_ui():
     prestige_hud_icon = TextureRect.new()
     prestige_hud_icon.texture = load("res://assets/icons/prestige.svg")
     prestige_hud_icon.rect_position = Vector2(320, 21.25)
-    prestige_hud_icon.rect_size = Vector2(5.5, 5.5)
+    prestige_hud_icon.rect_size = Vector2(0.8, 0.8)
     prestige_hud_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     root.add_child(prestige_hud_icon)
     prestige_counter_label = Label.new()
