@@ -30,9 +30,12 @@ func _new_game():
     game.level_bar_fill = ColorRect.new()
     game.prestige_hud_icon = TextureRect.new()
     game.prestige_button = Button.new()
+    for panel_name in ["shop_panel", "build_panel", "upgrade_panel", "prestige_panel", "robot_upgrade_panel"]:
+        game.set(panel_name, Control.new())
     for child in [game.hint_label, game.stone_counter_label, game.zeka_counter_label,
             game.prestige_counter_label, game.level_label, game.level_bar_fill,
-            game.prestige_hud_icon, game.prestige_button]:
+            game.prestige_hud_icon, game.prestige_button, game.shop_panel,
+            game.build_panel, game.upgrade_panel, game.prestige_panel, game.robot_upgrade_panel]:
         game.add_child(child)
     game._make_starting_rocks()
     return game
