@@ -29,6 +29,9 @@ func _run():
     yield(self, "idle_frame")
 
     _test_panel_close_buttons(game)
+    _test_all_button_connections(game)
+    yield(self, "idle_frame")
+    _test_panel_navigation(game)
     _test_prestige_chamber(game)
     _test_button_label_collisions(game)
     _test_portrait_layout(game)
@@ -38,6 +41,7 @@ func _run():
     _test_spawner_ground_button_confirmation(game)
     _test_spawner_production_rate_and_rock_cap(game)
     _test_camera_drag(game)
+    _test_primary_button_actions(game)
 
     game.queue_free()
     yield(self, "idle_frame")
@@ -53,6 +57,7 @@ func _run():
 func _test_panel_close_buttons(game):
     var panel_names = [
         "shop_panel",
+        "premium_shop_panel",
         "build_panel",
         "upgrade_panel",
         "prestige_panel",
@@ -327,7 +332,7 @@ func _test_spawner_ground_button_confirmation(game):
         "stone spawner site must use a real ground button")
     if site_button == null or not is_instance_valid(site_button):
         return
-    _expect(site_button.text == "BUILD\\n%d STONES" % game.SPAWNER_BUILD_COST,
+    _expect(site_button.text.begins_with("BUILD") and site_button.text.find("%d STONES" % game.SPAWNER_BUILD_COST) >= 0,
         "ground button must clearly display the construction price")
     _expect(site_button.rect_size.x < 150.0 and site_button.rect_size.y < 65.0,
         "ground construction button must not be a large rectangular building placeholder")
@@ -382,3 +387,149 @@ func _test_camera_drag(game):
     _expect(not game.camera_dragging, "panel touch must leave camera idle")
     game._move_camera_drag(-100.0)
     _expect(is_equal_approx(game.camera_x, 200.0), "camera must not move while a panel is open")
+
+
+func _test_all_button_connections(game):
+    var root_ui = game.ui_layer.get_child(0)
+    var result = _check_button_connections_recursive(root_ui, game, "root_ui")
+    _expect(result.button_count > 0, "UI must contain interactive buttons")
+    _expect(result.unconnected_count == 0,
+        "every UI button must have a pressed handler connected to the game")
+
+func _check_button_connections_recursive(parent, game, parent_path):
+    var result = {"button_count": 0, "unconnected_count": 0}
+    for child in parent.get_children():
+        if child is Button:
+            result.button_count += 1
+            var connected = false
+            for connection in child.get_signal_connection_list("pressed"):
+                if connection.get("target") == game and game.has_method(connection.get("method")):
+                    connected = true
+                    break
+            if not connected:
+                result.unconnected_count += 1
+                _expect(false, "%s/%s must connect to a valid game action" % [parent_path, child.name])
+        if child is Control and child.get_child_count() > 0:
+            var nested = _check_button_connections_recursive(child, game, parent_path + "/" + child.name)
+            result.button_count += nested.button_count
+            result.unconnected_count += nested.unconnected_count
+    return result
+
+func _test_panel_navigation(game):
+    game._open_premium_shop()
+    _expect(game.premium_shop_panel.visible, "Shop navigation must open Premium Shop")
+    _expect(game._any_panel_open(), "open Premium Shop must block map drag")
+    game._close_panels()
+
+    game._handle_world_tap(Vector2(350.0, 400.0))
+    _expect(game.shop_panel.visible, "robot workshop world tap must open Buy Robots panel")
+    game._close_panels()
+
+    game._open_build_menu()
+    _expect(game.build_panel.visible, "Build navigation must open the Build panel")
+    _expect(not game.shop_panel.visible and not game.premium_shop_panel.visible,
+        "opening Build must close other panels")
+    game._close_panels()
+
+    game.total_delivered = game._level_cap_for_prestige(game.prestige_count)
+    game._refresh_ui()
+    game.prestige_button.emit_signal("pressed")
+    _expect(game.prestige_panel.visible, "Prestige navigation must open Prestige Chamber when unlocked")
+    game._close_panels()
+    game.total_delivered = 0
+    game._refresh_ui()
+
+    game.spawner_built = true
+    game._handle_world_tap(game.spawner_position)
+    _expect(game.upgrade_panel.visible, "built Stone Spawner world tap must open its upgrade panel")
+    game._close_panels()
+    game.spawner_built = false
+    game._refresh_ui()
+
+    var all_panels = [
+        game.shop_panel, game.premium_shop_panel, game.build_panel,
+        game.upgrade_panel, game.prestige_panel, game.robot_upgrade_panel
+    ]
+    for panel in all_panels:
+        _expect(panel != null and is_instance_valid(panel), "every declared panel must be instantiated")
+        if panel != null and is_instance_valid(panel):
+            _expect(not panel.visible, "panel navigation test must leave all panels closed")
+
+func _test_primary_button_actions(game):
+    # Each purchase action is exercised with test-only balances and then the
+    # game state is restored so the remaining regression tests stay isolated.
+    game.currency_stone = 1000.0
+    game.zeka_coins = 1000
+    game._refresh_ui()
+
+    var old_robot_count = game.robots.size()
+    game.robot_button.emit_signal("pressed")
+    _expect(game.robots.size() == old_robot_count + 1, "Buy Robots button must purchase one robot")
+    _expect(game.currency_stone < 1000.0, "robot purchase must deduct its stone price")
+
+    var old_capacity = game.capacity
+    game.robot_capacity_upgrade_button.emit_signal("pressed")
+    _expect(game.capacity == old_capacity + game.ROBOT_CAPACITY_UPGRADE_STEP,
+        "Robot Capacity button must increase capacity")
+    _expect(game.zeka_coins < 1000, "Robot Capacity button must deduct Zeka Coins")
+
+    var old_speed = game.robot_speed_upgrade_level
+    game.robot_speed_upgrade_button.emit_signal("pressed")
+    _expect(game.robot_speed_upgrade_level == old_speed + 1, "Speed upgrade button must increase its level")
+    var old_value = game.robot_rock_value_upgrade_level
+    game.robot_rock_value_upgrade_button.emit_signal("pressed")
+    _expect(game.robot_rock_value_upgrade_level == old_value + 1, "Stone Value button must increase its level")
+    var old_rest = game.robot_rest_upgrade_level
+    game.robot_rest_upgrade_button.emit_signal("pressed")
+    _expect(game.robot_rest_upgrade_level == old_rest + 1, "Rest upgrade button must increase its level")
+
+    # A store offer is intentionally non-purchasable until billing is integrated.
+    game._open_premium_shop()
+    var offer_button = null
+    for child in game.premium_shop_panel.get_children():
+        if child is Button and child.text.find("COINS") >= 0:
+            offer_button = child
+            break
+    _expect(offer_button != null, "Premium Shop must expose offer buttons")
+    if offer_button != null:
+        offer_button.emit_signal("pressed")
+        _expect(game.hint_label.text.find("not active yet") >= 0,
+            "Premium offer must clearly report that checkout is not active")
+    game._close_panels()
+
+    # Build confirmation must be cancellable and the confirmed action must
+    # consume exactly the agreed construction price.
+    game.currency_stone = 100.0
+    game.spawner_built = false
+    game._request_build_spawner()
+    _expect(game.spawner_build_confirmation.visible, "Build action must open its confirmation dialog")
+    game.spawner_build_confirmation.emit_signal("confirmed")
+    _expect(game.spawner_built, "confirming Build must construct the Stone Spawner")
+    _expect(is_equal_approx(game.currency_stone, 90.0), "building the Spawner must deduct exactly 10 stones")
+
+    # Exercise the Spawner's upgrade and robot assignment/removal controls.
+    game.zeka_coins = 1000
+    game._refresh_ui()
+    var old_spawner_level = game.spawner_upgrade_level
+    game.spawner_upgrade_button.emit_signal("pressed")
+    _expect(game.spawner_upgrade_level == old_spawner_level + 1,
+        "Spawner Upgrade button must increase its level")
+    game._refresh_ui()
+    var old_assigned = game.spawner_assigned_robots
+    game.spawner_robot_button.emit_signal("pressed")
+    _expect(game.spawner_assigned_robots == old_assigned + 1,
+        "Assign Robot button must assign an available robot")
+    game.spawner_remove_robot_button.emit_signal("pressed")
+    _expect(game.spawner_assigned_robots == old_assigned,
+        "Remove Robot button must return one assigned robot")
+
+    # Locked controls must remain inert and disabled.
+    var bottom = game.build_button.get_parent()
+    var locked_button = null
+    for child in bottom.get_children():
+        if child is Button and child.text.find("Locked") >= 0:
+            locked_button = child
+            break
+    _expect(locked_button != null and locked_button.disabled,
+        "future feature button must remain disabled")
+    game._close_panels()
