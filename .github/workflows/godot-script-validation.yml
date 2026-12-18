@@ -1,0 +1,37 @@
+name: Godot script validation
+
+on:
+  push:
+    branches:
+      - rock-drop-prototype
+  pull_request:
+    branches:
+      - rock-drop-prototype
+  workflow_dispatch:
+
+concurrency:
+  group: zekacity-script-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  godot-script-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Godot 3.6.2 headless
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/3.6.2-stable/Godot_v3.6.2-stable_linux_headless.64.zip"
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          GODOT_BIN="$(find /tmp/godot -type f -name 'Godot_v3.6.2-stable_linux_headless.64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          "$GODOT_BIN" --version
+
+      - name: Run syntax and runtime smoke tests
+        shell: bash
+        run: bash tests/validate_godot.sh
