@@ -260,7 +260,6 @@ func _make_ui():
     robot_capacity_label.add_color_override("font_color", Color(0.9, 0.85, 0.7))
     shop_panel.add_child(robot_capacity_label)
     robot_capacity_upgrade_button = _make_button(shop_panel, "Increase Capacity", Rect2(28, 244, 440, 48), "_upgrade_robot_capacity")
-    _make_button(shop_panel, "Close", Rect2(175, 298, 150, 34), "_close_panels")
 
     premium_shop_panel = _make_panel(root, "Premium Shop", "Zeka Coins and Stones. Larger packs include automatic discounts. Real-money checkout will be added later.")
     premium_shop_panel.rect_size = Vector2(500, 500)
@@ -270,11 +269,9 @@ func _make_ui():
     _make_button(premium_shop_panel, "2,000 Stones — 15,000 Toman", Rect2(28, 272, 440, 48), "_premium_purchase_unavailable")
     _make_button(premium_shop_panel, "10,000 Stones — 67,500 Toman (10% OFF)", Rect2(28, 328, 440, 48), "_premium_purchase_unavailable")
     _make_button(premium_shop_panel, "20,000 Stones — 127,500 Toman (15% OFF)", Rect2(28, 384, 440, 48), "_premium_purchase_unavailable")
-    _make_button(premium_shop_panel, "Close", Rect2(175, 440, 150, 40), "_close_panels")
 
     build_panel = _make_panel(root, "Build", "The Stone Spawner produces stones over time.")
     spawner_button = _make_button(build_panel, "Build Stone Spawner - 10 Stones", Rect2(28, 105, 390, 58), "_build_spawner")
-    _make_button(build_panel, "Close", Rect2(270, 174, 150, 48), "_close_panels")
 
     upgrade_panel = _make_panel(root, "Stone Spawner", "Each upgrade increases production by 0.02 stones per second. Each level costs 35% more.")
     upgrade_panel.rect_size = Vector2(500, 300)
@@ -286,7 +283,6 @@ func _make_ui():
     spawner_upgrade_button = _make_button(upgrade_panel, "Upgrade Spawner", Rect2(28, 180, 210, 54), "_upgrade_spawner")
     spawner_robot_button = _make_button(upgrade_panel, "+", Rect2(270, 180, 78, 54), "_assign_spawner_robot")
     spawner_remove_robot_button = _make_button(upgrade_panel, "−", Rect2(360, 180, 78, 54), "_remove_spawner_robot")
-    _make_button(upgrade_panel, "Close", Rect2(185, 245, 130, 42), "_close_panels")
 
     robot_upgrade_panel = _make_panel(root, "Robot Upgrades", "Upgrades are shared by all robots and are paid for with stones. Base costs and effects are configurable.")
     robot_upgrade_panel.rect_size = Vector2(500, 370)
@@ -299,10 +295,8 @@ func _make_ui():
     robot_speed_upgrade_button = _make_button(robot_upgrade_panel, "Speed - 7 Stones", Rect2(28, 148, 444, 48), "_upgrade_robot_speed")
     robot_rock_value_upgrade_button = _make_button(robot_upgrade_panel, "Value - 8 Stones", Rect2(28, 204, 444, 48), "_upgrade_robot_rock_value")
     robot_rest_upgrade_button = _make_button(robot_upgrade_panel, "Rest - 9 Stones", Rect2(28, 260, 444, 48), "_upgrade_robot_rest")
-    _make_button(robot_upgrade_panel, "Close", Rect2(185, 318, 130, 38), "_close_panels")
 
     prestige_panel = _make_panel(root, "prestige", "Prestige system. Reach the level cap to prestige and earn rewards.")
-    _make_button(prestige_panel, "Close", Rect2(270, 130, 150, 48), "_close_panels")
 
     _close_panels()
     _refresh_ui()
