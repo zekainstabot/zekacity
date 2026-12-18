@@ -497,7 +497,7 @@ func _perform_prestige():
     robot_capacity_upgrade_level = 0
     total_delivered = 0
     bulldozer_active = false
-    bulldozer_x = 72.0
+    bulldozer_x = 152.0
     bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
     bulldozer_animation_time = 0.0
     _update_bulldozer_audio()
@@ -1476,14 +1476,14 @@ func _draw():
 
     # Mountain wall and a deep cave occupy the lower part of the portrait world.
     draw_colored_polygon(PoolVector2Array([
-        Vector2(0, SURFACE_Y), Vector2(152, SURFACE_Y), Vector2(72, 690),
+        Vector2(0, SURFACE_Y), Vector2(152, SURFACE_Y), Vector2(152, 690),
         Vector2(0, 760)
     ]), Color(0.22, 0.16, 0.12))
-    draw_line(Vector2(72, SURFACE_Y), Vector2(72, 690), Color(0.12, 0.10, 0.09), 16.0)
+    draw_line(Vector2(152, SURFACE_Y), Vector2(152, 690), Color(0.12, 0.10, 0.09), 16.0)
 
     # The underground tunnel ends naturally; the rest of the world remains solid rock.
     var cave_roof = PoolVector2Array([
-        Vector2(152, 690), Vector2(230, 720), Vector2(250, 700),
+        Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
         Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
         Vector2(720, 700), Vector2(820, 720), Vector2(CAVE_END_X, 700)
     ])
@@ -1492,8 +1492,8 @@ func _draw():
         Vector2(0, SURFACE_Y), Vector2(WORLD_W, SURFACE_Y),
         Vector2(WORLD_W, 700), Vector2(CAVE_END_X, 700),
         Vector2(820, 720), Vector2(720, 700), Vector2(600, 730),
-        Vector2(480, 705), Vector2(360, 735), Vector2(250, 700),
-        Vector2(150, 720), Vector2(152, 690), Vector2(0, 760)
+        Vector2(480, 705), Vector2(360, 735), Vector2(330, 700),
+        Vector2(230, 720), Vector2(152, 690), Vector2(0, 760)
     ])
     draw_colored_polygon(rock_layer, Color(0.48, 0.34, 0.22))
     # Irregular cream mineral bands and darker brown seams add a natural rock texture.
