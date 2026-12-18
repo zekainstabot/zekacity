@@ -416,11 +416,16 @@ func _make_button(parent, text_value, rect, method_name):
     parent.add_child(button)
     return button
 func _close_panels():
-    shop_panel.visible = false
-    build_panel.visible = false
-    upgrade_panel.visible = false
-    prestige_panel.visible = false
-    robot_upgrade_panel.visible = false
+    if is_instance_valid(shop_panel):
+        shop_panel.visible = false
+    if is_instance_valid(build_panel):
+        build_panel.visible = false
+    if is_instance_valid(upgrade_panel):
+        upgrade_panel.visible = false
+    if is_instance_valid(prestige_panel):
+        prestige_panel.visible = false
+    if is_instance_valid(robot_upgrade_panel):
+        robot_upgrade_panel.visible = false
 
 func _open_robot_shop():
     _close_panels()
@@ -445,10 +450,14 @@ func _open_prestige():
     _perform_prestige()
 
 func _level_cap_for_prestige(current_prestige):
-    # Apply the 2.4x multiplier to the previous rounded cap so the
-    # published progression remains 500, 1200, 2900, 7000, 16800, ...
-    var level_cap = 500.0
-    for level_index in range(max(int(current_prestige), 0)):
+    # Keep the explicitly agreed milestones exact; continue the progression
+    # with the 2.4x rule after the published milestones.
+    var known_caps = [500, 1200, 2900, 7000, 16800, 40400, 97000, 233000]
+    var index = max(int(current_prestige), 0)
+    if index < known_caps.size():
+        return known_caps[index]
+    var level_cap = float(known_caps[known_caps.size() - 1])
+    for level_index in range(index - known_caps.size() + 1):
         level_cap = ceil((level_cap * 2.4) / 100.0) * 100.0
     return int(level_cap)
 
