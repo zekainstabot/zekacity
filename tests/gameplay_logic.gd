@@ -57,9 +57,9 @@ func _run():
     _expect(game._next_rebirth_zeka_reward() == 24, "second rebirth reward rounds up")
 
     # Cave entrance is a straight horizontal gate and only accepts crossings inside its span.
-    _expect(game._crossed_cave_gate(Vector2(260, 430), Vector2(270, 410)), "valid downward gate crossing")
+    _expect(game._crossed_cave_gate(Vector2(260, 410), Vector2(270, 430)), "valid downward gate crossing")
     _expect(not game._crossed_cave_gate(Vector2(200, 430), Vector2(210, 410)), "crossing outside gate span")
-    _expect(not game._crossed_cave_gate(Vector2(260, 410), Vector2(270, 430)), "reverse gate crossing")
+    _expect(not game._crossed_cave_gate(Vector2(260, 430), Vector2(270, 410)), "reverse gate crossing")
     _expect(not game._crossed_cave_gate(Vector2(260, 430), Vector2(270, 430)), "parallel movement must not cross gate")
 
     # Cave ceiling interpolation must stay grounded in the authored polyline.
