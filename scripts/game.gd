@@ -227,6 +227,14 @@ func _make_starting_rocks():
             "reserved_by": -1
         })
 
+func _make_hud_counter_font():
+    var font = DynamicFont.new()
+    font.font_data = load("res://assets/fonts/Roboto-Regular.ttf")
+    font.size = 15
+    font.use_filter = true
+    return font
+
+
 func _make_ui():
     ui_layer = CanvasLayer.new()
     add_child(ui_layer)
@@ -235,41 +243,30 @@ func _make_ui():
     root.set_anchors_and_margins_preset(Control.PRESET_WIDE)
     ui_layer.add_child(root)
 
-    # Dedicated currency counters with the game's own illustrated icons.
-    var stone_icon = TextureRect.new()
-    stone_icon.texture = load("res://assets/icons/stone.svg")
-    stone_icon.rect_position = Vector2(20, 19)
-    stone_icon.rect_size = Vector2(10, 10)
-    stone_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    root.add_child(stone_icon)
+    # Compact inline counters: emoji and number share the exact same font size.
+    # No TextureRect/SVG scaling can enlarge or distort these HUD symbols.
     stone_counter_label = Label.new()
-    stone_counter_label.rect_position = Vector2(31.5, 16)
-    stone_counter_label.rect_size = Vector2(105, 32)
+    stone_counter_label.text = "🪨 0"
+    stone_counter_label.rect_position = Vector2(18, 15)
+    stone_counter_label.rect_size = Vector2(105, 28)
     stone_counter_label.add_color_override("font_color", Color(1.0, 0.88, 0.68))
+    stone_counter_label.add_font_override("font", _make_hud_counter_font())
     root.add_child(stone_counter_label)
 
-    var zeka_icon = TextureRect.new()
-    zeka_icon.texture = load("res://assets/icons/zeka_coin.svg")
-    zeka_icon.rect_position = Vector2(165, 19)
-    zeka_icon.rect_size = Vector2(10, 10)
-    zeka_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    root.add_child(zeka_icon)
     zeka_counter_label = Label.new()
-    zeka_counter_label.rect_position = Vector2(176.5, 16)
-    zeka_counter_label.rect_size = Vector2(100, 32)
+    zeka_counter_label.text = "🪙 0"
+    zeka_counter_label.rect_position = Vector2(151, 15)
+    zeka_counter_label.rect_size = Vector2(105, 28)
     zeka_counter_label.add_color_override("font_color", Color(1.0, 0.82, 0.35))
+    zeka_counter_label.add_font_override("font", _make_hud_counter_font())
     root.add_child(zeka_counter_label)
 
-    prestige_hud_icon = TextureRect.new()
-    prestige_hud_icon.texture = load("res://assets/icons/prestige.svg")
-    prestige_hud_icon.rect_position = Vector2(320, 21.25)
-    prestige_hud_icon.rect_size = Vector2(10, 10)
-    prestige_hud_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    root.add_child(prestige_hud_icon)
     prestige_counter_label = Label.new()
-    prestige_counter_label.rect_position = Vector2(331.5, 16)
-    prestige_counter_label.rect_size = Vector2(120, 32)
+    prestige_counter_label.text = "🏆 0"
+    prestige_counter_label.rect_position = Vector2(285, 15)
+    prestige_counter_label.rect_size = Vector2(105, 28)
     prestige_counter_label.add_color_override("font_color", Color(0.78, 0.83, 1.0))
+    prestige_counter_label.add_font_override("font", _make_hud_counter_font())
     root.add_child(prestige_counter_label)
 
     # Centered level progress bar at the top of the portrait HUD.
@@ -1028,10 +1025,10 @@ func _refresh_robot_upgrade_buttons():
 func _refresh_ui():
     if not is_instance_valid(stone_counter_label) or not is_instance_valid(zeka_counter_label):
         return
-    stone_counter_label.text = "%d" % int(floor(currency_stone))
-    zeka_counter_label.text = "%d" % zeka_coins
+    stone_counter_label.text = "🪨 %d" % int(floor(currency_stone))
+    zeka_counter_label.text = "🪙 %d" % zeka_coins
     if is_instance_valid(prestige_counter_label):
-        prestige_counter_label.text = "%d" % prestige_count
+        prestige_counter_label.text = "🏆 %d" % prestige_count
     var current_level = prestige_count + 1
     var level_cap = _level_cap_for_prestige(prestige_count)
     var level_progress = clamp(float(total_delivered) / float(level_cap), 0.0, 1.0)
