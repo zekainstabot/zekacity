@@ -91,8 +91,15 @@ func _test_portrait_layout(game):
     _expect(ProjectSettings.get_setting("display/window/size/height") == 1280, "project viewport height must be 1280")
     _expect(game.scale.y == game.WORLD_Y_SCALE, "world vertical scale must be initialized")
 
-    var bottom_row = game.get_node("CanvasLayer/Control/Control")
-    _expect(bottom_row.rect_position.y + bottom_row.rect_size.y <= game.SCREEN_H, "bottom controls must remain inside portrait viewport")
+    var root_ui = game.ui_layer.get_child(0)
+    var bottom_row = null
+    for child in root_ui.get_children():
+        if child is Control and is_equal_approx(child.rect_position.y, 1158.0):
+            bottom_row = child
+            break
+    _expect(bottom_row != null, "bottom navigation row must exist")
+    if bottom_row != null:
+        _expect(bottom_row.rect_position.y + bottom_row.rect_size.y <= game.SCREEN_H, "bottom controls must remain inside portrait viewport")
 
 func _test_camera_drag(game):
     var max_camera_x = float(game.WORLD_W - game.SCREEN_W)
