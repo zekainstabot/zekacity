@@ -7,7 +7,7 @@ mkdir -p "$LOG_DIR"
 
 check_log() {
   local log_file="$1"
-  if grep -En 'SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid set index|Nonexistent function|Attempt to call' "$log_file"; then
+  if grep -En '(^|[[:space:]])ERROR:|SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid set index|Nonexistent function|Attempt to call' "$log_file"; then
     echo "Godot script errors were detected."
     return 1
   fi
