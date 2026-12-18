@@ -107,6 +107,7 @@ func _test_spawner_worker_lifecycle():
     var balance_after_build = game.currency_stone
     game._build_spawner()
     _near(game.currency_stone, balance_after_build, 0.0001, "duplicate spawner construction is not charged")
+    game.zeka_coins = 1000
     game._upgrade_spawner()
     _expect(game.spawner_upgrade_level == 1, "built spawner accepts a valid upgrade")
 
