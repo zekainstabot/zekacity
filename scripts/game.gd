@@ -266,14 +266,15 @@ func _button_style(bg, border, radius):
     style.bg_color = bg
     style.border_color = border
     style.set_border_width_all(2)
-    style.set_corner_radius_all(radius)
-    style.content_margin_left = 10
-    style.content_margin_right = 10
-    style.content_margin_top = 10
-    style.content_margin_bottom = 10
-    style.shadow_color = Color(0.0, 0.0, 0.0, 0.38)
-    style.shadow_size = 5
-    style.shadow_offset = Vector2(0, 3)
+    style.set_border_width(MARGIN_BOTTOM, 5)
+    style.set_corner_radius_all(radius + 5)
+    style.content_margin_left = 9
+    style.content_margin_right = 9
+    style.content_margin_top = 8
+    style.content_margin_bottom = 11
+    style.shadow_color = Color(0.0, 0.0, 0.0, 0.48)
+    style.shadow_size = 7
+    style.shadow_offset = Vector2(0, 4)
     return style
 
 func _make_button(parent, text_value, rect, method_name):
@@ -290,7 +291,9 @@ func _make_button(parent, text_value, rect, method_name):
     button.add_color_override("font_color_hover", Color(1.0, 1.0, 1.0))
     button.add_color_override("font_color_pressed", Color(1.0, 0.86, 0.65))
     button.add_color_override("font_color_disabled", Color(0.58, 0.60, 0.61))
-    button.add_constant_override("line_spacing", 3)
+    button.add_color_override("font_color_focus", Color(1.0, 0.96, 0.88))
+    button.add_constant_override("line_spacing", 4)
+    button.add_constant_override("hseparation", 6)
     button.connect("pressed", self, method_name)
     parent.add_child(button)
     return button
@@ -1343,57 +1346,96 @@ func _draw():
 
 func _draw_building(center, label_text, tint):
     var is_workshop = label_text == "ربات‌خانه"
-    draw_rect(Rect2(center.x - 76, center.y + 31, 152, 11), Color(0.02, 0.025, 0.025, 0.42), true)
-    draw_rect(Rect2(center.x - 69, center.y + 25, 138, 12), Color(0.18, 0.17, 0.15), true)
-    draw_rect(Rect2(center.x - 66, center.y - 34, 132, 66), tint, true)
-    draw_rect(Rect2(center.x - 66, center.y - 34, 132, 66), Color(0.10, 0.10, 0.09), false, 3.0)
+    # Soft shadow and raised concrete foundation.
+    draw_rect(Rect2(center.x - 91, center.y + 35, 182, 8), Color(0.01, 0.015, 0.018, 0.24), true)
+    draw_rect(Rect2(center.x - 82, center.y + 22, 164, 18), Color(0.16, 0.18, 0.18), true)
+    draw_rect(Rect2(center.x - 82, center.y + 22, 164, 5), Color(0.43, 0.44, 0.40), true)
+    draw_rect(Rect2(center.x - 82, center.y + 28, 152, 8), Color(0.09, 0.11, 0.12), true)
+
+    # Main body: bevel-like light band, dark lower wall and strong outline.
+    draw_rect(Rect2(center.x - 72, center.y - 35, 144, 64), tint.darkened(0.22), true)
+    draw_rect(Rect2(center.x - 68, center.y - 31, 136, 55), tint, true)
+    draw_rect(Rect2(center.x - 68, center.y - 31, 136, 8), tint.lightened(0.28), true)
+    draw_rect(Rect2(center.x - 68, center.y + 17, 136, 7), Color(0.10, 0.13, 0.14), true)
+    draw_rect(Rect2(center.x - 72, center.y - 35, 144, 64), Color(0.07, 0.09, 0.10), false, 3.0)
+
     for side in [-1, 1]:
-        draw_rect(Rect2(center.x + side * 55 - 4, center.y - 28, 8, 57), Color(0.16, 0.19, 0.19), true)
-        draw_rect(Rect2(center.x + side * 55 - 2, center.y - 25, 4, 51), Color(0.62, 0.53, 0.39), true)
-    draw_rect(Rect2(center.x - 62, center.y + 22, 124, 5), Color(0.12, 0.14, 0.14), true)
+        draw_rect(Rect2(center.x + side * 62 - 5, center.y - 27, 10, 52), Color(0.13, 0.18, 0.19), true)
+        draw_rect(Rect2(center.x + side * 62 - 2, center.y - 25, 3, 47), Color(0.69, 0.61, 0.45), true)
+        draw_line(Vector2(center.x + side * 53, center.y - 20), Vector2(center.x + side * 39, center.y - 5), Color(0.77, 0.66, 0.45), 2.0)
+
     if is_workshop:
+        # Broad pitched roof with a bright front fascia.
         draw_colored_polygon(PoolVector2Array([
-            Vector2(center.x - 78, center.y - 32), Vector2(center.x - 58, center.y - 54),
-            Vector2(center.x, center.y - 69), Vector2(center.x + 58, center.y - 54),
-            Vector2(center.x + 78, center.y - 32), Vector2(center.x + 65, center.y - 27),
-            Vector2(center.x, center.y - 58), Vector2(center.x - 65, center.y - 27)
-        ]), Color(0.22, 0.29, 0.32))
-        draw_line(Vector2(center.x - 78, center.y - 32), Vector2(center.x, center.y - 69), Color(0.66, 0.70, 0.68), 3.0)
-        draw_line(Vector2(center.x, center.y - 69), Vector2(center.x + 78, center.y - 32), Color(0.66, 0.70, 0.68), 3.0)
-        draw_line(Vector2(center.x - 67, center.y - 28), Vector2(center.x + 67, center.y - 28), Color(0.83, 0.58, 0.30), 4.0)
-        draw_rect(Rect2(center.x - 29, center.y - 22, 58, 19), Color(0.08, 0.16, 0.18), true)
-        draw_rect(Rect2(center.x - 29, center.y - 22, 58, 19), Color(0.76, 0.62, 0.40), false, 2.0)
-        draw_rect(Rect2(center.x - 10, center.y - 18, 20, 12), Color(0.70, 0.75, 0.70), true)
-        draw_circle(Vector2(center.x - 5, center.y - 13), 2.0, Color(0.08, 0.16, 0.18))
-        draw_circle(Vector2(center.x + 5, center.y - 13), 2.0, Color(0.08, 0.16, 0.18))
-        draw_rect(Rect2(center.x - 24, center.y + 1, 48, 30), Color(0.08, 0.12, 0.14), true)
-        draw_rect(Rect2(center.x - 24, center.y + 1, 48, 30), Color(0.57, 0.57, 0.51), false, 2.0)
-        for seam in range(1, 4):
-            draw_line(Vector2(center.x - 21, center.y + seam * 7), Vector2(center.x + 21, center.y + seam * 7), Color(0.32, 0.37, 0.36), 1.5)
+            Vector2(center.x - 88, center.y - 34), Vector2(center.x - 61, center.y - 63),
+            Vector2(center.x, center.y - 82), Vector2(center.x + 61, center.y - 63),
+            Vector2(center.x + 88, center.y - 34), Vector2(center.x + 70, center.y - 27),
+            Vector2(center.x, center.y - 57), Vector2(center.x - 70, center.y - 27)
+        ]), Color(0.17, 0.25, 0.29))
+        draw_colored_polygon(PoolVector2Array([
+            Vector2(center.x - 61, center.y - 63), Vector2(center.x, center.y - 82),
+            Vector2(center.x, center.y - 57), Vector2(center.x - 70, center.y - 27)
+        ]), Color(0.29, 0.39, 0.43))
+        draw_line(Vector2(center.x - 88, center.y - 34), Vector2(center.x, center.y - 82), Color(0.75, 0.79, 0.75), 3.0)
+        draw_line(Vector2(center.x, center.y - 82), Vector2(center.x + 88, center.y - 34), Color(0.75, 0.79, 0.75), 3.0)
+        draw_rect(Rect2(center.x - 35, center.y - 48, 70, 13), Color(0.08, 0.15, 0.18), true)
+        draw_rect(Rect2(center.x - 35, center.y - 48, 70, 13), Color(0.72, 0.61, 0.40), false, 1.5)
+        # Large segmented garage shutter.
+        draw_rect(Rect2(center.x - 31, center.y - 12, 62, 41), Color(0.08, 0.13, 0.15), true)
+        draw_rect(Rect2(center.x - 27, center.y - 8, 54, 33), Color(0.29, 0.36, 0.37), true)
+        for seam in range(1, 5):
+            draw_line(Vector2(center.x - 25, center.y - 8 + seam * 6), Vector2(center.x + 25, center.y - 8 + seam * 6), Color(0.58, 0.61, 0.56), 1.5)
+        draw_rect(Rect2(center.x - 34, center.y - 13, 4, 44), Color(0.88, 0.65, 0.29), true)
+        draw_rect(Rect2(center.x + 30, center.y - 13, 4, 44), Color(0.88, 0.65, 0.29), true)
+        # Blue-lit side windows.
         for side in [-1, 1]:
-            draw_rect(Rect2(center.x + side * 43 - 9, center.y - 15, 18, 18), Color(0.10, 0.18, 0.20), true)
-            draw_rect(Rect2(center.x + side * 43 - 6, center.y - 12, 12, 12), Color(1.0, 0.70, 0.30), true)
-        draw_rect(Rect2(center.x + 43, center.y - 62, 14, 29), Color(0.23, 0.26, 0.26), true)
-        draw_rect(Rect2(center.x + 40, center.y - 66, 20, 5), Color(0.56, 0.55, 0.49), true)
-        draw_circle(Vector2(center.x + 61, center.y - 72), 6.0, Color(0.72, 0.74, 0.70, 0.25))
+            draw_rect(Rect2(center.x + side * 48 - 9, center.y - 18, 18, 22), Color(0.07, 0.17, 0.20), true)
+            draw_rect(Rect2(center.x + side * 48 - 6, center.y - 15, 12, 16), Color(0.45, 0.77, 0.79), true)
+            draw_line(Vector2(center.x + side * 48, center.y - 15), Vector2(center.x + side * 48, center.y + 1), Color(0.14, 0.27, 0.29), 1.5)
+        # Exhaust stack and warning beacon.
+        draw_rect(Rect2(center.x + 47, center.y - 75, 16, 36), Color(0.20, 0.24, 0.25), true)
+        draw_rect(Rect2(center.x + 43, center.y - 78, 24, 6), Color(0.67, 0.69, 0.64), true)
+        draw_circle(Vector2(center.x + 55, center.y - 83), 5.0, Color(1.0, 0.66, 0.25))
+        draw_circle(Vector2(center.x + 55, center.y - 83), 9.0, Color(1.0, 0.66, 0.25, 0.18))
     else:
+        # Industrial hopper with sloped metal funnel.
+        draw_rect(Rect2(center.x - 56, center.y - 53, 112, 9), Color(0.12, 0.17, 0.18), true)
         draw_colored_polygon(PoolVector2Array([
-            Vector2(center.x - 48, center.y - 28), Vector2(center.x + 48, center.y - 28),
-            Vector2(center.x + 31, center.y - 2), Vector2(center.x - 31, center.y - 2)
-        ]), Color(0.58, 0.48, 0.33))
-        draw_rect(Rect2(center.x - 52, center.y - 33, 104, 7), Color(0.18, 0.22, 0.22), true)
-        draw_line(Vector2(center.x - 48, center.y - 28), Vector2(center.x + 48, center.y - 28), Color(0.91, 0.68, 0.34), 3.0)
-        draw_rect(Rect2(center.x - 17, center.y - 2, 34, 31), Color(0.20, 0.24, 0.24), true)
-        draw_rect(Rect2(center.x - 13, center.y + 2, 26, 23), Color(0.10, 0.14, 0.15), true)
-        draw_rect(Rect2(center.x - 40, center.y + 13, 80, 9), Color(0.12, 0.15, 0.15), true)
-        draw_line(Vector2(center.x - 36, center.y + 17), Vector2(center.x + 36, center.y + 17), Color(0.88, 0.65, 0.29), 2.0)
+            Vector2(center.x - 52, center.y - 48), Vector2(center.x + 52, center.y - 48),
+            Vector2(center.x + 34, center.y - 8), Vector2(center.x - 34, center.y - 8)
+        ]), Color(0.72, 0.54, 0.31))
+        draw_colored_polygon(PoolVector2Array([
+            Vector2(center.x - 52, center.y - 48), Vector2(center.x, center.y - 42),
+            Vector2(center.x, center.y - 8), Vector2(center.x - 34, center.y - 8)
+        ]), Color(0.87, 0.68, 0.40))
+        draw_line(Vector2(center.x - 48, center.y - 44), Vector2(center.x + 48, center.y - 44), Color(0.96, 0.78, 0.47), 3.0)
+        # Reinforced legs and cross braces.
         for side in [-1, 1]:
-            draw_rect(Rect2(center.x + side * 53 - 7, center.y - 19, 14, 42), Color(0.23, 0.27, 0.27), true)
-            draw_rect(Rect2(center.x + side * 53 - 4, center.y - 14, 8, 31), Color(0.70, 0.47, 0.27), true)
-        draw_circle(Vector2(center.x + 43, center.y + 25), 9.0, Color(0.43, 0.44, 0.42))
-        draw_circle(Vector2(center.x + 41, center.y + 22), 4.0, Color(0.70, 0.67, 0.59))
-    draw_rect(Rect2(center.x - 48, center.y + 34, 96, 7), Color(0.08, 0.11, 0.12), true)
-    draw_rect(Rect2(center.x + 48, center.y + 35, 8, 5), Color(0.43, 0.82, 0.43), true)
+            draw_rect(Rect2(center.x + side * 36 - 5, center.y - 10, 10, 38), Color(0.20, 0.25, 0.26), true)
+            draw_line(Vector2(center.x + side * 34, center.y + 3), Vector2(center.x - side * 34, center.y + 25), Color(0.62, 0.49, 0.31), 3.0)
+        # Crusher outlet and short conveyor.
+        draw_rect(Rect2(center.x - 22, center.y - 8, 44, 31), Color(0.16, 0.22, 0.23), true)
+        draw_rect(Rect2(center.x - 17, center.y - 3, 34, 20), Color(0.34, 0.41, 0.40), true)
+        draw_circle(Vector2(center.x, center.y + 7), 8.0, Color(0.13, 0.18, 0.19))
+        draw_circle(Vector2(center.x, center.y + 7), 4.0, Color(0.83, 0.65, 0.36))
+        draw_rect(Rect2(center.x - 52, center.y + 18, 104, 8), Color(0.12, 0.16, 0.17), true)
+        draw_line(Vector2(center.x - 47, center.y + 20), Vector2(center.x + 47, center.y + 20), Color(0.91, 0.67, 0.30), 2.5)
+        # Small rocks on the conveyor.
+        draw_colored_polygon(PoolVector2Array([
+            Vector2(center.x + 24, center.y + 16), Vector2(center.x + 29, center.y + 9),
+            Vector2(center.x + 36, center.y + 13), Vector2(center.x + 35, center.y + 19)
+        ]), Color(0.58, 0.58, 0.54))
+        draw_colored_polygon(PoolVector2Array([
+            Vector2(center.x + 38, center.y + 16), Vector2(center.x + 42, center.y + 11),
+            Vector2(center.x + 48, center.y + 15), Vector2(center.x + 47, center.y + 20)
+        ]), Color(0.70, 0.68, 0.61))
+        for stripe in range(4):
+            var stripe_x = center.x - 28 + stripe * 18
+            draw_line(Vector2(stripe_x, center.y + 27), Vector2(stripe_x + 7, center.y + 27), Color(0.95, 0.68, 0.25), 3.0)
+
+    draw_circle(Vector2(center.x + 58, center.y + 32), 4.0, Color(0.34, 0.91, 0.48))
+    for bolt_x in [-60, 60]:
+        draw_circle(Vector2(center.x + bolt_x, center.y + 21), 2.0, Color(0.83, 0.82, 0.72))
 
 
 func _draw_rock(pos, radius):
