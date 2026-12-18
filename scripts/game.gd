@@ -3,6 +3,9 @@ extends Node2D
 # ZekaCity - first playable automation prototype (Godot 3.6)
 const WORLD_W = 1280
 const WORLD_H = 720
+const SCREEN_W = 720
+const SCREEN_H = 1280
+const WORLD_Y_SCALE = 1.72
 const SURFACE_Y = 190.0
 const CAVE_FLOOR = 660.0
 const GRAVITY = 820.0
@@ -107,9 +110,15 @@ var spawner_entry_button
 var spawner_button
 var last_delta = 0.0
 var cave_roof_points = []
+var camera_x = 0.0
+var camera_dragging = false
+var camera_last_x = 0.0
 
 func _ready():
     randomize()
+    # Keep simulation coordinates unchanged; stretch the world vertically for portrait.
+    scale = Vector2(1.0, WORLD_Y_SCALE)
+    position.x = -camera_x
     cave_roof_points = [
         Vector2(218, 405), Vector2(310, 438), Vector2(390, 422),
         Vector2(490, 455), Vector2(610, 430), Vector2(735, 448),
@@ -138,34 +147,34 @@ func _make_ui():
     ui_layer = CanvasLayer.new()
     add_child(ui_layer)
     var root = Control.new()
-    root.rect_min_size = Vector2(WORLD_W, WORLD_H)
+    root.rect_min_size = Vector2(SCREEN_W, SCREEN_H)
     root.set_anchors_and_margins_preset(Control.PRESET_WIDE)
     ui_layer.add_child(root)
 
     hud_label = Label.new()
-    hud_label.rect_position = Vector2(24, 16)
-    hud_label.rect_size = Vector2(900, 32)
+    hud_label.rect_position = Vector2(20, 18)
+    hud_label.rect_size = Vector2(680, 38)
     hud_label.add_color_override("font_color", Color(1.0, 0.91, 0.72))
     root.add_child(hud_label)
 
     hint_label = Label.new()
-    hint_label.rect_position = Vector2(24, 50)
-    hint_label.rect_size = Vector2(900, 28)
+    hint_label.rect_position = Vector2(20, 58)
+    hint_label.rect_size = Vector2(680, 54)
     hint_label.add_color_override("font_color", Color(0.82, 0.84, 0.81))
     root.add_child(hint_label)
 
-    _make_button(root, "🤖 ربات‌خانه", Rect2(430, 105, 150, 68), "_open_robot_shop")
-    spawner_entry_button = _make_button(root, "⛏ اسپاون سنگ", Rect2(650, 105, 170, 68), "_open_build_menu")
+    _make_button(root, "🤖 ربات‌خانه", Rect2(20, 126, 320, 62), "_open_robot_shop")
+    spawner_entry_button = _make_button(root, "⛏ اسپاون سنگ", Rect2(360, 126, 340, 62), "_open_build_menu")
 
     var bottom = Control.new()
-    bottom.rect_position = Vector2(0, 620)
-    bottom.rect_size = Vector2(WORLD_W, 100)
+    bottom.rect_position = Vector2(0, 1158)
+    bottom.rect_size = Vector2(SCREEN_W, 122)
     root.add_child(bottom)
-    _make_button(bottom, "ارتقای ربات‌ها", Rect2(18, 12, 225, 70), "_open_upgrade")
-    _make_button(bottom, "فروشگاه", Rect2(258, 12, 225, 70), "_open_robot_shop")
-    build_button = _make_button(bottom, "ساخت‌وساز", Rect2(498, 5, 245, 82), "_open_build_menu")
-    rebirth_button = _make_button(bottom, "ریبرث", Rect2(758, 12, 225, 70), "_open_rebirth")
-    var locked = _make_button(bottom, "🔒 قفل", Rect2(998, 12, 225, 70), "_locked_button")
+    _make_button(bottom, "ربات‌ها", Rect2(6, 12, 132, 94), "_open_robot_shop")
+    _make_button(bottom, "فروشگاه", Rect2(148, 12, 132, 94), "_open_robot_shop")
+    build_button = _make_button(bottom, "ساخت‌وساز", Rect2(290, 12, 132, 94), "_open_build_menu")
+    rebirth_button = _make_button(bottom, "ریبرث", Rect2(432, 12, 132, 94), "_open_rebirth")
+    var locked = _make_button(bottom, "🔒 قفل", Rect2(574, 12, 140, 94), "_locked_button")
     locked.disabled = true
 
     shop_panel = _make_panel(root, "خرید ربات", "ربات‌ها سنگ‌های روی زمین را جمع می‌کنند و به داخل غار می‌برند.")
@@ -221,7 +230,7 @@ func _make_ui():
 
 func _make_panel(root, title_text, description):
     var panel = Panel.new()
-    panel.rect_position = Vector2(390, 220)
+    panel.rect_position = Vector2(110, 450)
     panel.rect_size = Vector2(500, 260)
     var panel_style = StyleBoxFlat.new()
     panel_style.bg_color = Color(0.105, 0.12, 0.14, 0.98)
@@ -613,15 +622,29 @@ func _refresh_ui():
         spawner_entry_button.visible = false
 
 func _input(event):
+    if event is InputEventScreenTouch:
+        if event.pressed:
+            if event.position.y > 190.0 and event.position.y < 1145.0 and not _any_panel_open():
+                camera_dragging = true
+                camera_last_x = event.position.x
+        else:
+            camera_dragging = false
+        return
+    if event is InputEventScreenDrag and camera_dragging:
+        camera_x = clamp(camera_x - event.relative.x, 0.0, float(WORLD_W - SCREEN_W))
+        position.x = -camera_x
+        get_tree().set_input_as_handled()
+        return
     if event is InputEventMouseButton and event.button_index == BUTTON_LEFT and event.pressed:
+        var world_point = Vector2(event.position.x + camera_x, event.position.y / WORLD_Y_SCALE)
         var robot_house_rect = Rect2(430.0, 80.0, 150.0, 100.0)
-        if robot_house_rect.has_point(event.position):
+        if robot_house_rect.has_point(world_point):
             _open_robot_shop()
             get_tree().set_input_as_handled()
             return
         if rebirth_count >= SPAWNER_REBIRTH_REQUIREMENT:
             var spawner_rect = Rect2(650.0, 112.0, 170.0, 65.0)
-            if spawner_rect.has_point(event.position):
+            if spawner_rect.has_point(world_point):
                 if spawner_built:
                     _close_panels()
                     upgrade_panel.visible = true
@@ -631,6 +654,9 @@ func _input(event):
                 else:
                     hint_label.text = "برای ساخت اسپاون سنگ %d سنگ دیگر لازم داری." % (SPAWNER_BUILD_COST - currency_stone)
                 get_tree().set_input_as_handled()
+
+func _any_panel_open():
+    return shop_panel.visible or build_panel.visible or upgrade_panel.visible or rebirth_panel.visible or robot_upgrade_panel.visible
 
 func _process(delta):
     var step = min(delta, 0.04)
