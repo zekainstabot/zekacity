@@ -92,6 +92,7 @@ func _test_portrait_layout(game):
     _expect(game.SCREEN_H == 1280, "game reference height must be portrait 1280")
     _expect(ProjectSettings.get_setting("display/window/size/width") == 720, "project viewport width must be 720")
     _expect(ProjectSettings.get_setting("display/window/size/height") == 1280, "project viewport height must be 1280")
+    _expect(ProjectSettings.get_setting("display/window/handheld/orientation") == "portrait", "project handheld orientation must be portrait")
     _expect(is_equal_approx(game.scale.y, game.WORLD_Y_SCALE), "world vertical scale must be initialized")
 
     var root_ui = game.ui_layer.get_child(0)
