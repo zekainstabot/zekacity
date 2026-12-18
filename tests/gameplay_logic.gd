@@ -50,11 +50,11 @@ func _run():
     _expect(game._robot_upgrade_price(7, 1000) <= game.ROBOT_MAX_UPGRADE_PRICE, "upgrade price must not overflow")
 
     # Rebirth progression must increase requirements and reward predictably.
-    _expect(game._next_rebirth_stone_requirement() == 1000, "first rebirth requirement")
-    _expect(game._next_rebirth_zeka_reward() == 20, "first rebirth reward")
-    game.rebirth_count = 1
-    _expect(game._next_rebirth_stone_requirement() == 2500, "second rebirth requirement")
-    _expect(game._next_rebirth_zeka_reward() == 24, "second rebirth reward rounds up")
+    _expect(game._level_cap_for_prestige(0) == 500, "first prestige level cap")
+    _expect(game._next_prestige_zeka_reward() == 20, "first rebirth reward")
+    game.prestige_count = 1
+    _expect(game._level_cap_for_prestige(1) == 1200, "second prestige level cap")
+    _expect(game._next_prestige_zeka_reward() == 24, "second rebirth reward rounds up")
 
     # Cave entrance is a straight horizontal gate and only accepts crossings inside its span.
     _expect(game._crossed_cave_gate(Vector2(160, 680), Vector2(170, 700)), "valid downward gate crossing")
