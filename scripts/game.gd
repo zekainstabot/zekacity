@@ -83,6 +83,7 @@ var held_button = ""
 var ui_layer
 var stone_counter_label
 var zeka_counter_label
+var prestige_counter_label
 var hint_label
 var robot_button
 var build_button
@@ -177,6 +178,18 @@ func _make_ui():
     zeka_counter_label.rect_size = Vector2(100, 32)
     zeka_counter_label.add_color_override("font_color", Color(1.0, 0.82, 0.35))
     root.add_child(zeka_counter_label)
+
+    var prestige_icon = TextureRect.new()
+    prestige_icon.texture = load("res://assets/icons/prestige.svg")
+    prestige_icon.rect_position = Vector2(340, 14)
+    prestige_icon.rect_size = Vector2(38, 38)
+    prestige_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    root.add_child(prestige_icon)
+    prestige_counter_label = Label.new()
+    prestige_counter_label.rect_position = Vector2(381, 17)
+    prestige_counter_label.rect_size = Vector2(120, 32)
+    prestige_counter_label.add_color_override("font_color", Color(0.78, 0.83, 1.0))
+    root.add_child(prestige_counter_label)
 
     hint_label = Label.new()
     hint_label.rect_position = Vector2(20, 60)
@@ -328,8 +341,10 @@ func _make_button(parent, text_value, rect, method_name):
     var pressed_bg = Color(0.075, 0.095, 0.115)
     var pressed_border = Color(0.72, 0.52, 0.30)
     var is_primary = method_name in ["_build_spawner", "_upgrade_spawner", "_upgrade_robot_speed", "_upgrade_robot_rock_value", "_upgrade_robot_rest", "_upgrade_robot_capacity", "_buy_robot", "_open_rebirth"]
-    if method_name in ["_build_spawner", "_upgrade_robot_speed", "_upgrade_robot_rock_value", "_upgrade_robot_rest", "_buy_robot", "_open_rebirth"]:
+    if method_name in ["_build_spawner", "_upgrade_robot_speed", "_upgrade_robot_rock_value", "_upgrade_robot_rest", "_buy_robot"]:
         button.icon = load("res://assets/icons/stone.svg")
+    elif method_name == "_open_rebirth":
+        button.icon = load("res://assets/icons/prestige.svg")
     elif method_name in ["_upgrade_spawner", "_upgrade_robot_capacity"]:
         button.icon = load("res://assets/icons/zeka_coin.svg")
     var is_close = method_name == "_close_panels"
@@ -654,6 +669,8 @@ func _refresh_ui():
         return
     stone_counter_label.text = "%d" % int(floor(currency_stone))
     zeka_counter_label.text = "%d" % zeka_coins
+    if is_instance_valid(prestige_counter_label):
+        prestige_counter_label.text = "%d" % rebirth_count
     if is_instance_valid(robot_upgrade_info_label):
         robot_upgrade_info_label.text = "ربات‌های فعال: %d\nسرعت مسیر مرجع: %.2f ثانیه | سطح %d\nارتقای ارزش سنگ — سطح %d\nاستراحت کنار دهانه: %.2f ثانیه | سطح %d" % [robots.size(), _robot_travel_seconds(), robot_speed_upgrade_level, robot_rock_value_upgrade_level, _robot_rest_seconds(), robot_rest_upgrade_level]
     _refresh_robot_upgrade_buttons()
@@ -689,7 +706,7 @@ func _refresh_ui():
             spawner_button.text = "ساخت اسپاون سنگ - %d سنگ" % SPAWNER_BUILD_COST
     if is_instance_valid(rebirth_button):
         var rebirth_requirement = _next_rebirth_stone_requirement()
-        rebirth_button.text = "ریبرث %d\n%d سنگ" % [rebirth_count + 1, rebirth_requirement]
+        rebirth_button.text = "ریبرث\n%d سنگ" % rebirth_requirement
         if currency_stone >= rebirth_requirement:
             rebirth_button.modulate = Color(1.0, 1.0, 1.0, 1.0)
         else:
