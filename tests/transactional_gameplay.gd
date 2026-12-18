@@ -141,7 +141,7 @@ func _run():
     _expect(game.flying_rocks.empty(), "delivered rock leaves flying list")
 
     # Rebirth clears progression, returns starting resources and grants the reward.
-    for panel_name in ["shop_panel", "build_panel", "upgrade_panel", "rebirth_panel", "robot_upgrade_panel"]:
+    for panel_name in ["shop_panel", "build_panel", "upgrade_panel", "prestige_panel", "robot_upgrade_panel"]:
         game.set(panel_name, Control.new())
         game.add_child(game.get(panel_name))
     game.currency_stone = 2500.0
@@ -152,15 +152,15 @@ func _run():
     game.spawner_upgrade_level = 2
     game.capacity = 9
     game.total_delivered = 12
-    game._perform_rebirth()
-    _expect(game.rebirth_count == 1, "rebirth count increments")
-    _expect(game.zeka_coins == 20, "first rebirth grants 20 Zeka coins")
-    _near(game.currency_stone, game.STARTING_CURRENCY, 0.0001, "rebirth restores starting stone")
-    _expect(game.robot_speed_upgrade_level == 0 and game.robot_rock_value_upgrade_level == 0 and game.robot_rest_upgrade_level == 0, "rebirth resets all shared robot upgrades")
-    _expect(game.robots.empty(), "rebirth clears purchased robots")
-    _expect(game.spawner_built == false and game.spawner_upgrade_level == 0, "rebirth resets spawner")
-    _expect(game.capacity == game.STARTING_ROBOT_CAPACITY, "rebirth resets robot capacity")
-    _expect(game.total_delivered == 0, "rebirth resets delivered count")
+    game._perform_prestige()
+    _expect(game.prestige_count == 1, "prestige count increments")
+    _expect(game.zeka_coins == 20, "first prestige grants 20 Zeka coins")
+    _near(game.currency_stone, game.STARTING_CURRENCY, 0.0001, "prestige restores starting stone")
+    _expect(game.robot_speed_upgrade_level == 0 and game.robot_rock_value_upgrade_level == 0 and game.robot_rest_upgrade_level == 0, "prestige resets all shared robot upgrades")
+    _expect(game.robots.empty(), "prestige clears purchased robots")
+    _expect(game.spawner_built == false and game.spawner_upgrade_level == 0, "prestige resets spawner")
+    _expect(game.capacity == game.STARTING_ROBOT_CAPACITY, "prestige resets robot capacity")
+    _expect(game.total_delivered == 0, "prestige resets delivered count")
 
     game.hint_label.free()
     game.free()
