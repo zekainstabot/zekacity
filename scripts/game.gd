@@ -1198,9 +1198,9 @@ func _process_bulldozer(delta):
     if bulldozer_active:
         bulldozer_animation_time += delta
         bulldozer_x += BULLDOZER_SPEED * delta
-        if bulldozer_x > WORLD_W:
+        if bulldozer_x > CAVE_END_X - BULLDOZER_LENGTH:
             bulldozer_active = false
-            bulldozer_x = 152.0
+            bulldozer_x = 38.0
             _update_bulldozer_audio()
         return
 
@@ -1209,7 +1209,7 @@ func _process_bulldozer(delta):
     var emergency_dispatch = cave_rocks.size() >= BULLDOZER_EMERGENCY_ROCK_THRESHOLD
     if scheduled_dispatch or emergency_dispatch:
         bulldozer_active = true
-        bulldozer_x = 152.0
+        bulldozer_x = 38.0
         bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
         if emergency_dispatch and not scheduled_dispatch:
             hint_label.text = "Cave stone limit reached (100). Emergency bulldozer dispatched."
