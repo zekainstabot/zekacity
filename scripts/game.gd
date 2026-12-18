@@ -748,20 +748,18 @@ func _refresh_robot_upgrade_buttons():
             button.modulate = Color(0.52, 0.52, 0.52, 1.0)
         else:
             var cost = _robot_upgrade_price(bases[i], levels[i])
-            var change_text = ""
             if i == 0:
-                var current_travel = _robot_travel_seconds()
-                var next_travel = max(ROBOT_MIN_TRAVEL_SECONDS, current_travel - ROBOT_TIME_REDUCTION_PER_LEVEL)
-                change_text = "%.2fs → %.2fs" % [current_travel, next_travel]
+                # Speed is calculated internally from trip distance and travel time.
+                # Keep the button simple so players do not confuse speed with seconds.
+                button.text = "Speed   |   %d Stones" % cost
             elif i == 1:
                 var current_value = _robot_rock_value()
                 var next_value = min(ROBOT_MAX_ROCK_VALUE, ROBOT_BASE_ROCK_VALUE + ROBOT_ROCK_VALUE_INCREASE_PER_LEVEL * (robot_rock_value_upgrade_level + 1))
-                change_text = "%.2f → %.2f" % [current_value, next_value]
+                button.text = names[i] + "   %.2f → %.2f   |   %d Stones" % [current_value, next_value, cost]
             else:
                 var current_rest = _robot_rest_seconds()
                 var next_rest = max(ROBOT_MIN_REST_SECONDS, ROBOT_BASE_REST_SECONDS - ROBOT_TIME_REDUCTION_PER_LEVEL * (robot_rest_upgrade_level + 1))
-                change_text = "%.2fs → %.2fs" % [current_rest, next_rest]
-            button.text = names[i] + "   " + change_text + "   |   %d Stones" % cost
+                button.text = names[i] + "   %.2fs → %.2fs   |   %d Stones" % [current_rest, next_rest, cost]
             button.disabled = currency_stone < cost
             button.modulate = Color(0.52, 0.52, 0.52, 1.0) if button.disabled else Color(1.0, 1.0, 1.0, 1.0)
 
