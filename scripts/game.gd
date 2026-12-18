@@ -1,18 +1,18 @@
 extends Node2D
 
 # ZekaCity - first playable automation prototype (Godot 3.6)
-const WORLD_W = 1280
-const WORLD_H = 720
+const WORLD_W = 720
+const WORLD_H = 1600
 const SCREEN_W = 720
 const SCREEN_H = 1280
-const WORLD_Y_SCALE = 1.72
-const SURFACE_Y = 190.0
-const CAVE_FLOOR = 660.0
+const WORLD_Y_SCALE = 1.0
+const SURFACE_Y = 480.0
+const CAVE_FLOOR = 1500.0
 const GRAVITY = 820.0
 const ROCK_RADIUS = 9.0
-const CAVE_GATE_FROM_X = 218.0
-const CAVE_GATE_TO_X = 318.0
-const CAVE_GATE_Y = 423.0
+const CAVE_GATE_FROM_X = 105.0
+const CAVE_GATE_TO_X = 245.0
+const CAVE_GATE_Y = 690.0
 const STARTING_CURRENCY = 20
 const STARTING_GROUND_ROCKS = 15
 const SPAWNER_BUILD_COST = 10
@@ -66,7 +66,7 @@ var spawner_falling_rocks = []
 var cave_rocks = []
 var robots = []
 var bulldozer_active = false
-var bulldozer_x = 218.0
+var bulldozer_x = 72.0
 var bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
 var bulldozer_animation_time = 0.0
 var bulldozer_audio_player
@@ -110,20 +110,19 @@ var spawner_entry_button
 var spawner_button
 var last_delta = 0.0
 var cave_roof_points = []
-var camera_x = 250.0
+var camera_y = 0.0
 var camera_dragging = false
-var camera_last_x = 0.0
+var camera_last_y = 0.0
 
 func _ready():
     randomize()
-    # Keep simulation coordinates unchanged; stretch the world vertically for portrait.
-    scale = Vector2(1.0, WORLD_Y_SCALE)
-    position.x = -camera_x
+    # Native portrait world: no non-uniform scaling; gravity remains downward.
+    scale = Vector2.ONE
+    position.y = -camera_y
     cave_roof_points = [
-        Vector2(218, 405), Vector2(310, 438), Vector2(390, 422),
-        Vector2(490, 455), Vector2(610, 430), Vector2(735, 448),
-        Vector2(860, 418), Vector2(1000, 445), Vector2(1130, 420),
-        Vector2(1280, 450)
+        Vector2(72, 690), Vector2(150, 720), Vector2(250, 700),
+        Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
+        Vector2(720, 700)
     ]
     _make_starting_rocks()
     _make_ui()
@@ -136,7 +135,7 @@ func _make_starting_rocks():
         var col = i % 5
         var row = int(i / 5)
         ground_rocks.append({
-            "pos": Vector2(830 + col * 24 + rand_range(-3, 3), 176 - row * 10 + rand_range(-2, 2)),
+            "pos": Vector2(430 + col * 24 + rand_range(-3, 3), 466 - row * 10 + rand_range(-2, 2)),
             "radius": ROCK_RADIUS,
             "vel": Vector2.ZERO,
             "rotation": rand_range(-0.2, 0.2),
@@ -365,7 +364,7 @@ func _perform_rebirth():
     robot_capacity_upgrade_level = 0
     total_delivered = 0
     bulldozer_active = false
-    bulldozer_x = 218.0
+    bulldozer_x = 72.0
     bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
     bulldozer_animation_time = 0.0
     _update_bulldozer_audio()
@@ -386,7 +385,7 @@ func _buy_robot():
         return
     currency_stone -= cost
     robots.append({
-        "pos": Vector2(170, 178),
+        "pos": Vector2(105, 455),
         "state": "idle",
         "target": -1,
         "carried": false,
@@ -537,7 +536,7 @@ func _assign_spawner_robot():
     bot["state"] = "spawner"
     bot["target"] = -1
     bot["carried"] = false
-    bot["pos"] = Vector2(735 + (spawner_assigned_robots % 3 - 1) * 22, 151 + int(spawner_assigned_robots / 3) * 8)
+    bot["pos"] = Vector2(570 + (spawner_assigned_robots % 3 - 1) * 22, 425 + int(spawner_assigned_robots / 3) * 8)
     robots[available_robot_index] = bot
     spawner_assigned_robots += 1
     hint_label.text = "یک ربات به اسپاونر اضافه شد؛ سرعت تولید ۲۰٪ افزایش یافت."
@@ -634,22 +633,22 @@ func _refresh_ui():
         # The building is represented only by its fixed map location, not a duplicate top button.
         spawner_entry_button.visible = false
 
-func _set_camera_x(next_x):
-    camera_x = clamp(float(next_x), 0.0, float(WORLD_W - SCREEN_W))
-    position.x = -camera_x
+func _set_camera_y(next_y):
+    camera_y = clamp(float(next_y), 0.0, float(WORLD_H - SCREEN_H))
+    position.y = -camera_y
 
 func _begin_camera_drag(screen_x, screen_y):
     if screen_y <= 190.0 or screen_y >= 1145.0 or _any_panel_open():
         camera_dragging = false
         return false
     camera_dragging = true
-    camera_last_x = float(screen_x)
+    camera_last_y = float(screen_y)
     return true
 
-func _move_camera_drag(delta_x):
+func _move_camera_drag(delta_y):
     if not camera_dragging:
         return
-    _set_camera_x(camera_x - float(delta_x))
+    _set_camera_y(camera_y - float(delta_y))
 
 func _end_camera_drag():
     camera_dragging = false
@@ -662,18 +661,18 @@ func _input(event):
             _end_camera_drag()
         return
     if event is InputEventScreenDrag and camera_dragging:
-        _move_camera_drag(event.relative.x)
+        _move_camera_drag(event.relative.y)
         get_tree().set_input_as_handled()
         return
     if event is InputEventMouseButton and event.button_index == BUTTON_LEFT and event.pressed:
-        var world_point = Vector2(event.position.x + camera_x, event.position.y / WORLD_Y_SCALE)
-        var robot_house_rect = Rect2(430.0, 80.0, 150.0, 100.0)
+        var world_point = Vector2(event.position.x, event.position.y + camera_y)
+        var robot_house_rect = Rect2(275.0, 365.0, 150.0, 110.0)
         if robot_house_rect.has_point(world_point):
             _open_robot_shop()
             get_tree().set_input_as_handled()
             return
         if rebirth_count >= SPAWNER_REBIRTH_REQUIREMENT:
-            var spawner_rect = Rect2(650.0, 112.0, 170.0, 65.0)
+            var spawner_rect = Rect2(485.0, 385.0, 170.0, 75.0)
             if spawner_rect.has_point(world_point):
                 if spawner_built:
                     _close_panels()
@@ -747,7 +746,7 @@ func _process_bulldozer(delta):
         bulldozer_x += BULLDOZER_SPEED * delta
         if bulldozer_x > WORLD_W:
             bulldozer_active = false
-            bulldozer_x = 218.0
+            bulldozer_x = 72.0
             _update_bulldozer_audio()
         return
 
@@ -770,7 +769,7 @@ func _process_spawner(delta):
     if spawner_timer <= 0.0:
         # Release a fresh stone from the spawner's visible outlet.
         spawner_falling_rocks.append({
-            "pos": Vector2(777.0, 166.0),
+            "pos": Vector2(615.0, 455.0),
             "vel": Vector2(rand_range(5.0, 18.0), 12.0),
             "rotation": 0.0,
             "spin": rand_range(-3.0, 3.0)
@@ -919,7 +918,7 @@ func _process_robots(delta):
                     bot["wait"] = 0.2
                     bot["resting"] = false
         elif bot["state"] == "to_shaft":
-            var shaft_target = Vector2(170, 178)
+            var shaft_target = Vector2(105, 455)
             bot["pos"] = _move_toward(bot["pos"], shaft_target, _robot_move_speed() * delta)
             bot["facing"] = -1.0
             if bot["pos"].distance_to(shaft_target) < 18.0:
@@ -1054,9 +1053,9 @@ func _process_cave_rocks(delta):
             rock["vel"].y += GRAVITY * step
             rock["pos"] += rock["vel"] * step
             # Resolve the sloped ceiling using its surface normal, not a vertical snap.
-            var roof_x = clamp(rock["pos"].x, 218.0, float(WORLD_W))
+            var roof_x = clamp(rock["pos"].x, 72.0, float(WORLD_W))
             var roof_y = _cave_roof_y(roof_x)
-            var roof_slope = (_cave_roof_y(min(roof_x + 1.0, float(WORLD_W))) - _cave_roof_y(max(roof_x - 1.0, 218.0))) * 0.5
+            var roof_slope = (_cave_roof_y(min(roof_x + 1.0, float(WORLD_W))) - _cave_roof_y(max(roof_x - 1.0, 72.0))) * 0.5
             var roof_inward = Vector2(-roof_slope, 1.0).normalized()
             var roof_distance = (rock["pos"].y - roof_y) / sqrt(1.0 + roof_slope * roof_slope)
             if roof_distance < ROCK_RADIUS:
@@ -1077,8 +1076,8 @@ func _process_cave_rocks(delta):
                 rock["vel"].x *= CAVE_ROCK_FRICTION
 
             # Solid left cave wall; the right edge intentionally remains an open exit.
-            if rock["pos"].x - ROCK_RADIUS < 226.0:
-                rock["pos"].x = 226.0 + ROCK_RADIUS
+            if rock["pos"].x - ROCK_RADIUS < 72.0:
+                rock["pos"].x = 72.0 + ROCK_RADIUS
                 if rock["vel"].x < 0.0:
                     rock["vel"].x = -rock["vel"].x * CAVE_ROCK_RESTITUTION
                 rock["vel"].y *= CAVE_ROCK_FRICTION
@@ -1153,7 +1152,7 @@ func _cave_roof_y(x):
         if x >= a.x and x <= b.x:
             var t = (x - a.x) / max(b.x - a.x, 0.001)
             return lerp(a.y, b.y, t)
-    return 450.0
+    return 700.0
 
 func _push_cave_rocks_with_bulldozer(delta):
     var floor_y = CAVE_FLOOR
@@ -1313,44 +1312,44 @@ func _draw():
     draw_rect(Rect2(0, 0, WORLD_W, WORLD_H), Color(0.035, 0.045, 0.055), true)
     draw_rect(Rect2(0, 0, WORLD_W, SURFACE_Y), Color(0.10, 0.13, 0.12), true)
     draw_rect(Rect2(0, SURFACE_Y - 9, WORLD_W, 12), Color(0.24, 0.29, 0.20), true)
-    for x in range(0, WORLD_W, 46):
+    for x in range(0, WORLD_W, 36):
         draw_line(Vector2(x, SURFACE_Y - 8), Vector2(x + 5, SURFACE_Y - 15), Color(0.30, 0.35, 0.24), 2.0)
 
+    # Mountain wall and a deep cave occupy the lower part of the portrait world.
     draw_colored_polygon(PoolVector2Array([
-        Vector2(0, SURFACE_Y), Vector2(72, SURFACE_Y), Vector2(126, 260),
-        Vector2(174, 338), Vector2(238, 405), Vector2(0, 405)
+        Vector2(0, SURFACE_Y), Vector2(72, SURFACE_Y), Vector2(72, 690),
+        Vector2(0, 760)
     ]), Color(0.22, 0.16, 0.12))
-    draw_line(Vector2(72, SURFACE_Y), Vector2(126, 260), Color(0.12, 0.10, 0.09), 16.0)
-    draw_line(Vector2(126, 260), Vector2(174, 338), Color(0.12, 0.10, 0.09), 16.0)
-    draw_line(Vector2(174, 338), Vector2(238, 405), Color(0.12, 0.10, 0.09), 16.0)
+    draw_line(Vector2(72, SURFACE_Y), Vector2(72, 690), Color(0.12, 0.10, 0.09), 16.0)
 
     var cave_outline = PoolVector2Array([
-        Vector2(218, 405), Vector2(310, 438), Vector2(390, 422), Vector2(490, 455),
-        Vector2(610, 430), Vector2(735, 448), Vector2(860, 418), Vector2(1000, 445),
-        Vector2(1130, 420), Vector2(1280, 450), Vector2(1280, 720), Vector2(218, 720)
+        Vector2(72, 690), Vector2(150, 720), Vector2(250, 700),
+        Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
+        Vector2(720, 700), Vector2(720, WORLD_H), Vector2(72, WORLD_H)
     ])
     draw_colored_polygon(cave_outline, Color(0.045, 0.052, 0.063))
     draw_polyline(PoolVector2Array([
-        Vector2(218, 405), Vector2(310, 438), Vector2(390, 422), Vector2(490, 455),
-        Vector2(610, 430), Vector2(735, 448), Vector2(860, 418), Vector2(1000, 445),
-        Vector2(1130, 420), Vector2(1280, 450)
+        Vector2(72, 690), Vector2(150, 720), Vector2(250, 700),
+        Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
+        Vector2(720, 700)
     ]), Color(0.25, 0.23, 0.21), 5.0)
+    # The cave mouth stays a straight, horizontal opening.
     draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y), Color(0.88, 0.66, 0.30, 0.95), 4.0)
-    draw_circle(Vector2(270, 475), 118.0, Color(0.22, 0.16, 0.09, 0.10))
-    draw_line(Vector2(0, CAVE_FLOOR), Vector2(WORLD_W, CAVE_FLOOR), Color(0.17, 0.16, 0.15), 3.0)
+    draw_circle(Vector2(160, 790), 100.0, Color(0.22, 0.16, 0.09, 0.10))
+    draw_line(Vector2(72, CAVE_FLOOR), Vector2(WORLD_W, CAVE_FLOOR), Color(0.17, 0.16, 0.15), 3.0)
 
     # Robot workshop and the buildable stone spawner.
-    _draw_building(Vector2(505, 145), "ربات‌خانه", Color(0.28, 0.38, 0.43))
+    _draw_building(Vector2(350, 420), "ربات‌خانه", Color(0.28, 0.38, 0.43))
     if rebirth_count >= SPAWNER_REBIRTH_REQUIREMENT:
         if spawner_built:
-            _draw_building(Vector2(735, 145), "اسپاون سنگ", Color(0.42, 0.34, 0.22))
+            _draw_building(Vector2(570, 420), "اسپاون سنگ", Color(0.42, 0.34, 0.22))
         else:
             var site_color = Color(0.12, 0.14, 0.14, 0.55)
             var border_color = Color(0.43, 0.39, 0.29)
             if currency_stone >= SPAWNER_BUILD_COST:
                 site_color = Color(0.30, 0.36, 0.27, 0.9)
                 border_color = Color(0.76, 0.70, 0.48)
-            draw_rect(Rect2(650, 112, 170, 65), site_color, true)
+            draw_rect(Rect2(485, 385, 170, 75), site_color, true)
             draw_rect(Rect2(650, 112, 170, 65), border_color, false, 2.0)
 
     for rock in ground_rocks:
