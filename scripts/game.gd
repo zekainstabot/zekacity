@@ -1331,7 +1331,7 @@ func _draw_robot(bot):
     draw_circle(base + Vector2(0, 6), 2.0, Color(0.17, 0.25, 0.25))
     # Head, antenna and expressive digital eyes.
     draw_circle(base + Vector2(0, -10), 10.0, Color(0.76, 0.70, 0.57))
-    draw_circle(base + Vector2(0, -10), 10.0, Color(0.24, 0.27, 0.26), false, 1.5)
+    draw_arc(base + Vector2(0, -10), 10.0, 0.0, TAU, 32, Color(0.24, 0.27, 0.26), 1.5, true)
     draw_line(base + Vector2(0, -19), base + Vector2(0, -24), Color(0.32, 0.38, 0.36), 2.0)
     draw_circle(base + Vector2(0, -25), 2.5, Color(0.91, 0.70, 0.30))
     draw_rect(Rect2(base.x - 6, base.y - 14, 12, 6), Color(0.12, 0.20, 0.21), true)
