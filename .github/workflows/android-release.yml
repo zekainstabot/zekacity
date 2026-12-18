@@ -76,6 +76,11 @@ jobs:
         timeout-minutes: 4
         run: timeout --signal=TERM --kill-after=10s 180s godot --no-window --path . -s tests/gameplay_logic.gd
 
+      - name: Run gameplay invariant and edge-case tests
+        timeout-minutes: 4
+        run: timeout --signal=TERM --kill-after=10s 180s godot --no-window --audio-driver Dummy --path . -s tests/gameplay_invariants.gd
+
+
       - name: Run economy and robot lifecycle tests
         timeout-minutes: 4
         run: timeout --signal=TERM --kill-after=10s 180s godot --no-window --path . -s tests/transactional_gameplay.gd
