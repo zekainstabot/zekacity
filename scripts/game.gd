@@ -235,7 +235,7 @@ func _make_ui():
     bottom.rect_size = Vector2(SCREEN_W, 122)
     root.add_child(bottom)
     _make_button(bottom, "Shop", Rect2(6, 12, 132, 94), "_open_premium_shop")
-    _make_button(bottom, "Robots", Rect2(148, 12, 132, 94), "_open_robot_shop")
+    _make_button(bottom, "Robots", Rect2(148, 12, 132, 94), "_open_upgrade")
     build_button = _make_button(bottom, "Build", Rect2(290, 12, 132, 94), "_open_build_menu")
     prestige_button = _make_button(bottom, "Prestige", Rect2(432, 12, 132, 94), "_open_prestige")
     var locked = _make_button(bottom, "🔒 Locked", Rect2(574, 12, 140, 94), "_locked_button")
