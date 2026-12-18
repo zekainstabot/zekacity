@@ -750,10 +750,9 @@ func _refresh_robot_upgrade_buttons():
             var cost = _robot_upgrade_price(bases[i], levels[i])
             var change_text = ""
             if i == 0:
-                var current_speed = ROBOT_BASE_TRAVEL_SECONDS / _robot_travel_seconds()
-                var next_travel = max(ROBOT_MIN_TRAVEL_SECONDS, ROBOT_BASE_TRAVEL_SECONDS - ROBOT_TIME_REDUCTION_PER_LEVEL * (robot_speed_upgrade_level + 1))
-                var next_speed = ROBOT_BASE_TRAVEL_SECONDS / next_travel
-                change_text = "%.2fx → %.2fx" % [current_speed, next_speed]
+                var current_travel = _robot_travel_seconds()
+                var next_travel = max(ROBOT_MIN_TRAVEL_SECONDS, current_travel - ROBOT_TIME_REDUCTION_PER_LEVEL)
+                change_text = "%.2fs → %.2fs" % [current_travel, next_travel]
             elif i == 1:
                 var current_value = _robot_rock_value()
                 var next_value = min(ROBOT_MAX_ROCK_VALUE, ROBOT_BASE_ROCK_VALUE + ROBOT_ROCK_VALUE_INCREASE_PER_LEVEL * (robot_rock_value_upgrade_level + 1))
