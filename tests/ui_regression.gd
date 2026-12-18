@@ -112,7 +112,7 @@ func _test_prestige_chamber(game):
     game.total_delivered = 500
     game._refresh_prestige_panel()
     _expect(not game.prestige_confirm_button.disabled, "Prestige confirmation must unlock at the exact milestone")
-    game._request_prestige_confirmation()
+    game.prestige_confirm_button.emit_signal("pressed")
     _expect(game.prestige_confirmation_dialog.visible, "Prestige must require a separate confirmation dialog")
     _expect(game.prestige_count == 0, "Opening confirmation must not execute Prestige immediately")
     game.prestige_confirmation_dialog.hide()
@@ -418,7 +418,15 @@ func _check_button_connections_recursive(parent, game, parent_path):
     return result
 
 func _test_panel_navigation(game):
-    game._open_premium_shop()
+    var bottom_nav = game.build_button.get_parent()
+    var shop_nav_button = null
+    for nav_child in bottom_nav.get_children():
+        if nav_child is Button and nav_child.text == "Shop":
+            shop_nav_button = nav_child
+            break
+    _expect(shop_nav_button != null, "Shop navigation button must exist")
+    if shop_nav_button != null:
+        shop_nav_button.emit_signal("pressed")
     _expect(game.premium_shop_panel.visible, "Shop navigation must open Premium Shop")
     _expect(game._any_panel_open(), "open Premium Shop must block map drag")
     game._close_panels()
@@ -427,7 +435,7 @@ func _test_panel_navigation(game):
     _expect(game.shop_panel.visible, "robot workshop world tap must open Buy Robots panel")
     game._close_panels()
 
-    game._open_build_menu()
+    game.build_button.emit_signal("pressed")
     _expect(game.build_panel.visible, "Build navigation must open the Build panel")
     _expect(not game.shop_panel.visible and not game.premium_shop_panel.visible,
         "opening Build must close other panels")
@@ -503,7 +511,7 @@ func _test_primary_button_actions(game):
     # consume exactly the agreed construction price.
     game.currency_stone = 100.0
     game.spawner_built = false
-    game._request_build_spawner()
+    game.spawner_button.emit_signal("pressed")
     _expect(game.spawner_build_confirmation.visible, "Build action must open its confirmation dialog")
     game.spawner_build_confirmation.emit_signal("confirmed")
     _expect(game.spawner_built, "confirming Build must construct the Stone Spawner")
