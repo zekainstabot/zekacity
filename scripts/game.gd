@@ -1479,7 +1479,9 @@ func _draw():
         Vector2(0, SURFACE_Y), Vector2(152, SURFACE_Y), Vector2(152, 690),
         Vector2(0, 760)
     ]), Color(0.22, 0.16, 0.12))
-    draw_line(Vector2(152, SURFACE_Y), Vector2(152, 690), Color(0.12, 0.10, 0.09), 16.0)
+    # Soft, warm edge where the surface soil meets the underground rock face.
+    draw_line(Vector2(152, SURFACE_Y + 8), Vector2(152, 690), Color(0.36, 0.25, 0.17, 0.9), 8.0)
+    draw_line(Vector2(158, SURFACE_Y + 18), Vector2(158, 676), Color(0.72, 0.56, 0.36, 0.55), 3.0)
 
     # The underground tunnel ends naturally; the rest of the world remains solid rock.
     var cave_roof = PoolVector2Array([
@@ -1496,10 +1498,27 @@ func _draw():
         Vector2(230, 720), Vector2(152, 690), Vector2(0, 760)
     ])
     draw_colored_polygon(rock_layer, Color(0.48, 0.34, 0.22))
-    # Irregular cream mineral bands and darker brown seams add a natural rock texture.
-    for band_y in [525, 565, 610, 650]:
-        draw_line(Vector2(0, band_y), Vector2(WORLD_W, band_y + 12), Color(0.72, 0.59, 0.41, 0.38), 9.0)
-        draw_line(Vector2(0, band_y + 15), Vector2(WORLD_W, band_y + 27), Color(0.24, 0.16, 0.11, 0.28), 4.0)
+    # Gentle, broken sediment layers blend the surface soil into the cave rock.
+    draw_polyline(PoolVector2Array([
+        Vector2(0, 520), Vector2(180, 526), Vector2(360, 518),
+        Vector2(560, 532), Vector2(760, 522), Vector2(980, 530),
+        Vector2(1200, 518), Vector2(WORLD_W, 526)
+    ]), Color(0.86, 0.73, 0.53, 0.48), 7.0)
+    draw_polyline(PoolVector2Array([
+        Vector2(0, 548), Vector2(210, 555), Vector2(430, 544),
+        Vector2(650, 560), Vector2(900, 548), Vector2(1130, 558),
+        Vector2(WORLD_W, 546)
+    ]), Color(0.31, 0.21, 0.14, 0.24), 3.0)
+    draw_polyline(PoolVector2Array([
+        Vector2(0, 615), Vector2(190, 608), Vector2(410, 620),
+        Vector2(650, 610), Vector2(880, 624), Vector2(1100, 612),
+        Vector2(WORLD_W, 620)
+    ]), Color(0.82, 0.68, 0.48, 0.38), 8.0)
+    draw_polyline(PoolVector2Array([
+        Vector2(0, 642), Vector2(240, 650), Vector2(470, 638),
+        Vector2(700, 652), Vector2(940, 640), Vector2(1180, 651),
+        Vector2(WORLD_W, 640)
+    ]), Color(0.29, 0.19, 0.13, 0.22), 3.0)
     for chip_x in range(45, WORLD_W, 115):
         var chip_y = 500 + int((chip_x * 17) % 145)
         draw_colored_polygon(PoolVector2Array([
@@ -1514,11 +1533,17 @@ func _draw():
     ])
     # Naturally bright, evenly lit cave: no lamps, glow pools, or artificial light sources.
     draw_colored_polygon(cave_outline, Color(0.78, 0.70, 0.56))
+    # Layered cave lip: a soft highlight above a thin earthy contact shadow.
     draw_polyline(PoolVector2Array([
-        Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
-        Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
-        Vector2(720, 700), Vector2(820, 720), Vector2(CAVE_END_X, 700)
-    ]), Color(0.52, 0.43, 0.31), 4.0)
+        Vector2(152, 686), Vector2(230, 716), Vector2(330, 696),
+        Vector2(360, 731), Vector2(480, 701), Vector2(600, 726),
+        Vector2(720, 696), Vector2(820, 716), Vector2(CAVE_END_X, 696)
+    ]), Color(0.91, 0.79, 0.61, 0.9), 5.0)
+    draw_polyline(PoolVector2Array([
+        Vector2(152, 695), Vector2(230, 725), Vector2(330, 705),
+        Vector2(360, 740), Vector2(480, 710), Vector2(600, 735),
+        Vector2(720, 705), Vector2(820, 725), Vector2(CAVE_END_X, 705)
+    ]), Color(0.39, 0.29, 0.20, 0.55), 3.0)
     # The cave mouth stays a straight, horizontal opening.
     draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y), Color(0.96, 0.82, 0.56, 1.0), 5.0)
     draw_circle(Vector2(240, 790), 100.0, Color(0.48, 0.39, 0.27, 0.035))
