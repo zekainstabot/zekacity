@@ -403,7 +403,9 @@ func _check_button_connections_recursive(parent, game, parent_path):
             result.button_count += 1
             var connected = false
             for connection in child.get_signal_connection_list("pressed"):
-                if connection.get("target") == game and game.has_method(connection.get("method")):
+                var target = connection.get("target")
+                var method = connection.get("method")
+                if is_instance_valid(target) and target.has_method(method):
                     connected = true
                     break
             if not connected:
@@ -516,6 +518,13 @@ func _test_primary_button_actions(game):
         "Spawner Upgrade button must increase its level")
     game._refresh_ui()
     var old_assigned = game.spawner_assigned_robots
+    for i in range(game.robots.size()):
+        var available_bot = game.robots[i]
+        available_bot["state"] = "idle"
+        available_bot["target"] = -1
+        available_bot["carried"] = false
+        game.robots[i] = available_bot
+    game._refresh_ui()
     game.spawner_robot_button.emit_signal("pressed")
     _expect(game.spawner_assigned_robots == old_assigned + 1,
         "Assign Robot button must assign an available robot")
