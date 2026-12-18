@@ -33,6 +33,7 @@ func _run():
     _test_portrait_layout(game)
     _test_cave_geometry_and_lighting(game)
     _test_robot_cave_throw_direction(game)
+    _test_rock_delivery_reward_popup(game)
     _test_camera_drag(game)
 
     game.queue_free()
@@ -161,8 +162,8 @@ func _test_cave_geometry_and_lighting(game):
         "cave hollow must be visibly darker than the surrounding soil")
     _expect(entrance_light.a >= 0.10 and entrance_light.a <= 0.25,
         "cave entrance bounce light must remain subtle")
-    _expect(roof_line.a >= 0.9 and roof_line.r < cave.r and roof_line.g < cave.g,
-        "cave roof must have a clear dark contour line")
+    _expect(roof_line.a >= 0.9 and roof_line.r > 0.65 and roof_line.g > 0.65 and roof_line.b > 0.65,
+        "cave roof contour must be clearly visible in light grey or white")
 
     # Cave is carved into the underground layer, not detached below it.
     _expect(game.SURFACE_Y < game.CAVE_GATE_Y,
@@ -212,6 +213,37 @@ func _test_robot_vintage_visual_palette(game):
         "robot details must use muted brass accents")
     _expect(game.ROBOT_ENAMEL_LIGHT.r > enamel.r,
         "robot enamel must include a lighter highlight for dimensional paint")
+
+func _test_rock_delivery_reward_popup(game):
+    game.currency_stone = 10.0
+    game.total_delivered = 0
+    game.reward_popups.clear()
+    var start = Vector2(250.0, game.CAVE_GATE_Y - 3.0)
+    game.flying_rocks = [{
+        "pos": start,
+        "vel": Vector2(0.0, 100.0),
+        "radius": game.ROCK_RADIUS,
+        "accepted": false,
+        "settled": false
+    }]
+    game._process_flying_rocks(0.001)
+    _expect(is_equal_approx(game.currency_stone, 10.0 + game._robot_rock_value()),
+        "stone must award its value when thrown stone crosses the cave entrance line downward")
+    _expect(game.total_delivered == 1, "each accepted stone must count as one delivery")
+    _expect(game.reward_popups.size() == 1, "a delivery must create one floating reward amount")
+    if game.reward_popups.size() == 1:
+        var popup_data = game.reward_popups[0]
+        var popup = popup_data["node"]
+        _expect(popup.text == "+%.2f" % game._robot_rock_value(),
+            "floating reward must display the exact earned stone amount")
+        _expect(is_equal_approx(popup_data["remaining"], 0.65),
+            "floating reward must remain visible briefly")
+        var original_y = popup.rect_position.y
+        game._process_reward_popups(0.10)
+        _expect(popup.rect_position.y < original_y,
+            "floating reward must drift upward above the delivered stone")
+        _expect(popup.modulate.a < 1.0,
+            "floating reward must fade while visible")
 
 func _test_camera_drag(game):
     var max_camera_x = float(game.WORLD_W - game.SCREEN_W)
