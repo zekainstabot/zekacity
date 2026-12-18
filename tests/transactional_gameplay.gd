@@ -151,7 +151,7 @@ func _run():
     game.spawner_built = true
     game.spawner_upgrade_level = 2
     game.capacity = 9
-    game.total_delivered = 12
+    game.total_delivered = 500
     game._perform_prestige()
     _expect(game.prestige_count == 1, "prestige count increments")
     _expect(game.zeka_coins == 20, "first prestige grants 20 Zeka coins")
