@@ -80,6 +80,10 @@ jobs:
         timeout-minutes: 4
         run: timeout --signal=TERM --kill-after=10s 180s godot --no-window --path . -s tests/transactional_gameplay.gd
 
+      - name: Run advanced prestige, robot, delivery, and physics regression tests
+        timeout-minutes: 5
+        run: timeout --signal=TERM --kill-after=10s 240s godot --no-window --audio-driver Dummy --path . -s tests/advanced_regression.gd
+
       - name: Run cave physics stress tests
         timeout-minutes: 4
         run: timeout --signal=TERM --kill-after=10s 180s godot --no-window --path . -s tests/physics_stress.gd
