@@ -1326,13 +1326,17 @@ func _draw():
     var cave_outline = PoolVector2Array([
         Vector2(72, 690), Vector2(150, 720), Vector2(250, 700),
         Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
-        Vector2(720, 700), Vector2(WORLD_W, WORLD_H), Vector2(72, WORLD_H)
+        Vector2(720, 700), Vector2(840, 730), Vector2(960, 705),
+        Vector2(1080, 700), Vector2(1200, 730), Vector2(1320, 705),
+        Vector2(WORLD_W, 700), Vector2(WORLD_W, WORLD_H), Vector2(72, WORLD_H)
     ])
     draw_colored_polygon(cave_outline, Color(0.045, 0.052, 0.063))
     draw_polyline(PoolVector2Array([
         Vector2(72, 690), Vector2(150, 720), Vector2(250, 700),
         Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
-        Vector2(720, 700)
+        Vector2(720, 700), Vector2(840, 730), Vector2(960, 705),
+        Vector2(1080, 700), Vector2(1200, 730), Vector2(1320, 705),
+        Vector2(WORLD_W, 700)
     ]), Color(0.25, 0.23, 0.21), 5.0)
     # The cave mouth stays a straight, horizontal opening.
     draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y), Color(0.88, 0.66, 0.30, 0.95), 4.0)
