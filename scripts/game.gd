@@ -11,6 +11,11 @@ const SCREEN_W = 720
 const SCREEN_H = 1280
 const WORLD_Y_SCALE = 1.0
 const SURFACE_Y = 480.0
+const GROUND_GRASS_COLOR = Color(0.20, 0.43, 0.19)
+const GROUND_GRASS_EDGE_COLOR = Color(0.27, 0.51, 0.22)
+const GROUND_SOIL_COLOR = Color(0.55, 0.39, 0.27)
+const CAVE_INTERIOR_COLOR = Color(0.34, 0.25, 0.18)
+const CAVE_LIGHT_COLOR = Color(0.77, 0.59, 0.39, 0.20)
 const CAVE_FLOOR = 1500.0
 const CAVE_END_X = 504.0
 const GRAVITY = 820.0
@@ -1518,16 +1523,16 @@ func _crossed_cave_gate(previous_pos, current_pos):
 
 func _draw():
     # Green grass surface.
-    draw_rect(Rect2(0, 0, WORLD_W, SURFACE_Y), Color(0.20, 0.43, 0.19), true)
+    draw_rect(Rect2(0, 0, WORLD_W, SURFACE_Y), GROUND_GRASS_COLOR, true)
     # Gentle variation in the grass, without noisy rock-like decoration.
-    draw_rect(Rect2(0, SURFACE_Y - 13.0, WORLD_W, 13.0), Color(0.27, 0.51, 0.22), true)
+    draw_rect(Rect2(0, SURFACE_Y - 13.0, WORLD_W, 13.0), GROUND_GRASS_EDGE_COLOR, true)
     draw_line(Vector2(0, SURFACE_Y), Vector2(WORLD_W, SURFACE_Y), Color(0.12, 0.29, 0.13), 4.0)
     for grass_x in range(8, WORLD_W, 31):
         var grass_height = 4.0 + float((grass_x * 7) % 7)
         draw_line(Vector2(grass_x, SURFACE_Y - 4.0), Vector2(grass_x + 2.0, SURFACE_Y - grass_height), Color(0.43, 0.62, 0.29, 0.72), 1.5)
 
     # One continuous, softly colored soil layer directly under the grass.
-    draw_rect(Rect2(0, SURFACE_Y, WORLD_W, WORLD_H - SURFACE_Y), Color(0.55, 0.39, 0.27), true)
+    draw_rect(Rect2(0, SURFACE_Y, WORLD_W, WORLD_H - SURFACE_Y), GROUND_SOIL_COLOR, true)
     # Very subtle horizontal soil strata give the underground layer depth.
     draw_polyline(PoolVector2Array([
         Vector2(0, 535), Vector2(260, 541), Vector2(520, 534),
@@ -1555,13 +1560,13 @@ func _draw():
         Vector2(360, 735), Vector2(480, 705), Vector2(CAVE_END_X, 711),
         Vector2(CAVE_END_X, WORLD_H), Vector2(152, WORLD_H)
     ])
-    draw_colored_polygon(cave_outline, Color(0.34, 0.25, 0.18))
+    draw_colored_polygon(cave_outline, CAVE_INTERIOR_COLOR)
     # Warm bounce light near the opening; the cave remains readable, not black.
     draw_colored_polygon(PoolVector2Array([
         Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
         Vector2(360, 735), Vector2(480, 705), Vector2(CAVE_END_X, 711),
         Vector2(CAVE_END_X, 1080), Vector2(152, 1080)
-    ]), Color(0.77, 0.59, 0.39, 0.20))
+    ]), CAVE_LIGHT_COLOR)
     draw_colored_polygon(PoolVector2Array([
         Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y),
         Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y),
