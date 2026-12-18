@@ -5,6 +5,10 @@ GODOT_BIN="${GODOT_BIN:-godot}"
 LOG_DIR="${RUNNER_TEMP:-/tmp}/zekacity-godot-tests"
 mkdir -p "$LOG_DIR"
 
+# Bound every engine invocation so a stuck headless process cannot hold CI forever.
+EDITOR_TIMEOUT="${GODOT_EDITOR_TIMEOUT_SECONDS:-180}"
+RUNTIME_TIMEOUT="${GODOT_RUNTIME_TIMEOUT_SECONDS:-120}"
+
 check_log() {
   local log_file="$1"
   # Godot 3.6 headless editor emits this known VisualServer teardown warning
@@ -18,24 +22,30 @@ check_log() {
   fi
 }
 
-echo "[1/2] Import and parse project scripts (Godot editor)"
+echo "[1/2] Import and parse project scripts (Godot editor; timeout: ${EDITOR_TIMEOUT}s)"
 set +e
-"$GODOT_BIN" --no-window --editor --path . --quit 2>&1 | tee "$LOG_DIR/editor.log"
+timeout --signal=TERM --kill-after=15s "${EDITOR_TIMEOUT}s" "$GODOT_BIN" --no-window --editor --path . --quit 2>&1 | tee "$LOG_DIR/editor.log"
 status=${PIPESTATUS[0]}
 set -e
-if [ "$status" -ne 0 ]; then
-  echo "Godot editor validation exited with code $status."
+if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+  echo "Godot editor validation timed out after ${EDITOR_TIMEOUT}s. Log: $LOG_DIR/editor.log"
+  exit 124
+elif [ "$status" -ne 0 ]; then
+  echo "Godot editor validation exited with code $status. Log: $LOG_DIR/editor.log"
   exit "$status"
 fi
 check_log "$LOG_DIR/editor.log"
 
-echo "[2/2] Launch main scene for a short headless runtime smoke test"
+echo "[2/2] Launch main scene for a headless runtime smoke test (timeout: ${RUNTIME_TIMEOUT}s)"
 set +e
-"$GODOT_BIN" --no-window --path . --quit-after 10 2>&1 | tee "$LOG_DIR/runtime.log"
+timeout --signal=TERM --kill-after=15s "${RUNTIME_TIMEOUT}s" "$GODOT_BIN" --no-window --path . --quit-after 10 2>&1 | tee "$LOG_DIR/runtime.log"
 status=${PIPESTATUS[0]}
 set -e
-if [ "$status" -ne 0 ]; then
-  echo "Godot runtime smoke test exited with code $status."
+if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+  echo "Godot runtime smoke test timed out after ${RUNTIME_TIMEOUT}s. Log: $LOG_DIR/runtime.log"
+  exit 124
+elif [ "$status" -ne 0 ]; then
+  echo "Godot runtime smoke test exited with code $status. Log: $LOG_DIR/runtime.log"
   exit "$status"
 fi
 check_log "$LOG_DIR/runtime.log"
