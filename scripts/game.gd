@@ -1513,16 +1513,16 @@ func _draw():
         Vector2(CAVE_END_X, 700), Vector2(CAVE_END_X, WORLD_H), Vector2(152, WORLD_H)
     ])
     # Naturally bright, evenly lit cave: no lamps, glow pools, or artificial light sources.
-    draw_colored_polygon(cave_outline, Color(0.34, 0.29, 0.22))
+    draw_colored_polygon(cave_outline, Color(0.78, 0.70, 0.56))
     draw_polyline(PoolVector2Array([
         Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
         Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
         Vector2(720, 700), Vector2(820, 720), Vector2(CAVE_END_X, 700)
-    ]), Color(0.25, 0.23, 0.21), 5.0)
+    ]), Color(0.52, 0.43, 0.31), 4.0)
     # The cave mouth stays a straight, horizontal opening.
-    draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y), Color(0.88, 0.66, 0.30, 0.95), 4.0)
-    draw_circle(Vector2(240, 790), 100.0, Color(0.22, 0.16, 0.09, 0.10))
-    draw_line(Vector2(152, CAVE_FLOOR), Vector2(CAVE_END_X, CAVE_FLOOR), Color(0.17, 0.16, 0.15), 3.0)
+    draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y), Color(0.96, 0.82, 0.56, 1.0), 5.0)
+    draw_circle(Vector2(240, 790), 100.0, Color(0.48, 0.39, 0.27, 0.035))
+    draw_line(Vector2(152, CAVE_FLOOR), Vector2(CAVE_END_X, CAVE_FLOOR), Color(0.52, 0.43, 0.31), 3.0)
 
     # Robot workshop and the buildable stone spawner.
     _draw_building(Vector2(350, 420), "ربات‌خانه", Color(0.28, 0.38, 0.43))
