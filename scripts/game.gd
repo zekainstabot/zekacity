@@ -634,18 +634,35 @@ func _refresh_ui():
         # The building is represented only by its fixed map location, not a duplicate top button.
         spawner_entry_button.visible = false
 
+func _set_camera_x(next_x):
+    camera_x = clamp(float(next_x), 0.0, float(WORLD_W - SCREEN_W))
+    position.x = -camera_x
+
+func _begin_camera_drag(screen_x, screen_y):
+    if screen_y <= 190.0 or screen_y >= 1145.0 or _any_panel_open():
+        camera_dragging = false
+        return false
+    camera_dragging = true
+    camera_last_x = float(screen_x)
+    return true
+
+func _move_camera_drag(delta_x):
+    if not camera_dragging:
+        return
+    _set_camera_x(camera_x - float(delta_x))
+
+func _end_camera_drag():
+    camera_dragging = false
+
 func _input(event):
     if event is InputEventScreenTouch:
         if event.pressed:
-            if event.position.y > 190.0 and event.position.y < 1145.0 and not _any_panel_open():
-                camera_dragging = true
-                camera_last_x = event.position.x
+            _begin_camera_drag(event.position.x, event.position.y)
         else:
-            camera_dragging = false
+            _end_camera_drag()
         return
     if event is InputEventScreenDrag and camera_dragging:
-        camera_x = clamp(camera_x - event.relative.x, 0.0, float(WORLD_W - SCREEN_W))
-        position.x = -camera_x
+        _move_camera_drag(event.relative.x)
         get_tree().set_input_as_handled()
         return
     if event is InputEventMouseButton and event.button_index == BUTTON_LEFT and event.pressed:
