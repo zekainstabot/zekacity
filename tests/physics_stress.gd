@@ -19,12 +19,12 @@ func _run():
     game.bulldozer_active = false
 
     var initial_count = 480
-    var columns = 32
+    var columns = 24
     for i in range(initial_count):
         var col = i % columns
         var row = int(i / columns)
         game.cave_rocks.append({
-            "pos": Vector2(90.0 + col * 18.0, 760.0 + row * 8.0),
+            "pos": Vector2(150.0 + col * 17.0, 760.0 + row * 8.0),
             "vel": Vector2(0.0, 0.0),
             "radius": 9.0
         })
