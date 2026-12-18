@@ -1261,10 +1261,24 @@ func _process_cave_rocks(delta):
         if bulldozer_active:
             _push_cave_rocks_with_bulldozer(step)
 
-        # The right side is an open exit: rocks pushed beyond it are removed.
-        for remove_index in range(cave_rocks.size() - 1, -1, -1):
-            if cave_rocks[remove_index]["pos"].x - ROCK_RADIUS > CAVE_END_X:
-                cave_rocks.remove(remove_index)
+        # Pair separation and bulldozer contacts can move rocks beyond the
+        # cave bounds after the initial integration pass. Re-apply the solid
+        # cave constraints at the end of every substep.
+        for rock_index in range(cave_rocks.size()):
+            var bounded_rock = cave_rocks[rock_index]
+            if bounded_rock["pos"].x - ROCK_RADIUS < 72.0:
+                bounded_rock["pos"].x = 72.0 + ROCK_RADIUS
+                if bounded_rock["vel"].x < 0.0:
+                    bounded_rock["vel"].x = -bounded_rock["vel"].x * CAVE_ROCK_RESTITUTION
+            elif bounded_rock["pos"].x + ROCK_RADIUS > CAVE_END_X:
+                bounded_rock["pos"].x = CAVE_END_X - ROCK_RADIUS
+                if bounded_rock["vel"].x > 0.0:
+                    bounded_rock["vel"].x = -bounded_rock["vel"].x * CAVE_ROCK_RESTITUTION
+            if bounded_rock["pos"].y + ROCK_RADIUS > CAVE_FLOOR:
+                bounded_rock["pos"].y = CAVE_FLOOR - ROCK_RADIUS
+                if bounded_rock["vel"].y > 0.0:
+                    bounded_rock["vel"].y = -bounded_rock["vel"].y * CAVE_ROCK_RESTITUTION
+            cave_rocks[rock_index] = bounded_rock
 
     for i in range(cave_rocks.size()):
         var rock = cave_rocks[i]
