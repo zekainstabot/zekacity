@@ -16,7 +16,7 @@ const GROUND_GRASS_EDGE_COLOR = Color(0.27, 0.51, 0.22)
 const GROUND_SOIL_COLOR = Color(0.55, 0.39, 0.27)
 const CAVE_INTERIOR_COLOR = Color(0.34, 0.25, 0.18)
 const CAVE_LIGHT_COLOR = Color(0.77, 0.59, 0.39, 0.20)
-const CAVE_ROOF_LINE_COLOR = Color(0.24, 0.16, 0.11, 0.95)
+const CAVE_ROOF_LINE_COLOR = Color(0.78, 0.80, 0.82, 0.98)
 const CAVE_FLOOR = 1500.0
 const CAVE_END_X = 504.0
 const GRAVITY = 820.0
@@ -77,6 +77,7 @@ var ground_rocks = []
 var flying_rocks = []
 var spawner_falling_rocks = []
 var cave_rocks = []
+var reward_popups = []
 var robots = []
 var bulldozer_active = false
 var bulldozer_x = 152.0
@@ -893,6 +894,7 @@ func _process(delta):
     _assign_idle_robots()
     _process_robots(step)
     _process_flying_rocks(step)
+    _process_reward_popups(step)
     _process_cave_rocks(step)
     _process_bulldozer(step)
     _update_bulldozer_audio()
@@ -1230,6 +1232,7 @@ func _process_flying_rocks(delta):
             var earned_value = _robot_rock_value()
             currency_stone += earned_value
             hint_label.text = "Stone delivered into the cave; +%.2f stones earned." % earned_value
+            _spawn_reward_popup(rock["pos"], earned_value)
             # After crossing the gate, this rock joins the shared cave physics simulation.
             cave_rocks.append({
                 "pos": rock["pos"],
@@ -1239,6 +1242,36 @@ func _process_flying_rocks(delta):
             flying_rocks.remove(i)
             continue
         flying_rocks[i] = rock
+
+
+func _spawn_reward_popup(world_position, amount):
+    var popup = Label.new()
+    popup.text = "+%.2f" % amount
+    popup.rect_position = world_position + Vector2(-34.0, -30.0)
+    popup.rect_size = Vector2(88.0, 24.0)
+    popup.align = Label.ALIGN_CENTER
+    popup.add_color_override("font_color", Color(1.0, 0.91, 0.48, 1.0))
+    popup.add_constant_override("outline_size", 2)
+    popup.add_color_override("font_color_outline", Color(0.12, 0.09, 0.05, 1.0))
+    add_child(popup)
+    reward_popups.append({"node": popup, "remaining": 0.65, "duration": 0.65})
+
+
+func _process_reward_popups(delta):
+    for i in range(reward_popups.size() - 1, -1, -1):
+        var popup_data = reward_popups[i]
+        var popup = popup_data["node"]
+        if not is_instance_valid(popup):
+            reward_popups.remove(i)
+            continue
+        popup_data["remaining"] -= delta
+        popup.rect_position.y -= 24.0 * delta
+        popup.modulate.a = clamp(popup_data["remaining"] / popup_data["duration"], 0.0, 1.0)
+        if popup_data["remaining"] <= 0.0:
+            popup.queue_free()
+            reward_popups.remove(i)
+        else:
+            reward_popups[i] = popup_data
 
 
 func _process_cave_rocks(delta):
@@ -1742,7 +1775,11 @@ func _draw_robot(bot):
 
     # A small, old-fashioned tin workshop helper: painted enamel, rounded
     # cast-metal shapes, visible fasteners and warm brass details.
-    var shadow_points = PoolVector2Array()\n    for shadow_i in range(20):\n        var shadow_angle = TAU * float(shadow_i) / 20.0\n        shadow_points.append(base + Vector2(cos(shadow_angle) * 15.0, 23.0 + sin(shadow_angle) * 3.5))\n    draw_colored_polygon(shadow_points, Color(0.02, 0.015, 0.012, 0.28))
+    var shadow_points = PoolVector2Array()
+    for shadow_i in range(20):
+        var shadow_angle = TAU * float(shadow_i) / 20.0
+        shadow_points.append(base + Vector2(cos(shadow_angle) * 15.0, 23.0 + sin(shadow_angle) * 3.5))
+    draw_colored_polygon(shadow_points, Color(0.02, 0.015, 0.012, 0.28))
 
     # Boots and short articulated legs, with curved knee guards.
     draw_colored_polygon(PoolVector2Array([
@@ -1824,7 +1861,12 @@ func _draw_robot(bot):
         draw_circle(base + Vector2(side * 11, -12), 1.3, ROBOT_ENAMEL_LIGHT)
 
     # Face inset, soft eyes, nose and a friendly curved mouth.
-    draw_colored_polygon(PoolVector2Array([\n        base + Vector2(-4.5, -17), base + Vector2(4.5, -17),\n        base + Vector2(7.5, -14), base + Vector2(7.5, -10),\n        base + Vector2(4.5, -7.5), base + Vector2(-4.5, -7.5),\n        base + Vector2(-7.5, -10), base + Vector2(-7.5, -14)\n    ]), Color(0.22, 0.20, 0.16))
+    draw_colored_polygon(PoolVector2Array([
+        base + Vector2(-4.5, -17), base + Vector2(4.5, -17),
+        base + Vector2(7.5, -14), base + Vector2(7.5, -10),
+        base + Vector2(4.5, -7.5), base + Vector2(-4.5, -7.5),
+        base + Vector2(-7.5, -10), base + Vector2(-7.5, -14)
+    ]), Color(0.22, 0.20, 0.16))
     draw_circle(base + Vector2(-3.2, -12.5), 1.7, Color(0.88, 0.79, 0.57))
     draw_circle(base + Vector2(3.2, -12.5), 1.7, Color(0.88, 0.79, 0.57))
     draw_circle(base + Vector2(-3.2, -12.8), 0.65, Color(0.12, 0.15, 0.13))
