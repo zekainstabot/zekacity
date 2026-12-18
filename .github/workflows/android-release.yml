@@ -68,6 +68,9 @@ jobs:
       - name: Run gameplay logic regression tests
         run: godot --no-window --path . -s tests/gameplay_logic.gd
 
+      - name: Run economy and robot lifecycle tests
+        run: godot --no-window --path . -s tests/transactional_gameplay.gd
+
       - name: Run cave physics stress tests
         run: godot --no-window --path . -s tests/physics_stress.gd
 
