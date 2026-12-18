@@ -228,7 +228,10 @@ func _make_panel(root, title_text, description):
     panel_style.border_color = Color(0.76, 0.48, 0.25, 1.0)
     panel_style.set_border_width_all(3)
     panel_style.set_corner_radius_all(14)
-    panel_style.set_content_margin_all(12)
+    panel_style.content_margin_left = 12
+    panel_style.content_margin_right = 12
+    panel_style.content_margin_top = 12
+    panel_style.content_margin_bottom = 12
     panel.add_stylebox_override("panel", panel_style)
     panel.visible = false
     root.add_child(panel)
@@ -255,7 +258,10 @@ func _button_style(bg, border, radius):
     style.border_color = border
     style.set_border_width_all(2)
     style.set_corner_radius_all(radius)
-    style.set_content_margin_all(10)
+    style.content_margin_left = 10
+    style.content_margin_right = 10
+    style.content_margin_top = 10
+    style.content_margin_bottom = 10
     style.shadow_color = Color(0.0, 0.0, 0.0, 0.38)
     style.shadow_size = 5
     style.shadow_offset = Vector2(0, 3)
