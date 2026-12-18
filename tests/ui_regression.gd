@@ -204,6 +204,11 @@ func _test_cave_geometry_and_lighting(game):
         "sky must use a natural blue palette, not green")
     _expect(sky_horizon.b > sky_horizon.r and sky_horizon.b > sky_horizon.g,
         "sky near the horizon must remain blue and softly lit")
+    var draw_code = game.get_script().source_code
+    _expect(draw_code.find("Vector2(0, 410)") >= 0,
+        "green foreground must begin below the blue sky and distant ridge")
+    _expect(draw_code.find("Color(0.36, 0.51, 0.64, 0.82)") >= 0,
+        "distant horizon must use a blue-grey ridge, not green sky")
     var cave = game.CAVE_INTERIOR_COLOR
     var entrance_light = game.CAVE_LIGHT_COLOR
     var roof_line = game.CAVE_ROOF_LINE_COLOR
@@ -216,6 +221,10 @@ func _test_cave_geometry_and_lighting(game):
         "cave roof contour must be clearly visible in light grey or white")
     _expect(game.SURFACE_Y < game.CAVE_ROOF_Y,
         "solid soil must remain between the surface and cave roof")
+    var robot_body = game.ROBOT_BODY_COLOR
+    var soil_color = game.GROUND_SOIL_COLOR
+    _expect(abs(robot_body.r - soil_color.r) + abs(robot_body.g - soil_color.g) + abs(robot_body.b - soil_color.b) > 0.35,
+        "robot body must have clear color contrast against the soil")
     _expect(game.CAVE_ROOF_Y < game.CAVE_FLOOR and game.CAVE_FLOOR < game.WORLD_H,
         "cave floor must remain inside the underground world")
     _expect(game.CAVE_START_X == 0.0,
@@ -305,6 +314,11 @@ func _test_spawner_outlet_alignment(game):
     var source = game.get_script().source_code
     _expect(source.find('"pos": _spawner_outlet_position()') >= 0,
         "newly spawned stones must originate at the visible chute outlet")
+    var building_start = source.find("func _draw_building(")
+    var building_end = source.find("func _spawner_outlet_position()", building_start)
+    var building_code = source.substr(building_start, building_end - building_start)
+    _expect(building_code.find('if label_text == "Stone Spawner":') >= 0,
+        "the visible gravity chute must be exclusive to the Stone Spawner")
 
 func _test_spawner_production_rate_and_rock_cap(game):
     _expect(is_equal_approx(game._spawner_interval(), 7.0),
