@@ -64,6 +64,27 @@ jobs:
       - name: Validate project
         run: godot --no-window --editor --path . --quit
 
+      - name: Configure temporary Android debug keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("export_presets.cfg")
+          content = path.read_text()
+          content = content.replace('keystore/debug=""', 'keystore/debug="' + str(Path.home() / ".android/debug.keystore") + '"')
+          content = content.replace('keystore/debug_user=""', 'keystore/debug_user="androiddebugkey"')
+          content = content.replace('keystore/debug_password=""', 'keystore/debug_password="android"')
+          path.write_text(content)
+          PY
+
       - name: Export installable debug-signed APK
         run: |
           mkdir -p build
