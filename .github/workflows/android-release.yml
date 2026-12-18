@@ -63,19 +63,24 @@ jobs:
 
       # APK export and publishing are intentionally downstream of every health check.
       - name: Validate scripts and main scene at runtime
+        timeout-minutes: 7
         run: bash tests/validate_godot.sh
 
       - name: Run gameplay logic regression tests
-        run: godot --no-window --path . -s tests/gameplay_logic.gd
+        timeout-minutes: 4
+        run: timeout --signal=TERM --kill-after=10s 180s godot --no-window --path . -s tests/gameplay_logic.gd
 
       - name: Run economy and robot lifecycle tests
-        run: godot --no-window --path . -s tests/transactional_gameplay.gd
+        timeout-minutes: 4
+        run: timeout --signal=TERM --kill-after=10s 180s godot --no-window --path . -s tests/transactional_gameplay.gd
 
       - name: Run cave physics stress tests
-        run: godot --no-window --path . -s tests/physics_stress.gd
+        timeout-minutes: 4
+        run: timeout --signal=TERM --kill-after=10s 180s godot --no-window --path . -s tests/physics_stress.gd
 
       - name: Run surface physics stress tests
-        run: godot --no-window --path . -s tests/surface_physics_stress.gd
+        timeout-minutes: 4
+        run: timeout --signal=TERM --kill-after=10s 180s godot --no-window --path . -s tests/surface_physics_stress.gd
 
       - name: Configure temporary Android debug keystore
         shell: bash
