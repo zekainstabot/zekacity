@@ -1736,7 +1736,7 @@ func _draw_robot(bot):
 
     # A small, old-fashioned tin workshop helper: painted enamel, rounded
     # cast-metal shapes, visible fasteners and warm brass details.
-    draw_ellipse(base + Vector2(0, 23), Vector2(15, 3.5), Color(0.02, 0.015, 0.012, 0.28))
+    var shadow_points = PoolVector2Array()\n    for shadow_i in range(20):\n        var shadow_angle = TAU * float(shadow_i) / 20.0\n        shadow_points.append(base + Vector2(cos(shadow_angle) * 15.0, 23.0 + sin(shadow_angle) * 3.5))\n    draw_colored_polygon(shadow_points, Color(0.02, 0.015, 0.012, 0.28))
 
     # Boots and short articulated legs, with curved knee guards.
     draw_colored_polygon(PoolVector2Array([
@@ -1818,7 +1818,7 @@ func _draw_robot(bot):
         draw_circle(base + Vector2(side * 11, -12), 1.3, ROBOT_ENAMEL_LIGHT)
 
     # Face inset, soft eyes, nose and a friendly curved mouth.
-    draw_rounded_rect(base + Vector2(-7.5, -16.5), Vector2(15, 9), 3.0, Color(0.22, 0.20, 0.16))
+    draw_colored_polygon(PoolVector2Array([\n        base + Vector2(-4.5, -17), base + Vector2(4.5, -17),\n        base + Vector2(7.5, -14), base + Vector2(7.5, -10),\n        base + Vector2(4.5, -7.5), base + Vector2(-4.5, -7.5),\n        base + Vector2(-7.5, -10), base + Vector2(-7.5, -14)\n    ]), Color(0.22, 0.20, 0.16))
     draw_circle(base + Vector2(-3.2, -12.5), 1.7, Color(0.88, 0.79, 0.57))
     draw_circle(base + Vector2(3.2, -12.5), 1.7, Color(0.88, 0.79, 0.57))
     draw_circle(base + Vector2(-3.2, -12.8), 0.65, Color(0.12, 0.15, 0.13))
