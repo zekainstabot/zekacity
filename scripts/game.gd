@@ -233,10 +233,10 @@ func _make_panel(root, title_text, description):
     panel.rect_position = Vector2(110, 450)
     panel.rect_size = Vector2(500, 260)
     var panel_style = StyleBoxFlat.new()
-    panel_style.bg_color = Color(0.105, 0.12, 0.14, 0.98)
-    panel_style.border_color = Color(0.76, 0.48, 0.25, 1.0)
-    panel_style.set_border_width_all(3)
-    panel_style.set_corner_radius_all(14)
+    panel_style.bg_color = Color(0.075, 0.095, 0.115, 0.985)
+    panel_style.border_color = Color(0.42, 0.49, 0.52, 1.0)
+    panel_style.set_border_width_all(2)
+    panel_style.set_corner_radius_all(18)
     panel_style.content_margin_left = 12
     panel_style.content_margin_right = 12
     panel_style.content_margin_top = 12
@@ -271,7 +271,7 @@ func _make_panel(root, title_text, description):
     panel.add_child(desc)
     return panel
 
-func _button_style(bg, border, radius, pressed_state = false):
+func _button_style(bg, border, radius, pressed_state = false, accent = false):
     var style = StyleBoxFlat.new()
     style.bg_color = bg
     style.border_color = border
@@ -282,9 +282,13 @@ func _button_style(bg, border, radius, pressed_state = false):
     style.content_margin_right = 12
     style.content_margin_top = 9 if not pressed_state else 11
     style.content_margin_bottom = 12 if not pressed_state else 10
-    style.shadow_color = Color(0.0, 0.0, 0.0, 0.30)
-    style.shadow_size = 4 if not pressed_state else 1
-    style.shadow_offset = Vector2(0, 2 if not pressed_state else 0)
+    style.shadow_color = Color(0.0, 0.0, 0.0, 0.34)
+    style.shadow_size = 5 if not pressed_state else 1
+    style.shadow_offset = Vector2(0, 3 if not pressed_state else 0)
+    if accent:
+        style.border_width_left = 2
+        style.border_width_right = 2
+        style.border_width_top = 2
     return style
 
 func _make_button(parent, text_value, rect, method_name):
@@ -293,16 +297,50 @@ func _make_button(parent, text_value, rect, method_name):
     button.rect_position = rect.position
     button.rect_size = rect.size
     button.align = Button.ALIGN_CENTER
-    # Clean, high-contrast graphite controls with a restrained warm accent.
-    button.add_stylebox_override("normal", _button_style(Color(0.105, 0.135, 0.16), Color(0.30, 0.40, 0.46), 13))
-    button.add_stylebox_override("hover", _button_style(Color(0.16, 0.22, 0.25), Color(0.83, 0.62, 0.35), 13))
-    button.add_stylebox_override("pressed", _button_style(Color(0.075, 0.095, 0.115), Color(0.72, 0.52, 0.30), 13, true))
-    button.add_stylebox_override("disabled", _button_style(Color(0.12, 0.13, 0.14), Color(0.25, 0.27, 0.29), 13))
-    button.add_color_override("font_color", Color(0.94, 0.96, 0.97))
-    button.add_color_override("font_color_hover", Color(1.0, 0.98, 0.91))
-    button.add_color_override("font_color_pressed", Color(1.0, 0.83, 0.58))
-    button.add_color_override("font_color_disabled", Color(0.48, 0.51, 0.53))
-    button.add_color_override("font_color_focus", Color(0.94, 0.96, 0.97))
+    button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+    # Shared visual language, with clear roles for navigation, actions and closing.
+    var normal_bg = Color(0.105, 0.135, 0.16)
+    var normal_border = Color(0.30, 0.40, 0.46)
+    var hover_bg = Color(0.16, 0.22, 0.25)
+    var hover_border = Color(0.83, 0.62, 0.35)
+    var pressed_bg = Color(0.075, 0.095, 0.115)
+    var pressed_border = Color(0.72, 0.52, 0.30)
+    var is_primary = method_name in ["_build_spawner", "_upgrade_spawner", "_upgrade_robot_speed", "_upgrade_robot_rock_value", "_upgrade_robot_rest", "_upgrade_robot_capacity", "_buy_robot", "_open_rebirth"]
+    var is_close = method_name == "_close_panels"
+    var is_stepper = method_name in ["_assign_spawner_robot", "_remove_spawner_robot"]
+    if is_primary:
+        normal_bg = Color(0.25, 0.19, 0.105)
+        normal_border = Color(0.73, 0.53, 0.25)
+        hover_bg = Color(0.34, 0.25, 0.12)
+        hover_border = Color(1.0, 0.77, 0.38)
+        pressed_bg = Color(0.16, 0.12, 0.07)
+        pressed_border = Color(0.88, 0.65, 0.30)
+    elif is_close:
+        normal_bg = Color(0.22, 0.12, 0.13)
+        normal_border = Color(0.58, 0.30, 0.30)
+        hover_bg = Color(0.34, 0.15, 0.16)
+        hover_border = Color(0.90, 0.48, 0.43)
+        pressed_bg = Color(0.13, 0.075, 0.08)
+        pressed_border = Color(0.72, 0.34, 0.32)
+    elif is_stepper:
+        normal_bg = Color(0.10, 0.19, 0.17)
+        normal_border = Color(0.29, 0.55, 0.43)
+        hover_bg = Color(0.13, 0.27, 0.22)
+        hover_border = Color(0.48, 0.78, 0.58)
+        pressed_bg = Color(0.06, 0.12, 0.10)
+        pressed_border = Color(0.32, 0.62, 0.45)
+
+    button.add_stylebox_override("normal", _button_style(normal_bg, normal_border, 12, false, is_primary))
+    button.add_stylebox_override("hover", _button_style(hover_bg, hover_border, 12, false, is_primary))
+    button.add_stylebox_override("pressed", _button_style(pressed_bg, pressed_border, 12, true, is_primary))
+    button.add_stylebox_override("disabled", _button_style(Color(0.12, 0.14, 0.16), Color(0.25, 0.28, 0.30), 12))
+    button.add_stylebox_override("focus", _button_style(hover_bg, hover_border, 12, false, true))
+    button.add_color_override("font_color", Color(0.95, 0.97, 0.98))
+    button.add_color_override("font_color_hover", Color(1.0, 0.99, 0.94))
+    button.add_color_override("font_color_pressed", Color(1.0, 0.86, 0.62))
+    button.add_color_override("font_color_disabled", Color(0.48, 0.52, 0.55))
+    button.add_color_override("font_color_focus", Color(1.0, 0.99, 0.94))
     button.add_constant_override("line_spacing", 5)
     button.add_constant_override("hseparation", 7)
     button.connect("pressed", self, method_name)
