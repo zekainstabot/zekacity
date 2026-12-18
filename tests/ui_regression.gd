@@ -30,7 +30,7 @@ func _run():
 
     _test_panel_close_buttons(game)
     _test_portrait_layout(game)
-    yield(_test_camera_drag(game), "completed")
+    _test_camera_drag(game)
 
     game.queue_free()
     yield(self, "idle_frame")
