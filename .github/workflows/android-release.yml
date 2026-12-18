@@ -70,7 +70,7 @@ jobs:
         timeout-minutes: 3
         run: |
           timeout --signal=TERM --kill-after=10s 120s godot --no-window --audio-driver Dummy --path . -s tests/ui_regression.gd
-          grep -Eq '^screen/orientation=1
+          grep -q 'screen/orientation=1' export_presets.cfg
 
       - name: Run gameplay logic regression tests
         timeout-minutes: 4
