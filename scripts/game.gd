@@ -680,7 +680,7 @@ func _refresh_prestige_panel():
     prestige_progress_fill.rect_size = Vector2(478.0 * progress, 14.0)
     prestige_reward_label.text = "+%d ZEKA COINS" % _next_prestige_zeka_reward()
     prestige_reset_label.text = "• Stone balance and delivered progress\n• Robots, capacity and all robot upgrades\n• Stone Spawner, its upgrades and assigned robots\nYour permanent Prestige count and Zeka Coins are kept."
-    prestige_confirm_button.disabled = not ready_to_prestige
+    _set_button_enabled(prestige_confirm_button, ready_to_prestige)
     prestige_confirm_button.text = "CONFIRM PRESTIGE" if ready_to_prestige else "REACH %d STONES TO UNLOCK" % level_cap
 
 func _level_cap_for_prestige(current_prestige):
@@ -939,6 +939,15 @@ func _remove_spawner_robot():
     _refresh_ui()
 
 
+func _set_button_enabled(button, enabled):
+    if not is_instance_valid(button):
+        return
+    button.disabled = not enabled
+    # Disabled and enabled states must never retain stale tint from a previous
+    # balance/level refresh. The disabled StyleBox supplies the muted surface;
+    # modulate is reset explicitly whenever affordability changes.
+    button.modulate = Color(1.0, 1.0, 1.0, 1.0) if enabled else Color(0.58, 0.60, 0.62, 1.0)
+
 func _refresh_robot_upgrade_buttons():
     var levels = [robot_speed_upgrade_level, robot_rock_value_upgrade_level, robot_rest_upgrade_level]
     var bases = [ROBOT_SPEED_UPGRADE_BASE_COST, ROBOT_ROCK_VALUE_UPGRADE_BASE_COST, ROBOT_REST_UPGRADE_BASE_COST]
@@ -959,14 +968,12 @@ func _refresh_robot_upgrade_buttons():
         if levels[i] >= limits[i]:
             detail_label.text = names[i] + "\nMAX LEVEL"
             button.text = "MAX"
-            button.disabled = true
-            button.modulate = Color(0.52, 0.52, 0.52, 1.0)
+            _set_button_enabled(button, false)
         else:
             var cost = _robot_upgrade_price(bases[i], levels[i])
             detail_label.text = names[i] + "\n" + details[i]
             button.text = "%d Stones" % cost
-            button.disabled = currency_stone < cost
-            button.modulate = Color(0.52, 0.52, 0.52, 1.0) if button.disabled else Color(1.0, 1.0, 1.0, 1.0)
+            _set_button_enabled(button, currency_stone >= cost)
 
 
 
@@ -988,36 +995,36 @@ func _refresh_ui():
     if is_instance_valid(prestige_hud_icon):
         prestige_hud_icon.modulate = Color(1.0, 0.88, 0.48, 1.0) if level_completed else Color(0.38, 0.40, 0.43, 1.0)
     if is_instance_valid(prestige_button):
-        prestige_button.disabled = not level_completed
+        _set_button_enabled(prestige_button, level_completed)
     if is_instance_valid(robot_upgrade_info_label):
         robot_upgrade_info_label.text = "Active Robots: %d\nTravel Time: %.2f sec | Level %d\nStone Value Upgrade — Level %d\nRest at Cave Entrance: %.2f sec | Level %d" % [robots.size(), _robot_travel_seconds(), robot_speed_upgrade_level, robot_rock_value_upgrade_level, _robot_rest_seconds(), robot_rest_upgrade_level]
     _refresh_robot_upgrade_buttons()
     if is_instance_valid(robot_cost_label):
         robot_cost_label.text = "Next Robot Cost: %d Stones     Capacity: %d/%d" % [_next_robot_cost(), robots.size(), capacity]
     if is_instance_valid(robot_button):
-        robot_button.disabled = robots.size() >= capacity or currency_stone < _next_robot_cost()
+        _set_button_enabled(robot_button, robots.size() < capacity and currency_stone >= _next_robot_cost())
     if is_instance_valid(robot_capacity_label):
         robot_capacity_label.text = "Robot Capacity: %d | Next Upgrade: +2 for %d Zeka Coins" % [capacity, _next_robot_capacity_upgrade_cost()]
     if is_instance_valid(robot_capacity_upgrade_button):
         robot_capacity_upgrade_button.text = "Increase Capacity to %d - %d Zeka Coins" % [capacity + ROBOT_CAPACITY_UPGRADE_STEP, _next_robot_capacity_upgrade_cost()]
-        robot_capacity_upgrade_button.disabled = zeka_coins < _next_robot_capacity_upgrade_cost()
+        _set_button_enabled(robot_capacity_upgrade_button, zeka_coins >= _next_robot_capacity_upgrade_cost())
     if is_instance_valid(spawner_upgrade_info_label):
         spawner_upgrade_info_label.text = "Current Rate: %.2f stones/sec | Time per Stone: %.2f sec | Next Upgrade: %d Zeka Coins\nAssigned Robots: %d/%d | Compound Speed Bonus: 20%% per robot" % [_spawner_rate(), _spawner_interval(), _next_spawner_upgrade_cost(), spawner_assigned_robots, SPAWNER_ROBOT_CAPACITY]
     if is_instance_valid(spawner_upgrade_button):
-        spawner_upgrade_button.disabled = not spawner_built or zeka_coins < _next_spawner_upgrade_cost()
+        _set_button_enabled(spawner_upgrade_button, spawner_built and zeka_coins >= _next_spawner_upgrade_cost())
         spawner_upgrade_button.text = "Upgrade Speed - %d Zeka Coins" % _next_spawner_upgrade_cost()
     if is_instance_valid(spawner_robot_button):
         var available_robots = 0
         for bot in robots:
             if bot.get("state", "") == "idle" and not bot.get("carried", false):
                 available_robots += 1
-        spawner_robot_button.disabled = not spawner_built or available_robots <= 0 or spawner_assigned_robots >= SPAWNER_ROBOT_CAPACITY
+        _set_button_enabled(spawner_robot_button, spawner_built and available_robots > 0 and spawner_assigned_robots < SPAWNER_ROBOT_CAPACITY)
         spawner_robot_button.text = "+"
     if is_instance_valid(spawner_remove_robot_button):
-        spawner_remove_robot_button.disabled = not spawner_built or spawner_assigned_robots <= 0
+        _set_button_enabled(spawner_remove_robot_button, spawner_built and spawner_assigned_robots > 0)
         spawner_remove_robot_button.text = "−"
     if is_instance_valid(spawner_button):
-        spawner_button.disabled = spawner_built or currency_stone < SPAWNER_BUILD_COST
+        _set_button_enabled(spawner_button, not spawner_built and prestige_count >= SPAWNER_prestige_REQUIREMENT and currency_stone >= SPAWNER_BUILD_COST)
         if spawner_built:
             spawner_button.text = "Stone Spawner Built"
         else:
@@ -1026,6 +1033,8 @@ func _refresh_ui():
         prestige_button.text = "Prestige"
     if is_instance_valid(prestige_panel) and prestige_panel.visible:
         _refresh_prestige_panel()
+    if is_instance_valid(spawner_site_button):
+        _set_button_enabled(spawner_site_button, not spawner_built and prestige_count >= SPAWNER_prestige_REQUIREMENT and currency_stone >= SPAWNER_BUILD_COST)
     if is_instance_valid(spawner_entry_button):
         # The building is represented only by its fixed map location, not a duplicate top button.
         spawner_entry_button.visible = false
