@@ -82,6 +82,8 @@ var capacity = STARTING_ROBOT_CAPACITY
 var held_button = ""
 var ui_layer
 var hud_label
+var stone_counter_label
+var zeka_counter_label
 var hint_label
 var robot_button
 var build_button
@@ -152,15 +154,40 @@ func _make_ui():
     root.set_anchors_and_margins_preset(Control.PRESET_WIDE)
     ui_layer.add_child(root)
 
+    # Dedicated currency counters with the game's own illustrated icons.
+    var stone_icon = TextureRect.new()
+    stone_icon.texture = load("res://assets/icons/stone.svg")
+    stone_icon.rect_position = Vector2(20, 14)
+    stone_icon.rect_size = Vector2(38, 38)
+    stone_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    root.add_child(stone_icon)
+    stone_counter_label = Label.new()
+    stone_counter_label.rect_position = Vector2(61, 17)
+    stone_counter_label.rect_size = Vector2(105, 32)
+    stone_counter_label.add_color_override("font_color", Color(1.0, 0.88, 0.68))
+    root.add_child(stone_counter_label)
+
+    var zeka_icon = TextureRect.new()
+    zeka_icon.texture = load("res://assets/icons/zeka_coin.svg")
+    zeka_icon.rect_position = Vector2(180, 14)
+    zeka_icon.rect_size = Vector2(38, 38)
+    zeka_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    root.add_child(zeka_icon)
+    zeka_counter_label = Label.new()
+    zeka_counter_label.rect_position = Vector2(221, 17)
+    zeka_counter_label.rect_size = Vector2(100, 32)
+    zeka_counter_label.add_color_override("font_color", Color(1.0, 0.82, 0.35))
+    root.add_child(zeka_counter_label)
+
     hud_label = Label.new()
-    hud_label.rect_position = Vector2(20, 18)
-    hud_label.rect_size = Vector2(680, 38)
+    hud_label.rect_position = Vector2(20, 57)
+    hud_label.rect_size = Vector2(680, 34)
     hud_label.add_color_override("font_color", Color(1.0, 0.91, 0.72))
     root.add_child(hud_label)
 
     hint_label = Label.new()
-    hint_label.rect_position = Vector2(20, 58)
-    hint_label.rect_size = Vector2(680, 54)
+    hint_label.rect_position = Vector2(20, 91)
+    hint_label.rect_size = Vector2(680, 31)
     hint_label.add_color_override("font_color", Color(0.82, 0.84, 0.81))
     root.add_child(hint_label)
 
@@ -308,6 +335,10 @@ func _make_button(parent, text_value, rect, method_name):
     var pressed_bg = Color(0.075, 0.095, 0.115)
     var pressed_border = Color(0.72, 0.52, 0.30)
     var is_primary = method_name in ["_build_spawner", "_upgrade_spawner", "_upgrade_robot_speed", "_upgrade_robot_rock_value", "_upgrade_robot_rest", "_upgrade_robot_capacity", "_buy_robot", "_open_rebirth"]
+    if method_name in ["_build_spawner", "_upgrade_robot_speed", "_upgrade_robot_rock_value", "_upgrade_robot_rest", "_buy_robot", "_open_rebirth"]:
+        button.icon = load("res://assets/icons/stone.svg")
+    elif method_name in ["_upgrade_spawner", "_upgrade_robot_capacity"]:
+        button.icon = load("res://assets/icons/zeka_coin.svg")
     var is_close = method_name == "_close_panels"
     var is_stepper = method_name in ["_assign_spawner_robot", "_remove_spawner_robot"]
     if is_primary:
@@ -628,7 +659,9 @@ func _refresh_robot_upgrade_buttons():
 func _refresh_ui():
     if not is_instance_valid(hud_label):
         return
-    hud_label.text = "سنگ: %d     زکا کوین: %d     ربات: %d/%d     سنگ‌های زمین: %d     وارد غار: %d" % [int(floor(currency_stone)), zeka_coins, robots.size(), capacity, ground_rocks.size(), total_delivered]
+    stone_counter_label.text = "%d" % int(floor(currency_stone))
+    zeka_counter_label.text = "%d" % zeka_coins
+    hud_label.text = "ربات: %d/%d     سنگ‌های زمین: %d     وارد غار: %d" % [robots.size(), capacity, ground_rocks.size(), total_delivered]
     if is_instance_valid(robot_upgrade_info_label):
         robot_upgrade_info_label.text = "ربات‌های فعال: %d\nسرعت مسیر مرجع: %.2f ثانیه | سطح %d\nارتقای ارزش سنگ — سطح %d\nاستراحت کنار دهانه: %.2f ثانیه | سطح %d" % [robots.size(), _robot_travel_seconds(), robot_speed_upgrade_level, robot_rock_value_upgrade_level, _robot_rest_seconds(), robot_rest_upgrade_level]
     _refresh_robot_upgrade_buttons()
