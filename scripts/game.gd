@@ -84,6 +84,9 @@ var ui_layer
 var stone_counter_label
 var zeka_counter_label
 var prestige_counter_label
+var level_label
+var level_bar_fill
+var level_bar_background
 var hint_label
 var robot_button
 var build_button
@@ -191,9 +194,34 @@ func _make_ui():
     prestige_counter_label.add_color_override("font_color", Color(0.78, 0.83, 1.0))
     root.add_child(prestige_counter_label)
 
+    # Centered level progress bar at the top of the portrait HUD.
+    level_bar_background = Panel.new()
+    level_bar_background.rect_position = Vector2(180, 62)
+    level_bar_background.rect_size = Vector2(360, 24)
+    var level_bar_style = StyleBoxFlat.new()
+    level_bar_style.bg_color = Color(0.055, 0.07, 0.085, 0.96)
+    level_bar_style.border_color = Color(0.42, 0.48, 0.52)
+    level_bar_style.set_border_width_all(2)
+    level_bar_style.set_corner_radius_all(10)
+    level_bar_background.add_stylebox_override("panel", level_bar_style)
+    root.add_child(level_bar_background)
+    level_bar_fill = ColorRect.new()
+    level_bar_fill.rect_position = Vector2(3, 3)
+    level_bar_fill.rect_size = Vector2(0, 18)
+    level_bar_fill.color = Color(0.83, 0.58, 0.22)
+    level_bar_background.add_child(level_bar_fill)
+    level_label = Label.new()
+    level_label.rect_position = Vector2(0, 0)
+    level_label.rect_size = Vector2(360, 24)
+    level_label.align = Label.ALIGN_CENTER
+    level_label.valign = Label.VALIGN_CENTER
+    level_label.add_color_override("font_color", Color(1.0, 0.96, 0.85))
+    level_label.add_constant_override("outline_size", 2)
+    level_bar_background.add_child(level_label)
+
     hint_label = Label.new()
-    hint_label.rect_position = Vector2(20, 60)
-    hint_label.rect_size = Vector2(680, 31)
+    hint_label.rect_position = Vector2(20, 91)
+    hint_label.rect_size = Vector2(680, 27)
     hint_label.add_color_override("font_color", Color(0.82, 0.84, 0.81))
     root.add_child(hint_label)
 
@@ -409,14 +437,15 @@ func _open_upgrade():
     _refresh_ui()
 
 func _open_prestige():
-    var requirement = _next_prestige_stone_requirement()
-    if currency_stone < requirement:
-        hint_label.text = "منابع کافی نداری؛ %d سنگ دیگر لازم داری." % (requirement - currency_stone)
+    var level_cap = _level_cap_for_prestige(prestige_count)
+    if total_delivered < level_cap:
+        hint_label.text = "برای پرستیژ باید سقف لول را کامل کنی؛ %d سنگ دیگر تا سقف باقی مانده." % (level_cap - total_delivered)
         return
     _perform_prestige()
 
-func _next_prestige_stone_requirement():
-    return FIRST_prestige_STONE_REQUIREMENT + prestige_STONE_REQUIREMENT_STEP * prestige_count
+func _level_cap_for_prestige(current_prestige):
+    var raw_cap = 500.0 * pow(2.4, current_prestige)
+    return int(ceil(raw_cap / 100.0) * 100.0)
 
 func _next_prestige_zeka_reward():
     return int(ceil(FIRST_prestige_ZEKA_REWARD * pow(prestige_ZEKA_REWARD_GROWTH, prestige_count)))
@@ -671,6 +700,15 @@ func _refresh_ui():
     zeka_counter_label.text = "%d" % zeka_coins
     if is_instance_valid(prestige_counter_label):
         prestige_counter_label.text = "%d" % prestige_count
+    var current_level = prestige_count + 1
+    var level_cap = _level_cap_for_prestige(prestige_count)
+    var level_progress = clamp(float(total_delivered) / float(level_cap), 0.0, 1.0)
+    if is_instance_valid(level_bar_fill):
+        level_bar_fill.rect_size = Vector2(354.0 * level_progress, 18.0)
+    if is_instance_valid(level_label):
+        level_label.text = "لول %d  |  %d%%  |  %d / %d" % [current_level, int(floor(level_progress * 100.0)), total_delivered, level_cap]
+    if is_instance_valid(prestige_button):
+        prestige_button.disabled = total_delivered < level_cap
     if is_instance_valid(robot_upgrade_info_label):
         robot_upgrade_info_label.text = "ربات‌های فعال: %d\nسرعت مسیر مرجع: %.2f ثانیه | سطح %d\nارتقای ارزش سنگ — سطح %d\nاستراحت کنار دهانه: %.2f ثانیه | سطح %d" % [robots.size(), _robot_travel_seconds(), robot_speed_upgrade_level, robot_rock_value_upgrade_level, _robot_rest_seconds(), robot_rest_upgrade_level]
     _refresh_robot_upgrade_buttons()
