@@ -125,6 +125,7 @@ var last_delta = 0.0
 var cave_roof_points = []
 var camera_x = 0.0
 var camera_dragging = false
+var touch_start_position = Vector2.ZERO
 var camera_last_x = 0.0
 
 func _ready():
@@ -232,7 +233,6 @@ func _make_ui():
     hint_label.add_color_override("font_color", Color(0.82, 0.84, 0.81))
     root.add_child(hint_label)
 
-    _make_button(root, "🤖 Robot Workshop", Rect2(20, 126, 320, 62), "_open_robot_shop")
     spawner_entry_button = _make_button(root, "⛏ Stone Spawner", Rect2(360, 126, 340, 62), "_open_build_menu")
 
     var bottom = Control.new()
@@ -840,8 +840,11 @@ func _end_camera_drag():
 func _input(event):
     if event is InputEventScreenTouch:
         if event.pressed:
+            touch_start_position = event.position
             _begin_camera_drag(event.position.x, event.position.y)
         else:
+            if not camera_dragging or event.position.distance_to(touch_start_position) < 12.0:
+                _handle_world_tap(event.position)
             _end_camera_drag()
         return
     if event is InputEventScreenDrag and camera_dragging:
@@ -849,24 +852,27 @@ func _input(event):
         get_tree().set_input_as_handled()
         return
     if event is InputEventMouseButton and event.button_index == BUTTON_LEFT and event.pressed:
-        var world_point = Vector2(event.position.x + camera_x, event.position.y)
-        var robot_house_rect = Rect2(275.0, 365.0, 150.0, 110.0)
-        if robot_house_rect.has_point(world_point):
-            _open_robot_shop()
+        _handle_world_tap(event.position)
+
+func _handle_world_tap(screen_position):
+    var world_point = Vector2(screen_position.x + camera_x, screen_position.y)
+    var robot_house_rect = Rect2(275.0, 365.0, 150.0, 110.0)
+    if robot_house_rect.has_point(world_point):
+        _open_robot_shop()
+        get_tree().set_input_as_handled()
+        return
+    if prestige_count >= SPAWNER_prestige_REQUIREMENT:
+        var spawner_rect = Rect2(spawner_position - Vector2(85.0, 37.5), Vector2(170.0, 75.0))
+        if spawner_rect.has_point(world_point):
+            if spawner_built:
+                _close_panels()
+                upgrade_panel.visible = true
+                _refresh_ui()
+            elif currency_stone >= SPAWNER_BUILD_COST:
+                _open_build_menu()
+            else:
+                hint_label.text = "You need %d more stones to build the Stone Spawner." % (SPAWNER_BUILD_COST - currency_stone)
             get_tree().set_input_as_handled()
-            return
-        if prestige_count >= SPAWNER_prestige_REQUIREMENT:
-            var spawner_rect = Rect2(spawner_position - Vector2(85.0, 37.5), Vector2(170.0, 75.0))
-            if spawner_rect.has_point(world_point):
-                if spawner_built:
-                    _close_panels()
-                    upgrade_panel.visible = true
-                    _refresh_ui()
-                elif currency_stone >= SPAWNER_BUILD_COST:
-                    _open_build_menu()
-                else:
-                    hint_label.text = "You need %d more stones to build the Stone Spawner." % (SPAWNER_BUILD_COST - currency_stone)
-                get_tree().set_input_as_handled()
 
 func _any_panel_open():
     return shop_panel.visible or build_panel.visible or upgrade_panel.visible or prestige_panel.visible or robot_upgrade_panel.visible
