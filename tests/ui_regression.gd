@@ -148,6 +148,7 @@ func _test_cave_geometry_and_lighting(game):
     var soil = game.GROUND_SOIL_COLOR
     var cave = game.CAVE_INTERIOR_COLOR
     var entrance_light = game.CAVE_LIGHT_COLOR
+    var roof_line = game.CAVE_ROOF_LINE_COLOR
     _expect(grass.g > grass.r and grass.g > grass.b,
         "ground surface must use a green grass palette")
     _expect(grass_edge.g > grass_edge.r and grass_edge.g > grass_edge.b,
@@ -160,6 +161,8 @@ func _test_cave_geometry_and_lighting(game):
         "cave hollow must be visibly darker than the surrounding soil")
     _expect(entrance_light.a >= 0.10 and entrance_light.a <= 0.25,
         "cave entrance bounce light must remain subtle")
+    _expect(roof_line.a >= 0.9 and roof_line.r < cave.r and roof_line.g < cave.g,
+        "cave roof must have a clear dark contour line")
 
     # Cave is carved into the underground layer, not detached below it.
     _expect(game.SURFACE_Y < game.CAVE_GATE_Y,
