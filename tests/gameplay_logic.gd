@@ -57,15 +57,15 @@ func _run():
     _expect(game._next_rebirth_zeka_reward() == 24, "second rebirth reward rounds up")
 
     # Cave entrance is a straight horizontal gate and only accepts crossings inside its span.
-    _expect(game._crossed_cave_gate(Vector2(260, 410), Vector2(270, 430)), "valid downward gate crossing")
-    _expect(not game._crossed_cave_gate(Vector2(200, 430), Vector2(210, 410)), "crossing outside gate span")
-    _expect(not game._crossed_cave_gate(Vector2(260, 430), Vector2(270, 410)), "reverse gate crossing")
-    _expect(not game._crossed_cave_gate(Vector2(260, 430), Vector2(270, 430)), "parallel movement must not cross gate")
+    _expect(game._crossed_cave_gate(Vector2(160, 680), Vector2(170, 700)), "valid downward gate crossing")
+    _expect(not game._crossed_cave_gate(Vector2(260, 700), Vector2(270, 680)), "crossing outside gate span")
+    _expect(not game._crossed_cave_gate(Vector2(160, 700), Vector2(170, 680)), "reverse gate crossing")
+    _expect(not game._crossed_cave_gate(Vector2(160, 690), Vector2(170, 690)), "parallel movement must not cross gate")
 
     # Cave ceiling interpolation must stay grounded in the authored polyline.
-    game.cave_roof_points = [Vector2(218, 405), Vector2(318, 425)]
-    _near(game._cave_roof_y(268), 415.0, 0.0001, "cave roof interpolation")
-    _near(game._cave_roof_y(100), 450.0, 0.0001, "cave roof fallback before first point")
+    game.cave_roof_points = [Vector2(72, 690), Vector2(172, 710)]
+    _near(game._cave_roof_y(122), 415.0, 0.0001, "cave roof interpolation")
+    _near(game._cave_roof_y(50), 700.0, 0.0001, "cave roof fallback before first point")
 
     game.free()
     if failures > 0:
