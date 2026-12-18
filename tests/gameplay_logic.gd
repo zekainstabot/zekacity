@@ -64,7 +64,7 @@ func _run():
 
     # Cave ceiling interpolation must stay grounded in the authored polyline.
     game.cave_roof_points = [Vector2(72, 690), Vector2(172, 710)]
-    _near(game._cave_roof_y(122), 415.0, 0.0001, "cave roof interpolation")
+    _near(game._cave_roof_y(122), 700.0, 0.0001, "cave roof interpolation")
     _near(game._cave_roof_y(50), 700.0, 0.0001, "cave roof fallback before first point")
 
     game.free()
