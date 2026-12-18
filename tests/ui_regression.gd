@@ -111,12 +111,12 @@ func _test_camera_drag(game):
     var touch = InputEventScreenTouch.new()
     touch.position = Vector2(360, 500)
     touch.pressed = true
-    game._input(touch)
+    Input.parse_input_event(touch)
 
     var drag = InputEventScreenDrag.new()
     drag.position = Vector2(240, 500)
     drag.relative = Vector2(-120, 0)
-    game._input(drag)
+    Input.parse_input_event(drag)
 
     _expect(is_equal_approx(game.camera_x, 370.0), "left swipe must advance camera by drag distance")
     _expect(is_equal_approx(game.position.x, -game.camera_x), "camera node position must follow camera_x")
@@ -124,7 +124,7 @@ func _test_camera_drag(game):
     var release = InputEventScreenTouch.new()
     release.position = Vector2(240, 500)
     release.pressed = false
-    game._input(release)
+    Input.parse_input_event(release)
     _expect(not game.camera_dragging, "touch release must stop camera dragging")
 
     # The camera must clamp at both ends of the world.
@@ -133,36 +133,36 @@ func _test_camera_drag(game):
     touch = InputEventScreenTouch.new()
     touch.position = Vector2(360, 500)
     touch.pressed = true
-    game._input(touch)
+    Input.parse_input_event(touch)
     drag = InputEventScreenDrag.new()
     drag.position = Vector2(0, 500)
     drag.relative = Vector2(-100, 0)
-    game._input(drag)
+    Input.parse_input_event(drag)
     _expect(is_equal_approx(game.camera_x, max_camera_x), "camera must clamp at right world boundary")
     _expect(is_equal_approx(game.position.x, -max_camera_x), "right boundary clamp must update world position")
 
     release = InputEventScreenTouch.new()
     release.position = Vector2(0, 500)
     release.pressed = false
-    game._input(release)
+    Input.parse_input_event(release)
 
     game.camera_x = 5.0
     game.position.x = -game.camera_x
     touch = InputEventScreenTouch.new()
     touch.position = Vector2(360, 500)
     touch.pressed = true
-    game._input(touch)
+    Input.parse_input_event(touch)
     drag = InputEventScreenDrag.new()
     drag.position = Vector2(460, 500)
     drag.relative = Vector2(100, 0)
-    game._input(drag)
+    Input.parse_input_event(drag)
     _expect(is_equal_approx(game.camera_x, 0.0), "camera must clamp at left world boundary")
     _expect(is_equal_approx(game.position.x, 0.0), "left boundary clamp must update world position")
 
     release = InputEventScreenTouch.new()
     release.position = Vector2(460, 500)
     release.pressed = false
-    game._input(release)
+    Input.parse_input_event(release)
 
     # Touches in the HUD/footer zones and while a panel is open must not pan the world.
     game.camera_x = 200.0
@@ -170,18 +170,18 @@ func _test_camera_drag(game):
     touch = InputEventScreenTouch.new()
     touch.position = Vector2(360, 100)
     touch.pressed = true
-    game._input(touch)
+    Input.parse_input_event(touch)
     _expect(not game.camera_dragging, "touch in HUD zone must not start camera drag")
 
     game.shop_panel.visible = true
     touch = InputEventScreenTouch.new()
     touch.position = Vector2(360, 500)
     touch.pressed = true
-    game._input(touch)
+    Input.parse_input_event(touch)
     _expect(not game.camera_dragging, "touch while a panel is open must not start camera drag")
     drag = InputEventScreenDrag.new()
     drag.position = Vector2(260, 500)
     drag.relative = Vector2(-100, 0)
-    game._input(drag)
+    Input.parse_input_event(drag)
     _expect(is_equal_approx(game.camera_x, 200.0), "camera must not move while a panel is open")
     game._close_panels()
