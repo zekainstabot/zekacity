@@ -101,12 +101,12 @@ func _check_sibling_button_label_collisions(parent, parent_path):
         if first is Control:
             for j in range(i + 1, children.size()):
                 var second = children[j]
-                if not second is Control:
+                if not (second is Control):
                     continue
                 var is_button_label_pair = (first is Button and second is Label) or (first is Label and second is Button)
                 if not is_button_label_pair:
                     continue
-                if not first.visible or not second.visible:
+                if not first.is_visible_in_tree() or not second.is_visible_in_tree():
                     continue
                 var first_rect = first.get_global_rect()
                 var second_rect = second.get_global_rect()
