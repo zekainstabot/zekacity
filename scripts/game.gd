@@ -445,8 +445,12 @@ func _open_prestige():
     _perform_prestige()
 
 func _level_cap_for_prestige(current_prestige):
-    var raw_cap = 500.0 * pow(2.4, current_prestige)
-    return int(ceil(raw_cap / 100.0) * 100.0)
+    # Apply the 2.4x multiplier to the previous rounded cap so the
+    # published progression remains 500, 1200, 2900, 7000, 16800, ...
+    var level_cap = 500.0
+    for level_index in range(max(int(current_prestige), 0)):
+        level_cap = ceil((level_cap * 2.4) / 100.0) * 100.0
+    return int(level_cap)
 
 func _next_prestige_zeka_reward():
     return int(ceil(FIRST_prestige_ZEKA_REWARD * pow(prestige_ZEKA_REWARD_GROWTH, prestige_count)))
