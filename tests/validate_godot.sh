@@ -7,7 +7,12 @@ mkdir -p "$LOG_DIR"
 
 check_log() {
   local log_file="$1"
-  if grep -En '(^|[[:space:]])ERROR:|SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid set index|Nonexistent function|Attempt to call' "$log_file"; then
+  # Godot 3.6 headless editor emits this known VisualServer teardown warning
+  # even on a clean project. Filter only this exact shutdown message; all
+  # other engine/script errors remain fatal.
+  local filtered_log="$LOG_DIR/$(basename "$log_file").filtered"
+  grep -vF 'ERROR: VisualServer attempted to free a NULL RID.' "$log_file" > "$filtered_log" || true
+  if grep -En '(^|[[:space:]])ERROR:|SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid set index|Nonexistent function|Attempt to call' "$filtered_log"; then
     echo "Godot script errors were detected."
     return 1
   fi
