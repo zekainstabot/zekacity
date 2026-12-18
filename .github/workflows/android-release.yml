@@ -131,8 +131,8 @@ jobs:
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.${{ github.run_number }}
-          name: ZekaCity v0.1.${{ github.run_number }}
+          tag_name: zekacity-${{ github.run_id }}
+          name: ZekaCity build ${{ github.run_number }}
           prerelease: true
           generate_release_notes: true
           files: build/ZekaCity.apk
