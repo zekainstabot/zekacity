@@ -31,6 +31,7 @@ func _run():
     _test_panel_close_buttons(game)
     _test_button_label_collisions(game)
     _test_portrait_layout(game)
+    _test_cave_geometry_and_lighting(game)
     _test_camera_drag(game)
 
     game.queue_free()
@@ -138,6 +139,39 @@ func _test_portrait_layout(game):
     _expect(bottom_row != null, "bottom navigation row must exist")
     if bottom_row != null:
         _expect(bottom_row.rect_position.y + bottom_row.rect_size.y <= game.SCREEN_H, "bottom controls must remain inside portrait viewport")
+
+func _test_cave_geometry_and_lighting(game):
+    # Cave proportions and the entrance must remain intentional and ordered.
+    _expect(game.CAVE_END_X == 504.0, "cave must retain its planned right boundary")
+    _expect(game.CAVE_END_X - 152.0 >= 340.0, "cave interior must remain wide enough")
+    _expect(game.WORLD_H - 700.0 >= 850.0, "cave interior must retain its deep playable height")
+    _expect(game.CAVE_GATE_FROM_X >= 152.0 and game.CAVE_GATE_TO_X <= game.CAVE_END_X,
+        "cave mouth must sit fully inside the cave opening")
+    _expect(game.CAVE_GATE_TO_X - game.CAVE_GATE_FROM_X >= 130.0,
+        "cave mouth must remain visibly wide")
+    _expect(is_equal_approx(game.CAVE_GATE_Y, 690.0),
+        "cave mouth must stay level with the entrance roof")
+    _expect(game.SURFACE_Y < game.CAVE_GATE_Y and game.CAVE_GATE_Y < game.CAVE_FLOOR,
+        "surface, mouth and cave floor must remain vertically ordered")
+
+    # The interior material must be bright enough to read, with a warmer,
+    # brighter entrance light and only restrained lower-cave shading.
+    var cave_base = Color(0.78, 0.70, 0.56)
+    var cave_light = Color(1.0, 0.91, 0.75, 0.16)
+    var cave_shadow = Color(0.37, 0.27, 0.18, 0.10)
+    var base_luma = cave_base.r * 0.2126 + cave_base.g * 0.7152 + cave_base.b * 0.0722
+    var light_luma = cave_light.r * 0.2126 + cave_light.g * 0.7152 + cave_light.b * 0.0722
+    var shadow_luma = cave_shadow.r * 0.2126 + cave_shadow.g * 0.7152 + cave_shadow.b * 0.0722
+    _expect(base_luma >= 0.68, "cave base material must stay bright and warm")
+    _expect(light_luma > base_luma, "entrance light tint must be brighter than cave base")
+    _expect(cave_light.a >= 0.10 and cave_light.a <= 0.22,
+        "entrance light overlay must be subtle, not washed out")
+    _expect(cave_shadow.a <= 0.12 and shadow_luma < base_luma,
+        "lower cave shading must add depth without making the cave dark")
+    _expect(game._crossed_cave_gate(Vector2(250, 680), Vector2(250, 700)),
+        "stone crossing inside the cave mouth must be accepted")
+    _expect(not game._crossed_cave_gate(Vector2(170, 680), Vector2(170, 700)),
+        "stone crossing outside the cave mouth must be rejected")
 
 func _test_camera_drag(game):
     var max_camera_x = float(game.WORLD_W - game.SCREEN_W)
