@@ -749,11 +749,11 @@ func _refresh_robot_upgrade_buttons():
         else:
             var cost = _robot_upgrade_price(bases[i], levels[i])
             if i == 0:
-                # Show the actual movement speed derived from the game's travel-time calculation.
-                var current_speed = _robot_move_speed()
-                var next_travel = max(ROBOT_MIN_TRAVEL_SECONDS, ROBOT_BASE_TRAVEL_SECONDS - ROBOT_TIME_REDUCTION_PER_LEVEL * (robot_speed_upgrade_level + 1))
-                var next_speed = ROBOT_REFERENCE_TRIP_DISTANCE / next_travel
-                button.text = "Speed   %.2f → %.2f /s   |   %d Stones" % [current_speed, next_speed, cost]
+                # Display the game's normalized speed rating; movement duration is
+                # independently calculated internally as 6.00s - 0.02s per level.
+                var current_speed = 1.0 + ROBOT_TIME_REDUCTION_PER_LEVEL * robot_speed_upgrade_level
+                var next_speed = 1.0 + ROBOT_TIME_REDUCTION_PER_LEVEL * (robot_speed_upgrade_level + 1)
+                button.text = "Speed   %.2f → %.2f   |   %d Stones" % [current_speed, next_speed, cost]
             elif i == 1:
                 var current_value = _robot_rock_value()
                 var next_value = min(ROBOT_MAX_ROCK_VALUE, ROBOT_BASE_ROCK_VALUE + ROBOT_ROCK_VALUE_INCREASE_PER_LEVEL * (robot_rock_value_upgrade_level + 1))
