@@ -317,14 +317,15 @@ func _make_ui():
     shop_panel.add_child(robot_capacity_label)
     robot_capacity_upgrade_button = _make_button(shop_panel, "Increase Capacity", Rect2(28, 244, 440, 48), "_upgrade_robot_capacity")
 
-    premium_shop_panel = _make_panel(root, "Premium Shop", "Zeka Coins and Stones. Larger packs include automatic discounts. Real-money checkout will be added later.")
+    premium_shop_panel = _make_panel(root, "Premium Shop", "Choose a pack. Bigger bundles include automatic savings. Checkout will be connected later.")
     premium_shop_panel.rect_size = Vector2(500, 500)
-    _make_button(premium_shop_panel, "100 Zeka Coins — 15,000 Toman", Rect2(28, 104, 440, 48), "_premium_purchase_unavailable")
-    _make_button(premium_shop_panel, "500 Zeka Coins — 67,500 Toman (10% OFF)", Rect2(28, 160, 440, 48), "_premium_purchase_unavailable")
-    _make_button(premium_shop_panel, "1,000 Zeka Coins — 127,500 Toman (15% OFF)", Rect2(28, 216, 440, 48), "_premium_purchase_unavailable")
-    _make_button(premium_shop_panel, "2,000 Stones — 15,000 Toman", Rect2(28, 272, 440, 48), "_premium_purchase_unavailable")
-    _make_button(premium_shop_panel, "10,000 Stones — 67,500 Toman (10% OFF)", Rect2(28, 328, 440, 48), "_premium_purchase_unavailable")
-    _make_button(premium_shop_panel, "20,000 Stones — 127,500 Toman (15% OFF)", Rect2(28, 384, 440, 48), "_premium_purchase_unavailable")
+    # Six compact offer cards in two balanced columns.
+    _make_shop_offer_card(premium_shop_panel, "ZEKA COINS\\n100 COINS\\n15,000 TOMAN", Rect2(28, 118, 212, 102), Color(0.55, 0.39, 0.16))
+    _make_shop_offer_card(premium_shop_panel, "ZEKA COINS\\n500 COINS  •  10% OFF\\n67,500 TOMAN", Rect2(260, 118, 212, 102), Color(0.55, 0.39, 0.16))
+    _make_shop_offer_card(premium_shop_panel, "ZEKA COINS\\n1,000 COINS  •  15% OFF\\n127,500 TOMAN", Rect2(28, 230, 212, 102), Color(0.55, 0.39, 0.16))
+    _make_shop_offer_card(premium_shop_panel, "STONE PACK\\n2,000 STONES\\n15,000 TOMAN", Rect2(260, 230, 212, 102), Color(0.34, 0.43, 0.48))
+    _make_shop_offer_card(premium_shop_panel, "STONE PACK\\n10,000 STONES  •  10% OFF\\n67,500 TOMAN", Rect2(28, 342, 212, 102), Color(0.34, 0.43, 0.48))
+    _make_shop_offer_card(premium_shop_panel, "STONE PACK\\n20,000 STONES  •  15% OFF\\n127,500 TOMAN", Rect2(260, 342, 212, 102), Color(0.34, 0.43, 0.48))
 
     build_panel = _make_panel(root, "Build", "The Stone Spawner produces stones over time.")
     spawner_button = _make_button(build_panel, "Build Stone Spawner - 10 Stones", Rect2(28, 105, 390, 58), "_request_build_spawner")
@@ -360,6 +361,27 @@ func _make_ui():
 
     _close_panels()
     _refresh_ui()
+
+func _make_shop_offer_card(parent, card_text, rect, accent_color):
+    var button = _make_button(parent, card_text, rect, "_premium_purchase_unavailable")
+    var normal = _button_style(Color(0.085, 0.105, 0.125, 1.0), accent_color.darkened(0.25), 14, false, true)
+    normal.set_border_width_all(2)
+    normal.border_color = accent_color
+    normal.shadow_size = 7
+    normal.shadow_offset = Vector2(0, 3)
+    var hover = _button_style(Color(0.15, 0.17, 0.18, 1.0), accent_color.lightened(0.22), 14, false, true)
+    hover.set_border_width_all(2)
+    var pressed = _button_style(Color(0.055, 0.07, 0.085, 1.0), accent_color, 14, true, true)
+    button.add_stylebox_override("normal", normal)
+    button.add_stylebox_override("hover", hover)
+    button.add_stylebox_override("pressed", pressed)
+    button.add_stylebox_override("focus", hover)
+    button.add_color_override("font_color", Color(0.97, 0.94, 0.86))
+    button.add_color_override("font_color_hover", Color(1.0, 1.0, 1.0))
+    button.add_color_override("font_color_pressed", Color(1.0, 0.88, 0.62))
+    button.add_constant_override("outline_size", 1)
+    return button
+
 
 func _make_robot_upgrade_detail_label(parent, rect):
     var label = Label.new()
