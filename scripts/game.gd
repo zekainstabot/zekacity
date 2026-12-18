@@ -16,6 +16,7 @@ const GROUND_GRASS_EDGE_COLOR = Color(0.27, 0.51, 0.22)
 const GROUND_SOIL_COLOR = Color(0.55, 0.39, 0.27)
 const CAVE_INTERIOR_COLOR = Color(0.34, 0.25, 0.18)
 const CAVE_LIGHT_COLOR = Color(0.77, 0.59, 0.39, 0.20)
+const CAVE_ROOF_LINE_COLOR = Color(0.24, 0.16, 0.11, 0.95)
 const CAVE_FLOOR = 1500.0
 const CAVE_END_X = 504.0
 const GRAVITY = 820.0
@@ -1572,6 +1573,11 @@ func _draw():
         Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y),
         Vector2(390, 1080), Vector2(220, 1080)
     ]), Color(0.93, 0.72, 0.48, 0.10))
+    # A continuous dark contour makes the cave's upper edge unmistakable.
+    draw_polyline(PoolVector2Array([
+        Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
+        Vector2(360, 735), Vector2(480, 705), Vector2(CAVE_END_X, 711)
+    ]), CAVE_ROOF_LINE_COLOR, 4.0, true)
     # Distinct but natural soil cut edges around the cave roof.
     draw_polyline(PoolVector2Array([
         Vector2(152, 686), Vector2(230, 716), Vector2(330, 696),
