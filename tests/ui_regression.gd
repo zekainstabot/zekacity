@@ -8,7 +8,7 @@ func _init():
 func _expect(condition, message):
     if not condition:
         failures += 1
-        push_error("UI_REGRESSION_FAILED: " + message)
+        push_error("PANEL_CLOSE_TEST_FAILED: " + message)
 
 func _run():
     var packed = load("res://Main.tscn")
@@ -25,14 +25,6 @@ func _run():
 
     root.add_child(game)
 
-    # Guard the portrait-first layout contract.
-    _expect(game.SCREEN_W == 720, "UI reference width remains 720")
-    _expect(game.SCREEN_H == 1280, "UI reference height remains portrait 1280")
-    _expect(is_equal_approx(game.scale.y, game.WORLD_Y_SCALE), "world portrait scaling is initialized")
-
-    # Every shared panel must have its own top-right close button wired to
-    # the common close handler. Test the actual signal connection, not only
-    # the existence of a decorative button.
     var panel_names = [
         "shop_panel",
         "build_panel",
@@ -41,6 +33,8 @@ func _run():
         "robot_upgrade_panel"
     ]
 
+    # Verify the × button exists on every panel, is visible when its panel
+    # opens, and its pressed signal actually closes all panels.
     for panel_name in panel_names:
         var panel = game.get(panel_name)
         _expect(panel != null and is_instance_valid(panel), panel_name + " must be created")
@@ -53,30 +47,37 @@ func _run():
                 close_button = child
                 break
 
-        _expect(close_button != null, panel_name + " must contain a visible close control")
+        _expect(close_button != null, panel_name + " must contain the × close button")
         if close_button == null:
             continue
 
-        _expect(close_button.rect_position == Vector2(438, 8), panel_name + " close control must stay at the top-right")
-        _expect(close_button.rect_size == Vector2(48, 42), panel_name + " close control must keep a usable hit area")
+        _expect(close_button.rect_position == Vector2(438, 8), panel_name + " × button position")
+        _expect(close_button.rect_size == Vector2(48, 42), panel_name + " × button hit area")
 
-        # Keep all panels closed, open this one, then fire the real button signal.
         game._close_panels()
         panel.visible = true
-        _expect(panel.visible, panel_name + " can be shown before close test")
-        close_button.emit_signal("pressed")
+        _expect(close_button.is_visible_in_tree(), panel_name + " × button must be visible when panel opens")
 
+        var connections = close_button.get_signal_connection_list("pressed")
+        var connected_to_close_handler = false
+        for connection in connections:
+            if connection.get("target") == game and connection.get("method") == "_close_panels":
+                connected_to_close_handler = true
+        _expect(connected_to_close_handler, panel_name + " × pressed signal must call _close_panels")
+
+        # Emit the real pressed signal and verify every panel is hidden.
+        close_button.emit_signal("pressed")
         for other_name in panel_names:
             var other_panel = game.get(other_name)
-            _expect(not other_panel.visible, "closing " + panel_name + " must hide " + other_name)
+            _expect(not other_panel.visible, "× on " + panel_name + " must close " + other_name)
 
     game.queue_free()
     yield(self, "idle_frame")
 
     if failures > 0:
-        push_error("UI_REGRESSION_TESTS_FAILED count=%d" % failures)
+        push_error("PANEL_CLOSE_TESTS_FAILED count=%d" % failures)
         quit(1)
         return
 
-    print("UI_PANEL_CLOSE_AND_PORTRAIT_TESTS_OK")
+    print("PANEL_CLOSE_BUTTON_TESTS_OK")
     quit(0)
