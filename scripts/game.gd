@@ -370,12 +370,15 @@ func _make_button(parent, text_value, rect, method_name):
     var pressed_bg = Color(0.075, 0.095, 0.115)
     var pressed_border = Color(0.72, 0.52, 0.30)
     var is_primary = method_name in ["_build_spawner", "_upgrade_spawner", "_upgrade_robot_speed", "_upgrade_robot_rock_value", "_upgrade_robot_rest", "_upgrade_robot_capacity", "_buy_robot", "_open_prestige"]
+    # Godot 3.6 draws Button.icon at its imported texture size (256x256 for
+    # these SVGs). Keep button actions compact; the correctly scaled 38px HUD
+    # TextureRects remain the visual source for the three currencies.
     if method_name in ["_build_spawner", "_upgrade_robot_speed", "_upgrade_robot_rock_value", "_upgrade_robot_rest", "_buy_robot"]:
-        button.icon = load("res://assets/icons/stone.svg")
+        button.text = "🪨 " + text_value
     elif method_name == "_open_prestige":
-        button.icon = load("res://assets/icons/prestige.svg")
+        button.text = "🏅 " + text_value
     elif method_name in ["_upgrade_spawner", "_upgrade_robot_capacity"]:
-        button.icon = load("res://assets/icons/zeka_coin.svg")
+        button.text = "🪙 " + text_value
     var is_close = method_name == "_close_panels"
     var is_stepper = method_name in ["_assign_spawner_robot", "_remove_spawner_robot"]
     if is_primary:
