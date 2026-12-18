@@ -269,17 +269,17 @@ func _test_rock_delivery_reward_popup(game):
     game.currency_stone = 10.0
     game.total_delivered = 0
     game.reward_popups.clear()
-    var start = Vector2(250.0, game.CAVE_GATE_Y - 3.0)
+    var start = Vector2(3.0, 730.0)
     game.flying_rocks = [{
         "pos": start,
-        "vel": Vector2(0.0, 100.0),
+        "vel": Vector2(-100.0, 0.0),
         "radius": game.ROCK_RADIUS,
         "accepted": false,
         "settled": false
     }]
     game._process_flying_rocks(0.05)
     _expect(is_equal_approx(game.currency_stone, 10.0 + game._robot_rock_value()),
-        "stone must award its value when thrown stone crosses the cave entrance line downward")
+        "stone must award its value when thrown stone enters through the narrow left-edge cave mouth")
     _expect(game.total_delivered == 1, "each accepted stone must count as one delivery")
     _expect(game.reward_popups.size() == 1, "a delivery must create one floating reward amount")
     if game.reward_popups.size() == 1:
