@@ -11,8 +11,8 @@ const SCREEN_W = 720
 const SCREEN_H = 1280
 const WORLD_Y_SCALE = 1.0
 const SURFACE_Y = 480.0
-const SKY_TOP_COLOR = Color(0.30, 0.63, 0.88)
-const SKY_HORIZON_COLOR = Color(0.72, 0.86, 0.91)
+const SKY_TOP_COLOR = Color(0.20, 0.52, 0.84)
+const SKY_HORIZON_COLOR = Color(0.57, 0.78, 0.91)
 const SKY_CLOUD_COLOR = Color(0.96, 0.97, 0.94)
 const GROUND_GRASS_COLOR = Color(0.20, 0.43, 0.19)
 const GROUND_GRASS_EDGE_COLOR = Color(0.27, 0.51, 0.22)
@@ -217,8 +217,10 @@ func _make_starting_rocks():
     for i in range(STARTING_GROUND_ROCKS):
         var col = i % 5
         var row = int(i / 5)
+        # Five columns and three vertically separated layers create a visible
+        # two-dimensional pile, not a single flat row of stones.
         ground_rocks.append({
-            "pos": Vector2(430 + col * 24 + rand_range(-3, 3), 466 - row * 10 + rand_range(-2, 2)),
+            "pos": Vector2(410 + col * 28 + rand_range(-3, 3), 466 - row * 25 + rand_range(-2, 2)),
             "radius": ROCK_RADIUS,
             "vel": Vector2.ZERO,
             "rotation": rand_range(-0.2, 0.2),
@@ -1369,7 +1371,10 @@ func _process_robots(delta):
                 var target_pos = ground_rocks[target_index]["pos"]
                 var previous_bot_pos = bot["pos"]
                 bot["pos"] = _move_toward(bot["pos"], target_pos + Vector2(0, 4), _robot_move_speed() * delta)
-                bot["facing"] = sign(target_pos.x - bot["pos"].x)
+                var walked_distance = bot["pos"].distance_to(previous_bot_pos)
+                bot["walk_phase"] = float(bot.get("walk_phase", 0.0)) + walked_distance * 0.22
+                if abs(target_pos.x - bot["pos"].x) > 1.0:
+                    bot["facing"] = sign(target_pos.x - bot["pos"].x)
                 _push_surface_rocks_from_robot(bot, delta, target_index, previous_bot_pos)
                 if bot["pos"].distance_to(target_pos) < 14.0:
                     ground_rocks.remove(target_index)
@@ -1381,8 +1386,11 @@ func _process_robots(delta):
                     bot["resting"] = false
         elif bot["state"] == "to_shaft":
             var shaft_target = ROBOT_CAVE_DROP_TARGET
+            var previous_bot_pos = bot["pos"]
             bot["pos"] = _move_toward(bot["pos"], shaft_target, _robot_move_speed() * delta)
-            bot["facing"] = -1.0
+            bot["walk_phase"] = float(bot.get("walk_phase", 0.0)) + bot["pos"].distance_to(previous_bot_pos) * 0.22
+            if abs(shaft_target.x - bot["pos"].x) > 1.0:
+                bot["facing"] = sign(shaft_target.x - bot["pos"].x)
             if bot["pos"].distance_to(shaft_target) < 18.0:
                 bot["state"] = "throw"
                 bot["wait"] = 0.35
@@ -1820,15 +1828,15 @@ func _crossed_cave_gate(previous_pos, current_pos):
     return crossing_y >= CAVE_MOUTH_TOP_Y and crossing_y <= CAVE_MOUTH_BOTTOM_Y
 
 func _draw():
-    # Blue sky with a soft vertical transition; the green land stays below the skyline.
-    draw_rect(Rect2(0, 0, WORLD_W, 150), SKY_TOP_COLOR, true)
-    draw_rect(Rect2(0, 150, WORLD_W, 150), SKY_HORIZON_COLOR, true)
+    # Blue sky reaches the horizon; distant ridges use cool blue-grey, not green.
+    draw_rect(Rect2(0, 0, WORLD_W, 210), SKY_TOP_COLOR, true)
+    draw_rect(Rect2(0, 210, WORLD_W, 205), SKY_HORIZON_COLOR, true)
     draw_colored_polygon(PoolVector2Array([
-        Vector2(0, 300), Vector2(120, 255), Vector2(250, 286),
-        Vector2(390, 242), Vector2(540, 292), Vector2(700, 250),
-        Vector2(860, 282), Vector2(1030, 238), Vector2(1190, 278),
-        Vector2(WORLD_W, 248), Vector2(WORLD_W, 480), Vector2(0, 480)
-    ]), Color(0.38, 0.57, 0.48, 0.62))
+        Vector2(0, 365), Vector2(150, 326), Vector2(290, 358),
+        Vector2(455, 315), Vector2(620, 360), Vector2(790, 324),
+        Vector2(970, 356), Vector2(1135, 318), Vector2(1280, 352),
+        Vector2(WORLD_W, 330), Vector2(WORLD_W, 430), Vector2(0, 430)
+    ]), Color(0.36, 0.51, 0.64, 0.82))
     # Sun and soft layered clouds make the upper green area read as open sky.
     draw_circle(Vector2(1110, 105), 34.0, Color(1.0, 0.88, 0.57, 0.95))
     for cloud_x in [150.0, 520.0, 900.0, 1290.0]:
@@ -1837,8 +1845,8 @@ func _draw():
         draw_circle(Vector2(cloud_x + 19.0, cloud_y - 8.0), 24.0, SKY_CLOUD_COLOR)
         draw_circle(Vector2(cloud_x + 43.0, cloud_y + 1.0), 17.0, SKY_CLOUD_COLOR)
         draw_rect(Rect2(cloud_x - 2.0, cloud_y, 48.0, 15.0), SKY_CLOUD_COLOR, true)
-    # Foreground grassy ground remains solid under the workshop and all surface gameplay.
-    draw_rect(Rect2(0, 300, WORLD_W, SURFACE_Y - 300.0), GROUND_GRASS_COLOR, true)
+    # Keep the green ground below the blue sky and distant ridge.
+    draw_rect(Rect2(0, 410, WORLD_W, SURFACE_Y - 410.0), GROUND_GRASS_COLOR, true)
     draw_rect(Rect2(0, SURFACE_Y - 13.0, WORLD_W, 13.0), GROUND_GRASS_EDGE_COLOR, true)
     draw_line(Vector2(0, SURFACE_Y), Vector2(WORLD_W, SURFACE_Y), Color(0.12, 0.29, 0.13), 4.0)
     for grass_x in range(8, WORLD_W, 31):
@@ -2010,7 +2018,7 @@ func _draw_building(center, label_text, tint):
     for bolt_x in [-60, 60]:
         draw_circle(Vector2(center.x + bolt_x, center.y + 21), 2.0, Color(0.83, 0.82, 0.72))
 
-    if not is_workshop:
+    if label_text == "Stone Spawner":
         # A clearly visible gravity chute carries stones out of the hopper.
         # Its flared mouth is the exact origin used by _process_spawner.
         draw_colored_polygon(PoolVector2Array([
@@ -2057,19 +2065,21 @@ func _draw_rock(pos, radius):
     draw_circle(pos, radius, Color(0.43, 0.42, 0.38))
     draw_circle(pos + Vector2(-2, -2), radius * 0.38, Color(0.62, 0.59, 0.52))
 
-const ROBOT_ENAMEL_COLOR = Color(0.78, 0.68, 0.49)
-const ROBOT_ENAMEL_LIGHT = Color(0.94, 0.84, 0.64)
-const ROBOT_BODY_COLOR = Color(0.48, 0.25, 0.17)
-const ROBOT_BODY_LIGHT = Color(0.69, 0.39, 0.24)
-const ROBOT_BRASS_COLOR = Color(0.72, 0.52, 0.25)
-const ROBOT_INK_COLOR = Color(0.16, 0.13, 0.11)
+const ROBOT_ENAMEL_COLOR = Color(0.18, 0.48, 0.52)
+const ROBOT_ENAMEL_LIGHT = Color(0.48, 0.78, 0.76)
+const ROBOT_BODY_COLOR = Color(0.08, 0.30, 0.35)
+const ROBOT_BODY_LIGHT = Color(0.16, 0.55, 0.58)
+const ROBOT_BRASS_COLOR = Color(0.82, 0.61, 0.29)
+const ROBOT_INK_COLOR = Color(0.055, 0.09, 0.11)
 
 func _draw_robot(bot):
     var p = bot["pos"]
     var facing = float(bot.get("facing", 1.0))
     if facing == 0.0:
         facing = 1.0
-    var bob = sin(float(bot.get("walk_phase", 0.0))) * 0.8
+    var walk_phase = float(bot.get("walk_phase", 0.0))
+    var bob = sin(walk_phase * 2.0) * 1.2
+    var leg_swing = sin(walk_phase) * 3.0
     var base = p + Vector2(0, bob)
 
     # A small, old-fashioned tin workshop helper: painted enamel, rounded
@@ -2083,13 +2093,13 @@ func _draw_robot(bot):
     # Boots and short articulated legs, with curved knee guards.
     draw_colored_polygon(PoolVector2Array([
         base + Vector2(-9, 14), base + Vector2(-3, 14),
-        base + Vector2(-4, 23), base + Vector2(-12, 23),
-        base + Vector2(-14, 21), base + Vector2(-12, 18)
+        base + Vector2(-4 + leg_swing, 23), base + Vector2(-12 + leg_swing, 23),
+        base + Vector2(-14 + leg_swing, 21), base + Vector2(-12, 18)
     ]), ROBOT_INK_COLOR)
     draw_colored_polygon(PoolVector2Array([
         base + Vector2(3, 14), base + Vector2(9, 14),
-        base + Vector2(12, 19), base + Vector2(10, 23),
-        base + Vector2(2, 23), base + Vector2(1, 20)
+        base + Vector2(12 - leg_swing, 19), base + Vector2(10 - leg_swing, 23),
+        base + Vector2(2 - leg_swing, 23), base + Vector2(1, 20)
     ]), ROBOT_INK_COLOR)
     draw_line(base + Vector2(-8, 15), base + Vector2(-9, 21), ROBOT_BRASS_COLOR, 2.0)
     draw_line(base + Vector2(7, 15), base + Vector2(9, 21), ROBOT_BRASS_COLOR, 2.0)
