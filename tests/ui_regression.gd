@@ -92,7 +92,7 @@ func _test_portrait_layout(game):
     _expect(game.SCREEN_H == 1280, "game reference height must be portrait 1280")
     _expect(ProjectSettings.get_setting("display/window/size/width") == 720, "project viewport width must be 720")
     _expect(ProjectSettings.get_setting("display/window/size/height") == 1280, "project viewport height must be 1280")
-    _expect(game.scale.y == game.WORLD_Y_SCALE, "world vertical scale must be initialized")
+    _expect(is_equal_approx(game.scale.y, game.WORLD_Y_SCALE), "world vertical scale must be initialized")
 
     var root_ui = game.ui_layer.get_child(0)
     var bottom_row = null
@@ -107,96 +107,40 @@ func _test_portrait_layout(game):
 func _test_camera_drag(game):
     var max_camera_x = float(game.WORLD_W - game.SCREEN_W)
     game._close_panels()
-    game.camera_x = 250.0
-    game.position.x = -game.camera_x
+    game._set_camera_x(250.0)
 
-    # A leftward finger swipe should move the camera toward larger world X.
-    var touch = InputEventScreenTouch.new()
-    touch.position = Vector2(360, 500)
-    touch.pressed = true
-    Input.parse_input_event(touch)
-    yield(self, "idle_frame")
-
-    var drag = InputEventScreenDrag.new()
-    drag.position = Vector2(240, 500)
-    drag.relative = Vector2(-120, 0)
-    Input.parse_input_event(drag)
-    yield(self, "idle_frame")
-
+    # Exercise the same handlers used by _input, without relying on headless
+    # OS touch-event delivery (which is not guaranteed in SceneTree tests).
+    _expect(game._begin_camera_drag(360.0, 500.0), "map touch must start camera drag")
+    game._move_camera_drag(-120.0)
     _expect(is_equal_approx(game.camera_x, 370.0), "left swipe must advance camera by drag distance")
     _expect(is_equal_approx(game.position.x, -game.camera_x), "camera node position must follow camera_x")
-
-    var release = InputEventScreenTouch.new()
-    release.position = Vector2(240, 500)
-    release.pressed = false
-    Input.parse_input_event(release)
-    yield(self, "idle_frame")
+    game._end_camera_drag()
     _expect(not game.camera_dragging, "touch release must stop camera dragging")
 
-    # The camera must clamp at both ends of the world.
-    game.camera_x = max_camera_x - 10.0
-    game.position.x = -game.camera_x
-    touch = InputEventScreenTouch.new()
-    touch.position = Vector2(360, 500)
-    touch.pressed = true
-    Input.parse_input_event(touch)
-    yield(self, "idle_frame")
-    drag = InputEventScreenDrag.new()
-    drag.position = Vector2(0, 500)
-    drag.relative = Vector2(-100, 0)
-    Input.parse_input_event(drag)
-    yield(self, "idle_frame")
+    # Clamp at the right world boundary and keep the rendered node in sync.
+    game._set_camera_x(max_camera_x - 10.0)
+    game._begin_camera_drag(360.0, 500.0)
+    game._move_camera_drag(-100.0)
     _expect(is_equal_approx(game.camera_x, max_camera_x), "camera must clamp at right world boundary")
     _expect(is_equal_approx(game.position.x, -max_camera_x), "right boundary clamp must update world position")
+    game._end_camera_drag()
 
-    release = InputEventScreenTouch.new()
-    release.position = Vector2(0, 500)
-    release.pressed = false
-    Input.parse_input_event(release)
-    yield(self, "idle_frame")
-
-    game.camera_x = 5.0
-    game.position.x = -game.camera_x
-    touch = InputEventScreenTouch.new()
-    touch.position = Vector2(360, 500)
-    touch.pressed = true
-    Input.parse_input_event(touch)
-    yield(self, "idle_frame")
-    drag = InputEventScreenDrag.new()
-    drag.position = Vector2(460, 500)
-    drag.relative = Vector2(100, 0)
-    Input.parse_input_event(drag)
-    yield(self, "idle_frame")
+    # Clamp at the left world boundary.
+    game._set_camera_x(5.0)
+    game._begin_camera_drag(360.0, 500.0)
+    game._move_camera_drag(100.0)
     _expect(is_equal_approx(game.camera_x, 0.0), "camera must clamp at left world boundary")
     _expect(is_equal_approx(game.position.x, 0.0), "left boundary clamp must update world position")
+    game._end_camera_drag()
 
-    release = InputEventScreenTouch.new()
-    release.position = Vector2(460, 500)
-    release.pressed = false
-    Input.parse_input_event(release)
-    yield(self, "idle_frame")
-
-    # Touches in the HUD/footer zones and while a panel is open must not pan the world.
-    game.camera_x = 200.0
-    game.position.x = -game.camera_x
-    touch = InputEventScreenTouch.new()
-    touch.position = Vector2(360, 100)
-    touch.pressed = true
-    Input.parse_input_event(touch)
-    yield(self, "idle_frame")
-    _expect(not game.camera_dragging, "touch in HUD zone must not start camera drag")
-
+    # HUD/footer touches and open panels must never capture map scrolling.
+    game._set_camera_x(200.0)
+    _expect(not game._begin_camera_drag(360.0, 100.0), "touch in HUD zone must not start camera drag")
+    _expect(not game.camera_dragging, "HUD touch must leave camera idle")
     game.shop_panel.visible = true
-    touch = InputEventScreenTouch.new()
-    touch.position = Vector2(360, 500)
-    touch.pressed = true
-    Input.parse_input_event(touch)
-    yield(self, "idle_frame")
-    _expect(not game.camera_dragging, "touch while a panel is open must not start camera drag")
-    drag = InputEventScreenDrag.new()
-    drag.position = Vector2(260, 500)
-    drag.relative = Vector2(-100, 0)
-    Input.parse_input_event(drag)
-    yield(self, "idle_frame")
+    _expect(not game._begin_camera_drag(360.0, 500.0), "touch while a panel is open must not start camera drag")
+    _expect(not game.camera_dragging, "panel touch must leave camera idle")
+    game._move_camera_drag(-100.0)
     _expect(is_equal_approx(game.camera_x, 200.0), "camera must not move while a panel is open")
     game._close_panels()
