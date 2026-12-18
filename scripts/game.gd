@@ -1578,8 +1578,22 @@ func _draw():
         Vector2(720, 700), Vector2(820, 720),
         Vector2(CAVE_END_X, 700), Vector2(CAVE_END_X, WORLD_H), Vector2(152, WORLD_H)
     ])
-    # Naturally bright, evenly lit cave: no lamps, glow pools, or artificial light sources.
+    # Warm, readable cave interior. Keep the rock material bright, then layer
+    # subtle ceiling bounce and a soft entrance light gradient for depth.
     draw_colored_polygon(cave_outline, Color(0.78, 0.70, 0.56))
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
+        Vector2(360, 735), Vector2(480, 705), Vector2(504, 700),
+        Vector2(504, 1040), Vector2(152, 1040)
+    ]), Color(1.0, 0.91, 0.75, 0.16))
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(185, 690), Vector2(325, 690),
+        Vector2(390, 1110), Vector2(220, 1110)
+    ]), Color(1.0, 0.88, 0.67, 0.12))
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(152, 1190), Vector2(504, 1190),
+        Vector2(504, WORLD_H), Vector2(152, WORLD_H)
+    ]), Color(0.37, 0.27, 0.18, 0.10))
     # Layered cave lip: a soft highlight above a thin earthy contact shadow.
     draw_polyline(PoolVector2Array([
         Vector2(152, 686), Vector2(230, 716), Vector2(330, 696),
@@ -1591,9 +1605,10 @@ func _draw():
         Vector2(360, 740), Vector2(480, 710), Vector2(600, 735),
         Vector2(720, 705), Vector2(820, 725), Vector2(CAVE_END_X, 705)
     ]), Color(0.39, 0.29, 0.20, 0.55), 3.0)
-    # The cave mouth stays a straight, horizontal opening.
-    draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y), Color(0.96, 0.82, 0.56, 1.0), 5.0)
-    draw_circle(Vector2(240, 790), 100.0, Color(0.48, 0.39, 0.27, 0.035))
+    # Strong but narrow entrance rim: a dark contact edge under a warm lip.
+    draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y + 4.0), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y + 4.0), Color(0.39, 0.29, 0.20, 0.62), 3.0)
+    draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y), Color(0.98, 0.86, 0.66, 1.0), 5.0)
+    draw_circle(Vector2(255, 820), 118.0, Color(1.0, 0.84, 0.61, 0.10))
     draw_line(Vector2(152, CAVE_FLOOR), Vector2(CAVE_END_X, CAVE_FLOOR), Color(0.52, 0.43, 0.31), 3.0)
 
     # Robot workshop and the buildable stone spawner.
