@@ -380,7 +380,7 @@ func _make_button(parent, text_value, rect, method_name):
         var prestige_icon_texture = load("res://assets/icons/prestige.svg")
         if prestige_icon_texture != null:
             var prestige_icon_image = prestige_icon_texture.get_data()
-            if prestige_icon_image != null and not prestige_icon_image.empty():
+            if prestige_icon_image != null and prestige_icon_image.get_width() > 0 and prestige_icon_image.get_height() > 0:
                 prestige_icon_image.resize(18, 18, Image.INTERPOLATE_LANCZOS)
                 var small_prestige_icon = ImageTexture.new()
                 small_prestige_icon.create_from_image(prestige_icon_image)
@@ -750,7 +750,7 @@ func _refresh_ui():
         robot_capacity_upgrade_button.text = "Increase Capacity to %d - %d Zeka Coins" % [capacity + ROBOT_CAPACITY_UPGRADE_STEP, _next_robot_capacity_upgrade_cost()]
         robot_capacity_upgrade_button.disabled = zeka_coins < _next_robot_capacity_upgrade_cost()
     if is_instance_valid(spawner_upgrade_info_label):
-        spawner_upgrade_info_label.text = "Current Rate: %.2f stones/sec | Time per Stone: %.2f sec | Next Upgrade: %d Zeka Coins\nAssigned Robots: %d/%d | Speed Bonus per Robot: 20%" % [_spawner_rate(), _spawner_interval(), _next_spawner_upgrade_cost(), spawner_assigned_robots, SPAWNER_ROBOT_CAPACITY]
+        spawner_upgrade_info_label.text = "Current Rate: %.2f stones/sec | Time per Stone: %.2f sec | Next Upgrade: %d Zeka Coins\nAssigned Robots: %d/%d | Speed Bonus per Robot: 20%%" % [_spawner_rate(), _spawner_interval(), _next_spawner_upgrade_cost(), spawner_assigned_robots, SPAWNER_ROBOT_CAPACITY]
     if is_instance_valid(spawner_upgrade_button):
         spawner_upgrade_button.disabled = not spawner_built or zeka_coins < _next_spawner_upgrade_cost()
         spawner_upgrade_button.text = "Upgrade Speed - %d Zeka Coins" % _next_spawner_upgrade_cost()
