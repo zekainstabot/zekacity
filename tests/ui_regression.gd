@@ -470,10 +470,14 @@ func _test_panel_navigation(game):
     game._close_panels()
 
     game.build_button.emit_signal("pressed")
-    _expect(game.build_panel.visible, "Build navigation must open the Build panel")
+    _expect(game.build_mode, "Build navigation must enter world construction mode")
+    _expect(not game.build_panel.visible, "Build navigation must not open a Build panel")
+    _expect(game.spawner_site_button.visible,
+        "Build mode must reveal the designated construction site on the world")
     _expect(not game.shop_panel.visible and not game.premium_shop_panel.visible,
-        "opening Build must close other panels")
-    game._close_panels()
+        "entering Build mode must leave the main world visible")
+    game.build_mode = false
+    game.spawner_site_button.visible = false
 
     game.total_delivered = game._level_cap_for_prestige(game.prestige_count)
     game._refresh_ui()
