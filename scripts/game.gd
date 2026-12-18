@@ -18,6 +18,8 @@ const ROCK_RADIUS = 9.0
 const CAVE_GATE_FROM_X = 185.0
 const CAVE_GATE_TO_X = 325.0
 const CAVE_GATE_Y = 690.0
+const ROBOT_CAVE_DROP_TARGET = Vector2(CAVE_END_X - 24.0, CAVE_GATE_Y + 24.0)
+const ROBOT_THROW_VELOCITY = Vector2(-100.0, 250.0)
 const STARTING_CURRENCY = 20
 const STARTING_GROUND_ROCKS = 15
 const SPAWNER_BUILD_COST = 10
@@ -1108,18 +1110,18 @@ func _process_robots(delta):
                     bot["wait"] = 0.2
                     bot["resting"] = false
         elif bot["state"] == "to_shaft":
-            var shaft_target = Vector2(105, 455)
+            var shaft_target = ROBOT_CAVE_DROP_TARGET
             bot["pos"] = _move_toward(bot["pos"], shaft_target, _robot_move_speed() * delta)
             bot["facing"] = -1.0
             if bot["pos"].distance_to(shaft_target) < 18.0:
                 bot["state"] = "throw"
                 bot["wait"] = 0.35
         elif bot["state"] == "throw":
-            bot["facing"] = 1.0
+            bot["facing"] = -1.0
             bot["throw_anim"] = 0.06
             flying_rocks.append({
-                "pos": bot["pos"] + Vector2(24, -12),
-                "vel": Vector2(100, 250),
+                "pos": bot["pos"] + Vector2(-24, -12),
+                "vel": ROBOT_THROW_VELOCITY,
                 "radius": ROCK_RADIUS,
                 "accepted": false,
                 "settled": false
