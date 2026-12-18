@@ -226,53 +226,53 @@ func _make_ui():
     hint_label.add_color_override("font_color", Color(0.82, 0.84, 0.81))
     root.add_child(hint_label)
 
-    _make_button(root, "🤖 ربات‌خانه", Rect2(20, 126, 320, 62), "_open_robot_shop")
-    spawner_entry_button = _make_button(root, "⛏ اسپاون سنگ", Rect2(360, 126, 340, 62), "_open_build_menu")
+    _make_button(root, "🤖 Robot Workshop", Rect2(20, 126, 320, 62), "_open_robot_shop")
+    spawner_entry_button = _make_button(root, "⛏ Stone Spawner", Rect2(360, 126, 340, 62), "_open_build_menu")
 
     var bottom = Control.new()
     bottom.rect_position = Vector2(0, 1158)
     bottom.rect_size = Vector2(SCREEN_W, 122)
     root.add_child(bottom)
-    _make_button(bottom, "ربات‌ها", Rect2(6, 12, 132, 94), "_open_robot_shop")
-    _make_button(bottom, "فروشگاه", Rect2(148, 12, 132, 94), "_open_robot_shop")
-    build_button = _make_button(bottom, "ساخت‌وساز", Rect2(290, 12, 132, 94), "_open_build_menu")
-    prestige_button = _make_button(bottom, "پرستیژ", Rect2(432, 12, 132, 94), "_open_prestige")
-    var locked = _make_button(bottom, "🔒 قفل", Rect2(574, 12, 140, 94), "_locked_button")
+    _make_button(bottom, "Robots", Rect2(6, 12, 132, 94), "_open_robot_shop")
+    _make_button(bottom, "Shop", Rect2(148, 12, 132, 94), "_open_robot_shop")
+    build_button = _make_button(bottom, "Build", Rect2(290, 12, 132, 94), "_open_build_menu")
+    prestige_button = _make_button(bottom, "Prestige", Rect2(432, 12, 132, 94), "_open_prestige")
+    var locked = _make_button(bottom, "🔒 Locked", Rect2(574, 12, 140, 94), "_locked_button")
     locked.disabled = true
 
-    shop_panel = _make_panel(root, "خرید ربات", "ربات‌ها سنگ‌های روی زمین را جمع می‌کنند و به داخل غار می‌برند.")
+    shop_panel = _make_panel(root, "Buy Robots", "Robots collect stones from the ground and deliver them into the cave.")
     shop_panel.rect_size = Vector2(500, 340)
     robot_cost_label = Label.new()
     robot_cost_label.rect_position = Vector2(28, 108)
     robot_cost_label.rect_size = Vector2(430, 30)
     robot_cost_label.add_color_override("font_color", Color(1, 0.88, 0.58))
     shop_panel.add_child(robot_cost_label)
-    robot_button = _make_button(shop_panel, "خرید ربات", Rect2(28, 148, 210, 54), "_buy_robot")
+    robot_button = _make_button(shop_panel, "Buy Robots", Rect2(28, 148, 210, 54), "_buy_robot")
     robot_capacity_label = Label.new()
     robot_capacity_label.rect_position = Vector2(28, 212)
     robot_capacity_label.rect_size = Vector2(440, 28)
     robot_capacity_label.add_color_override("font_color", Color(0.9, 0.85, 0.7))
     shop_panel.add_child(robot_capacity_label)
-    robot_capacity_upgrade_button = _make_button(shop_panel, "افزایش ظرفیت", Rect2(28, 244, 440, 48), "_upgrade_robot_capacity")
-    _make_button(shop_panel, "بستن", Rect2(175, 298, 150, 34), "_close_panels")
+    robot_capacity_upgrade_button = _make_button(shop_panel, "Increase Capacity", Rect2(28, 244, 440, 48), "_upgrade_robot_capacity")
+    _make_button(shop_panel, "Close", Rect2(175, 298, 150, 34), "_close_panels")
 
-    build_panel = _make_panel(root, "ساخت‌وساز", "ساختمان اسپاون سنگ، با گذشت زمان سنگ تولید می‌کند.")
-    spawner_button = _make_button(build_panel, "ساخت اسپاون سنگ - ۱۰ سنگ", Rect2(28, 105, 390, 58), "_build_spawner")
-    _make_button(build_panel, "بستن", Rect2(270, 174, 150, 48), "_close_panels")
+    build_panel = _make_panel(root, "Build", "The Stone Spawner produces stones over time.")
+    spawner_button = _make_button(build_panel, "Build Stone Spawner - 10 Stones", Rect2(28, 105, 390, 58), "_build_spawner")
+    _make_button(build_panel, "Close", Rect2(270, 174, 150, 48), "_close_panels")
 
-    upgrade_panel = _make_panel(root, "اسپاون سنگ", "هر ارتقا سرعت تولید را ۰٫۰۲ سنگ در ثانیه افزایش می‌دهد. هزینه هر مرحله ۳۵٪ بیشتر می‌شود.")
+    upgrade_panel = _make_panel(root, "Stone Spawner", "Each upgrade increases production by 0.02 stones per second. Each level costs 35% more.")
     upgrade_panel.rect_size = Vector2(500, 300)
     spawner_upgrade_info_label = Label.new()
     spawner_upgrade_info_label.rect_position = Vector2(28, 118)
     spawner_upgrade_info_label.rect_size = Vector2(440, 48)
     spawner_upgrade_info_label.add_color_override("font_color", Color(0.9, 0.85, 0.7))
     upgrade_panel.add_child(spawner_upgrade_info_label)
-    spawner_upgrade_button = _make_button(upgrade_panel, "ارتقای اسپاونر", Rect2(28, 180, 210, 54), "_upgrade_spawner")
+    spawner_upgrade_button = _make_button(upgrade_panel, "Upgrade Spawner", Rect2(28, 180, 210, 54), "_upgrade_spawner")
     spawner_robot_button = _make_button(upgrade_panel, "+", Rect2(270, 180, 78, 54), "_assign_spawner_robot")
     spawner_remove_robot_button = _make_button(upgrade_panel, "−", Rect2(360, 180, 78, 54), "_remove_spawner_robot")
-    _make_button(upgrade_panel, "بستن", Rect2(185, 245, 130, 42), "_close_panels")
+    _make_button(upgrade_panel, "Close", Rect2(185, 245, 130, 42), "_close_panels")
 
-    robot_upgrade_panel = _make_panel(root, "ارتقای ربات‌ها", "هر ارتقا برای تمام ربات‌ها مشترک است و هزینه خرید آن با سنگ پرداخت می‌شود. قیمت پایه و میزان اثر هر مرحله هنوز باید تعیین شود.")
+    robot_upgrade_panel = _make_panel(root, "Robot Upgrades", "Upgrades are shared by all robots and are paid for with stones. Base costs and effects are configurable.")
     robot_upgrade_panel.rect_size = Vector2(500, 300)
     robot_upgrade_info_label = Label.new()
     robot_upgrade_info_label.rect_position = Vector2(28, 105)
@@ -280,13 +280,13 @@ func _make_ui():
     robot_upgrade_info_label.autowrap = true
     robot_upgrade_info_label.add_color_override("font_color", Color(0.9, 0.85, 0.7))
     robot_upgrade_panel.add_child(robot_upgrade_info_label)
-    robot_speed_upgrade_button = _make_button(robot_upgrade_panel, "سرعت - ۷ سنگ", Rect2(28, 202, 140, 48), "_upgrade_robot_speed")
-    robot_rock_value_upgrade_button = _make_button(robot_upgrade_panel, "ارزش - ۸ سنگ", Rect2(180, 202, 140, 48), "_upgrade_robot_rock_value")
-    robot_rest_upgrade_button = _make_button(robot_upgrade_panel, "استراحت - ۹ سنگ", Rect2(332, 202, 140, 48), "_upgrade_robot_rest")
-    _make_button(robot_upgrade_panel, "بستن", Rect2(185, 258, 130, 34), "_close_panels")
+    robot_speed_upgrade_button = _make_button(robot_upgrade_panel, "Speed - 7 Stones", Rect2(28, 202, 140, 48), "_upgrade_robot_speed")
+    robot_rock_value_upgrade_button = _make_button(robot_upgrade_panel, "Value - 8 Stones", Rect2(180, 202, 140, 48), "_upgrade_robot_rock_value")
+    robot_rest_upgrade_button = _make_button(robot_upgrade_panel, "Rest - 9 Stones", Rect2(332, 202, 140, 48), "_upgrade_robot_rest")
+    _make_button(robot_upgrade_panel, "Close", Rect2(185, 258, 130, 34), "_close_panels")
 
-    prestige_panel = _make_panel(root, "prestige", "سیستم پرستیژ در بازی وجود خواهد داشت؛ شرایط و پاداش آن هنوز مشخص نشده است.")
-    _make_button(prestige_panel, "بستن", Rect2(270, 130, 150, 48), "_close_panels")
+    prestige_panel = _make_panel(root, "prestige", "Prestige system. Reach the level cap to prestige and earn rewards.")
+    _make_button(prestige_panel, "Close", Rect2(270, 130, 150, 48), "_close_panels")
 
     _close_panels()
     _refresh_ui()
@@ -317,7 +317,7 @@ func _make_panel(root, title_text, description):
 
     # A consistent top-right close control on every building and menu panel.
     var close_button = _make_button(panel, "×", Rect2(438, 8, 48, 42), "_close_panels")
-    close_button.hint_tooltip = "بستن پنجره"
+    close_button.hint_tooltip = "Close window"
     close_button.add_stylebox_override("normal", _button_style(Color(0.38, 0.14, 0.13), Color(0.95, 0.48, 0.37), 9))
     close_button.add_stylebox_override("hover", _button_style(Color(0.58, 0.19, 0.16), Color(1.0, 0.68, 0.48), 9))
     close_button.add_stylebox_override("pressed", _button_style(Color(0.25, 0.09, 0.09), Color(0.95, 0.48, 0.37), 9))
@@ -456,7 +456,7 @@ func _open_upgrade():
 func _open_prestige():
     var level_cap = _level_cap_for_prestige(prestige_count)
     if total_delivered < level_cap:
-        hint_label.text = "برای پرستیژ باید سقف لول را کامل کنی؛ %d سنگ دیگر تا سقف باقی مانده." % (level_cap - total_delivered)
+        hint_label.text = "Reach the level cap to Prestige; %d more stones required." % (level_cap - total_delivered)
         return
     _perform_prestige()
 
@@ -502,19 +502,19 @@ func _perform_prestige():
     bulldozer_animation_time = 0.0
     _update_bulldozer_audio()
     _close_panels()
-    hint_label.text = "پرستیژ %d انجام شد؛ %d زکا کوین گرفتی." % [prestige_count, reward]
+    hint_label.text = "Prestige %d completed; you received %d Zeka Coins." % [prestige_count, reward]
     _refresh_ui()
 
 func _locked_button():
-    hint_label.text = "این بخش در حال حاضر قفل است."
+    hint_label.text = "This feature is currently locked."
 
 func _buy_robot():
     var cost = _next_robot_cost()
     if robots.size() >= capacity:
-        hint_label.text = "ظرفیت ربات‌ها پر است؛ برای افزایش ظرفیت به زکا کوین نیاز داری."
+        hint_label.text = "Robot capacity is full. You need Zeka Coins to increase it."
         return
     if currency_stone < cost:
-        hint_label.text = "سنگ کافی برای خرید ربات نداری."
+        hint_label.text = "Not enough stones to buy a robot."
         return
     currency_stone -= cost
     robots.append({
@@ -527,7 +527,7 @@ func _buy_robot():
         "idle_since": OS.get_ticks_msec() / 1000.0,
         "facing": -1.0
     })
-    hint_label.text = "ربات خریداری شد و از لبه دهانه غار شروع به کار کرد."
+    hint_label.text = "Robot purchased. It started working at the cave entrance."
     _assign_idle_robots()
     _refresh_ui()
 
@@ -560,11 +560,11 @@ func _upgrade_robot_speed():
         return
     var cost = _robot_upgrade_price(ROBOT_SPEED_UPGRADE_BASE_COST, robot_speed_upgrade_level)
     if currency_stone < cost:
-        hint_label.text = "سنگ کافی برای ارتقای سرعت نداری."
+        hint_label.text = "Not enough stones for the Speed upgrade."
         return
     currency_stone -= cost
     robot_speed_upgrade_level += 1
-    hint_label.text = "سرعت حرکت همه ربات‌ها ارتقا یافت."
+    hint_label.text = "All robots' movement speed has been upgraded."
     _refresh_ui()
 
 func _upgrade_robot_rock_value():
@@ -572,11 +572,11 @@ func _upgrade_robot_rock_value():
         return
     var cost = _robot_upgrade_price(ROBOT_ROCK_VALUE_UPGRADE_BASE_COST, robot_rock_value_upgrade_level)
     if currency_stone < cost:
-        hint_label.text = "سنگ کافی برای ارتقای ارزش سنگ نداری."
+        hint_label.text = "Not enough stones for the Stone Value upgrade."
         return
     currency_stone -= cost
     robot_rock_value_upgrade_level += 1
-    hint_label.text = "ارزش سنگ تحویلی همه ربات‌ها افزایش یافت."
+    hint_label.text = "All robots now deliver more valuable stones."
     _refresh_ui()
 
 func _upgrade_robot_rest():
@@ -584,7 +584,7 @@ func _upgrade_robot_rest():
         return
     var cost = _robot_upgrade_price(ROBOT_REST_UPGRADE_BASE_COST, robot_rest_upgrade_level)
     if currency_stone < cost:
-        hint_label.text = "سنگ کافی برای ارتقای استراحت نداری."
+        hint_label.text = "Not enough stones for the Rest upgrade."
         return
     currency_stone -= cost
     robot_rest_upgrade_level += 1
@@ -595,7 +595,7 @@ func _upgrade_robot_rest():
             if bot["wait"] <= 0.0:
                 bot["resting"] = false
             robots[i] = bot
-    hint_label.text = "زمان استراحت همه ربات‌ها کاهش یافت."
+    hint_label.text = "All robots now have shorter rest times."
     _refresh_ui()
 
 func _next_robot_capacity_upgrade_cost():
@@ -604,27 +604,27 @@ func _next_robot_capacity_upgrade_cost():
 func _upgrade_robot_capacity():
     var cost = _next_robot_capacity_upgrade_cost()
     if zeka_coins < cost:
-        hint_label.text = "زکا کوین کافی برای افزایش ظرفیت ربات‌خانه نداری."
+        hint_label.text = "Not enough Zeka Coins to increase Robot Workshop capacity."
         return
     zeka_coins -= cost
     capacity += ROBOT_CAPACITY_UPGRADE_STEP
     robot_capacity_upgrade_level += 1
-    hint_label.text = "ظرفیت ربات‌خانه به %d ربات افزایش یافت." % capacity
+    hint_label.text = "Robot Workshop capacity increased to %d." % capacity
     _refresh_ui()
 
 func _build_spawner():
     if spawner_built:
-        hint_label.text = "اسپاون سنگ قبلاً ساخته شده است."
+        hint_label.text = "The Stone Spawner has already been built."
         return
     if currency_stone < SPAWNER_BUILD_COST:
-        hint_label.text = "برای ساخت اسپاون سنگ ۱۰ سنگ لازم داری."
+        hint_label.text = "You need 10 stones to build the Stone Spawner."
         return
     currency_stone -= SPAWNER_BUILD_COST
     spawner_built = true
     if is_instance_valid(spawner_entry_button):
         spawner_entry_button.visible = false
     spawner_timer = _spawner_interval()
-    hint_label.text = "اسپاون سنگ ساخته شد؛ تولید خودکار شروع شد."
+    hint_label.text = "Stone Spawner built. Automatic production has started."
     _refresh_ui()
 
 func _spawner_rate():
@@ -639,23 +639,23 @@ func _next_spawner_upgrade_cost():
 
 func _upgrade_spawner():
     if not spawner_built:
-        hint_label.text = "ابتدا باید اسپاون سنگ را بسازی."
+        hint_label.text = "Build the Stone Spawner first."
         return
     var cost = _next_spawner_upgrade_cost()
     if zeka_coins < cost:
-        hint_label.text = "زکا کوین کافی برای ارتقای اسپاونر نداری."
+        hint_label.text = "Not enough Zeka Coins to upgrade the Spawner."
         return
     zeka_coins -= cost
     spawner_upgrade_level += 1
-    hint_label.text = "سرعت اسپاونر ارتقا یافت؛ تولید بعدی با سرعت جدید انجام می‌شود."
+    hint_label.text = "Spawner upgraded. The next production cycle will use the new rate."
     _refresh_ui()
 
 func _assign_spawner_robot():
     if not spawner_built:
-        hint_label.text = "ابتدا باید اسپاون سنگ را بسازی."
+        hint_label.text = "Build the Stone Spawner first."
         return
     if spawner_assigned_robots >= SPAWNER_ROBOT_CAPACITY:
-        hint_label.text = "ظرفیت اسپاونر پر است؛ حداکثر ۵ ربات."
+        hint_label.text = "Spawner is full. Maximum: 5 robots."
         return
     var available_robot_index = -1
     for i in range(robots.size()):
@@ -663,7 +663,7 @@ func _assign_spawner_robot():
             available_robot_index = i
             break
     if available_robot_index < 0:
-        hint_label.text = "ربات آزاد برای اضافه کردن وجود ندارد."
+        hint_label.text = "No available robot to assign."
         return
     var bot = robots[available_robot_index]
     bot["state"] = "spawner"
@@ -672,12 +672,12 @@ func _assign_spawner_robot():
     bot["pos"] = Vector2(570 + (spawner_assigned_robots % 3 - 1) * 22, 425 + int(spawner_assigned_robots / 3) * 8)
     robots[available_robot_index] = bot
     spawner_assigned_robots += 1
-    hint_label.text = "یک ربات به اسپاونر اضافه شد؛ سرعت تولید ۲۰٪ افزایش یافت."
+    hint_label.text = "One robot assigned to the Spawner. Production speed increased by 20%."
     _refresh_ui()
 
 func _remove_spawner_robot():
     if spawner_assigned_robots <= 0:
-        hint_label.text = "رباتی داخل اسپاونر نیست که خارج شود."
+        hint_label.text = "There are no robots assigned to the Spawner."
         return
     for i in range(robots.size() - 1, -1, -1):
         var bot = robots[i]
@@ -691,7 +691,7 @@ func _remove_spawner_robot():
             robots[i] = bot
             spawner_assigned_robots -= 1
             _assign_idle_robots()
-            hint_label.text = "یک ربات از اسپاونر خارج شد؛ سرعت تولید به‌روزرسانی شد."
+            hint_label.text = "One robot removed from the Spawner. Production speed updated."
             _refresh_ui()
             return
     spawner_assigned_robots = 0
@@ -703,18 +703,18 @@ func _refresh_robot_upgrade_buttons():
     var bases = [ROBOT_SPEED_UPGRADE_BASE_COST, ROBOT_ROCK_VALUE_UPGRADE_BASE_COST, ROBOT_REST_UPGRADE_BASE_COST]
     var buttons = [robot_speed_upgrade_button, robot_rock_value_upgrade_button, robot_rest_upgrade_button]
     var limits = [_max_robot_speed_or_rest_level(), _max_robot_rock_value_level(), _max_robot_speed_or_rest_level()]
-    var names = ["سرعت", "ارزش سنگ", "استراحت"]
+    var names = ["Speed", "Stone Value", "Rest"]
     for i in range(buttons.size()):
         var button = buttons[i]
         if not is_instance_valid(button):
             continue
         if levels[i] >= limits[i]:
-            button.text = names[i] + "\nحداکثر ارتقا"
+            button.text = names[i] + "\nMAX LEVEL"
             button.disabled = true
             button.modulate = Color(0.52, 0.52, 0.52, 1.0)
         else:
             var cost = _robot_upgrade_price(bases[i], levels[i])
-            button.text = names[i] + " - %d سنگ" % cost
+            button.text = names[i] + " - %d Stones" % cost
             button.disabled = currency_stone < cost
             button.modulate = Color(0.52, 0.52, 0.52, 1.0) if button.disabled else Color(1.0, 1.0, 1.0, 1.0)
 
@@ -731,29 +731,29 @@ func _refresh_ui():
     if is_instance_valid(level_bar_fill):
         level_bar_fill.rect_size = Vector2(354.0 * level_progress, 18.0)
     if is_instance_valid(level_label):
-        level_label.text = "لول %d  |  %d%%  |  %d / %d" % [current_level, int(floor(level_progress * 100.0)), total_delivered, level_cap]
+        level_label.text = "Level %d  |  %d%%  |  %d / %d" % [current_level, int(floor(level_progress * 100.0)), total_delivered, level_cap]
     var level_completed = total_delivered >= level_cap
     if is_instance_valid(prestige_hud_icon):
         prestige_hud_icon.modulate = Color(1.0, 0.88, 0.48, 1.0) if level_completed else Color(0.38, 0.40, 0.43, 1.0)
     if is_instance_valid(prestige_button):
         prestige_button.disabled = not level_completed
     if is_instance_valid(robot_upgrade_info_label):
-        robot_upgrade_info_label.text = "ربات‌های فعال: %d\nسرعت مسیر مرجع: %.2f ثانیه | سطح %d\nارتقای ارزش سنگ — سطح %d\nاستراحت کنار دهانه: %.2f ثانیه | سطح %d" % [robots.size(), _robot_travel_seconds(), robot_speed_upgrade_level, robot_rock_value_upgrade_level, _robot_rest_seconds(), robot_rest_upgrade_level]
+        robot_upgrade_info_label.text = "Active Robots: %d\nTravel Time: %.2f sec | Level %d\nStone Value Upgrade — Level %d\nRest at Cave Entrance: %.2f sec | Level %d" % [robots.size(), _robot_travel_seconds(), robot_speed_upgrade_level, robot_rock_value_upgrade_level, _robot_rest_seconds(), robot_rest_upgrade_level]
     _refresh_robot_upgrade_buttons()
     if is_instance_valid(robot_cost_label):
-        robot_cost_label.text = "قیمت ربات بعدی: %d سنگ     ظرفیت: %d/%d" % [_next_robot_cost(), robots.size(), capacity]
+        robot_cost_label.text = "Next Robot Cost: %d Stones     Capacity: %d/%d" % [_next_robot_cost(), robots.size(), capacity]
     if is_instance_valid(robot_button):
         robot_button.disabled = robots.size() >= capacity or currency_stone < _next_robot_cost()
     if is_instance_valid(robot_capacity_label):
-        robot_capacity_label.text = "ظرفیت خرید: %d ربات | ارتقای بعدی: +۲ ظرفیت با %d زکا کوین" % [capacity, _next_robot_capacity_upgrade_cost()]
+        robot_capacity_label.text = "Robot Capacity: %d | Next Upgrade: +2 for %d Zeka Coins" % [capacity, _next_robot_capacity_upgrade_cost()]
     if is_instance_valid(robot_capacity_upgrade_button):
-        robot_capacity_upgrade_button.text = "افزایش ظرفیت به %d - %d زکا کوین" % [capacity + ROBOT_CAPACITY_UPGRADE_STEP, _next_robot_capacity_upgrade_cost()]
+        robot_capacity_upgrade_button.text = "Increase Capacity to %d - %d Zeka Coins" % [capacity + ROBOT_CAPACITY_UPGRADE_STEP, _next_robot_capacity_upgrade_cost()]
         robot_capacity_upgrade_button.disabled = zeka_coins < _next_robot_capacity_upgrade_cost()
     if is_instance_valid(spawner_upgrade_info_label):
-        spawner_upgrade_info_label.text = "سرعت فعلی: %.2f سنگ/ثانیه | هر سنگ: %.2f ثانیه | ارتقای بعدی: %d زکا کوین\nربات‌های داخل اسپاونر: %d/%d | افزایش سرعت هر ربات: ۲۰٪" % [_spawner_rate(), _spawner_interval(), _next_spawner_upgrade_cost(), spawner_assigned_robots, SPAWNER_ROBOT_CAPACITY]
+        spawner_upgrade_info_label.text = "Current Rate: %.2f stones/sec | Time per Stone: %.2f sec | Next Upgrade: %d Zeka Coins\nAssigned Robots: %d/%d | Speed Bonus per Robot: 20%" % [_spawner_rate(), _spawner_interval(), _next_spawner_upgrade_cost(), spawner_assigned_robots, SPAWNER_ROBOT_CAPACITY]
     if is_instance_valid(spawner_upgrade_button):
         spawner_upgrade_button.disabled = not spawner_built or zeka_coins < _next_spawner_upgrade_cost()
-        spawner_upgrade_button.text = "ارتقای سرعت - %d زکا کوین" % _next_spawner_upgrade_cost()
+        spawner_upgrade_button.text = "Upgrade Speed - %d Zeka Coins" % _next_spawner_upgrade_cost()
     if is_instance_valid(spawner_robot_button):
         var available_robots = 0
         for bot in robots:
@@ -767,11 +767,11 @@ func _refresh_ui():
     if is_instance_valid(spawner_button):
         spawner_button.disabled = spawner_built or currency_stone < SPAWNER_BUILD_COST
         if spawner_built:
-            spawner_button.text = "اسپاون سنگ ساخته شده"
+            spawner_button.text = "Stone Spawner Built"
         else:
-            spawner_button.text = "ساخت اسپاون سنگ - %d سنگ" % SPAWNER_BUILD_COST
+            spawner_button.text = "Build Stone Spawner - %d Stones" % SPAWNER_BUILD_COST
     if is_instance_valid(prestige_button):
-        prestige_button.text = "پرستیژ"
+        prestige_button.text = "Prestige"
     if is_instance_valid(spawner_entry_button):
         # The building is represented only by its fixed map location, not a duplicate top button.
         spawner_entry_button.visible = false
@@ -824,7 +824,7 @@ func _input(event):
                 elif currency_stone >= SPAWNER_BUILD_COST:
                     _open_build_menu()
                 else:
-                    hint_label.text = "برای ساخت اسپاون سنگ %d سنگ دیگر لازم داری." % (SPAWNER_BUILD_COST - currency_stone)
+                    hint_label.text = "You need %d more stones to build the Stone Spawner." % (SPAWNER_BUILD_COST - currency_stone)
                 get_tree().set_input_as_handled()
 
 func _any_panel_open():
@@ -901,9 +901,9 @@ func _process_bulldozer(delta):
         bulldozer_x = 152.0
         bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
         if emergency_dispatch and not scheduled_dispatch:
-            hint_label.text = "تعداد سنگ‌های غار به ۱۰۰ رسید؛ بولدوزر اضطراری اعزام شد."
+            hint_label.text = "Cave stone limit reached (100). Emergency bulldozer dispatched."
         else:
-            hint_label.text = "نوبت زمان‌بندی‌شده بولدوزر شروع شد."
+            hint_label.text = "Scheduled bulldozer run started."
 
 func _process_spawner(delta):
     if not spawner_built:
@@ -1174,7 +1174,7 @@ func _process_flying_rocks(delta):
             total_delivered += 1
             var earned_value = _robot_rock_value()
             currency_stone += earned_value
-            hint_label.text = "سنگ وارد دهانه غار شد؛ +%.2f سنگ دریافت کردی." % earned_value
+            hint_label.text = "Stone delivered into the cave; +%.2f stones earned." % earned_value
             # After crossing the gate, this rock joins the shared cave physics simulation.
             cave_rocks.append({
                 "pos": rock["pos"],
@@ -1550,10 +1550,10 @@ func _draw():
     draw_line(Vector2(152, CAVE_FLOOR), Vector2(CAVE_END_X, CAVE_FLOOR), Color(0.52, 0.43, 0.31), 3.0)
 
     # Robot workshop and the buildable stone spawner.
-    _draw_building(Vector2(350, 420), "ربات‌خانه", Color(0.28, 0.38, 0.43))
+    _draw_building(Vector2(350, 420), "Robot Workshop", Color(0.28, 0.38, 0.43))
     if prestige_count >= SPAWNER_prestige_REQUIREMENT:
         if spawner_built:
-            _draw_building(Vector2(570, 420), "اسپاون سنگ", Color(0.42, 0.34, 0.22))
+            _draw_building(Vector2(570, 420), "Stone Spawner", Color(0.42, 0.34, 0.22))
         else:
             var site_color = Color(0.12, 0.14, 0.14, 0.55)
             var border_color = Color(0.43, 0.39, 0.29)
@@ -1582,7 +1582,7 @@ func _draw():
         _draw_robot(bot)
 
 func _draw_building(center, label_text, tint):
-    var is_workshop = label_text == "ربات‌خانه"
+    var is_workshop = label_text == "Robot Workshop"
     # Soft shadow and raised concrete foundation.
     draw_rect(Rect2(center.x - 91, center.y + 35, 182, 8), Color(0.01, 0.015, 0.018, 0.24), true)
     draw_rect(Rect2(center.x - 82, center.y + 22, 164, 18), Color(0.16, 0.18, 0.18), true)
