@@ -760,6 +760,25 @@ func _process_ground_rocks(delta):
                 ground_rocks[i] = a
                 ground_rocks[j] = b
 
+        # Pair separation can push a stone through the floor after the first clamp.
+        # Re-apply world boundaries after collision resolution on every substep.
+        for i in range(ground_rocks.size()):
+            var rock = ground_rocks[i]
+            var radius = float(rock.get("radius", ROCK_RADIUS))
+            var velocity = rock.get("vel", Vector2.ZERO)
+            if rock["pos"].y + radius > floor_y:
+                rock["pos"].y = floor_y - radius
+                if velocity.y > 0.0:
+                    velocity.y = -velocity.y * SURFACE_ROCK_RESTITUTION
+            if rock["pos"].x < radius:
+                rock["pos"].x = radius
+                velocity.x = abs(velocity.x) * SURFACE_ROCK_RESTITUTION
+            elif rock["pos"].x > WORLD_W - radius:
+                rock["pos"].x = WORLD_W - radius
+                velocity.x = -abs(velocity.x) * SURFACE_ROCK_RESTITUTION
+            rock["vel"] = velocity
+            ground_rocks[i] = rock
+
     for i in range(ground_rocks.size()):
         var rock = ground_rocks[i]
         var velocity = rock.get("vel", Vector2.ZERO)
