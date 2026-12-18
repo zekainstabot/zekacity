@@ -11,6 +11,9 @@ const SCREEN_W = 720
 const SCREEN_H = 1280
 const WORLD_Y_SCALE = 1.0
 const SURFACE_Y = 480.0
+const SKY_TOP_COLOR = Color(0.30, 0.63, 0.88)
+const SKY_HORIZON_COLOR = Color(0.72, 0.86, 0.91)
+const SKY_CLOUD_COLOR = Color(0.96, 0.97, 0.94)
 const GROUND_GRASS_COLOR = Color(0.20, 0.43, 0.19)
 const GROUND_GRASS_EDGE_COLOR = Color(0.27, 0.51, 0.22)
 const GROUND_SOIL_COLOR = Color(0.55, 0.39, 0.27)
@@ -18,7 +21,7 @@ const CAVE_INTERIOR_COLOR = Color(0.34, 0.25, 0.18)
 const CAVE_LIGHT_COLOR = Color(0.77, 0.59, 0.39, 0.20)
 const CAVE_ROOF_LINE_COLOR = Color(0.78, 0.80, 0.82, 0.98)
 const CAVE_FLOOR = 1500.0
-const CAVE_END_X = 504.0
+const CAVE_END_X = 620.0
 const GRAVITY = 820.0
 const ROCK_RADIUS = 9.0
 const CAVE_GATE_FROM_X = 185.0
@@ -1816,9 +1819,25 @@ func _crossed_cave_gate(previous_pos, current_pos):
     return crossing_x >= CAVE_GATE_FROM_X and crossing_x <= CAVE_GATE_TO_X
 
 func _draw():
-    # Green grass surface.
-    draw_rect(Rect2(0, 0, WORLD_W, SURFACE_Y), GROUND_GRASS_COLOR, true)
-    # Gentle variation in the grass, without noisy rock-like decoration.
+    # Blue sky with a soft vertical transition; the green land stays below the skyline.
+    draw_rect(Rect2(0, 0, WORLD_W, 150), SKY_TOP_COLOR, true)
+    draw_rect(Rect2(0, 150, WORLD_W, 150), SKY_HORIZON_COLOR, true)
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(0, 300), Vector2(120, 255), Vector2(250, 286),
+        Vector2(390, 242), Vector2(540, 292), Vector2(700, 250),
+        Vector2(860, 282), Vector2(1030, 238), Vector2(1190, 278),
+        Vector2(WORLD_W, 248), Vector2(WORLD_W, 480), Vector2(0, 480)
+    ]), Color(0.38, 0.57, 0.48, 0.62))
+    # Sun and soft layered clouds make the upper green area read as open sky.
+    draw_circle(Vector2(1110, 105), 34.0, Color(1.0, 0.88, 0.57, 0.95))
+    for cloud_x in [150.0, 520.0, 900.0, 1290.0]:
+        var cloud_y = 92.0 + float(int(cloud_x) % 3) * 17.0
+        draw_circle(Vector2(cloud_x, cloud_y), 19.0, SKY_CLOUD_COLOR)
+        draw_circle(Vector2(cloud_x + 19.0, cloud_y - 8.0), 24.0, SKY_CLOUD_COLOR)
+        draw_circle(Vector2(cloud_x + 43.0, cloud_y + 1.0), 17.0, SKY_CLOUD_COLOR)
+        draw_rect(Rect2(cloud_x - 2.0, cloud_y, 48.0, 15.0), SKY_CLOUD_COLOR, true)
+    # Foreground grassy ground remains solid under the workshop and all surface gameplay.
+    draw_rect(Rect2(0, 300, WORLD_W, SURFACE_Y - 300.0), GROUND_GRASS_COLOR, true)
     draw_rect(Rect2(0, SURFACE_Y - 13.0, WORLD_W, 13.0), GROUND_GRASS_EDGE_COLOR, true)
     draw_line(Vector2(0, SURFACE_Y), Vector2(WORLD_W, SURFACE_Y), Color(0.12, 0.29, 0.13), 4.0)
     for grass_x in range(8, WORLD_W, 31):
@@ -1851,16 +1870,29 @@ func _draw():
     # Its ceiling follows the exact profile used by cave-rock physics.
     var cave_outline = PoolVector2Array([
         Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
-        Vector2(360, 735), Vector2(480, 705), Vector2(CAVE_END_X, 711),
-        Vector2(CAVE_END_X, WORLD_H), Vector2(152, WORLD_H)
+        Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
+        Vector2(CAVE_END_X, 716), Vector2(CAVE_END_X, WORLD_H),
+        Vector2(152, WORLD_H)
     ])
     draw_colored_polygon(cave_outline, CAVE_INTERIOR_COLOR)
-    # Warm bounce light near the opening; the cave remains readable, not black.
+    # Broad, continuous chamber extending right beyond the unchanged entrance.
     draw_colored_polygon(PoolVector2Array([
         Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
-        Vector2(360, 735), Vector2(480, 705), Vector2(CAVE_END_X, 711),
-        Vector2(CAVE_END_X, 1080), Vector2(152, 1080)
+        Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
+        Vector2(CAVE_END_X, 716), Vector2(CAVE_END_X, 1080),
+        Vector2(152, 1080)
     ]), CAVE_LIGHT_COLOR)
+    # A deeper shaded back wall gives the chamber visible volume.
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(505, 735), Vector2(600, 730), Vector2(CAVE_END_X, 716),
+        Vector2(CAVE_END_X, CAVE_FLOOR), Vector2(505, CAVE_FLOOR)
+    ]), Color(0.18, 0.13, 0.11, 0.32))
+    # Subtle floor bounce light fades into the chamber instead of ending at the mouth.
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(205, 1320), Vector2(370, 1270), Vector2(540, 1305),
+        Vector2(CAVE_END_X, 1260), Vector2(CAVE_END_X, CAVE_FLOOR),
+        Vector2(205, CAVE_FLOOR)
+    ]), Color(0.86, 0.62, 0.36, 0.10))
     draw_colored_polygon(PoolVector2Array([
         Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y),
         Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y),
@@ -1869,17 +1901,19 @@ func _draw():
     # A continuous dark contour makes the cave's upper edge unmistakable.
     draw_polyline(PoolVector2Array([
         Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
-        Vector2(360, 735), Vector2(480, 705), Vector2(CAVE_END_X, 711)
+        Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
+        Vector2(CAVE_END_X, 716)
     ]), CAVE_ROOF_LINE_COLOR, 4.0, true)
     # Distinct but natural soil cut edges around the cave roof.
     draw_polyline(PoolVector2Array([
         Vector2(152, 686), Vector2(230, 716), Vector2(330, 696),
         Vector2(360, 731), Vector2(480, 701), Vector2(600, 726),
-        Vector2(720, 696), Vector2(820, 716), Vector2(CAVE_END_X, 696)
+        Vector2(CAVE_END_X, 702)
     ]), Color(0.79, 0.60, 0.40, 0.95), 6.0)
     draw_polyline(PoolVector2Array([
         Vector2(152, 696), Vector2(230, 726), Vector2(330, 706),
-        Vector2(360, 741), Vector2(480, 711), Vector2(CAVE_END_X, 717)
+        Vector2(360, 741), Vector2(480, 711), Vector2(600, 736),
+        Vector2(CAVE_END_X, 722)
     ]), Color(0.20, 0.14, 0.10, 0.65), 3.0)
     # Cave opening is visible as a cut-through in the soil ceiling.
     draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y + 4.0), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y + 4.0), Color(0.17, 0.12, 0.09, 0.72), 4.0)
