@@ -84,6 +84,7 @@ var ui_layer
 var stone_counter_label
 var zeka_counter_label
 var prestige_counter_label
+var prestige_hud_icon
 var level_label
 var level_bar_fill
 var level_bar_background
@@ -182,12 +183,12 @@ func _make_ui():
     zeka_counter_label.add_color_override("font_color", Color(1.0, 0.82, 0.35))
     root.add_child(zeka_counter_label)
 
-    var prestige_icon = TextureRect.new()
-    prestige_icon.texture = load("res://assets/icons/prestige.svg")
-    prestige_icon.rect_position = Vector2(340, 14)
-    prestige_icon.rect_size = Vector2(38, 38)
-    prestige_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    root.add_child(prestige_icon)
+    prestige_hud_icon = TextureRect.new()
+    prestige_hud_icon.texture = load("res://assets/icons/prestige.svg")
+    prestige_hud_icon.rect_position = Vector2(340, 14)
+    prestige_hud_icon.rect_size = Vector2(38, 38)
+    prestige_hud_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    root.add_child(prestige_hud_icon)
     prestige_counter_label = Label.new()
     prestige_counter_label.rect_position = Vector2(381, 17)
     prestige_counter_label.rect_size = Vector2(120, 32)
@@ -707,8 +708,11 @@ func _refresh_ui():
         level_bar_fill.rect_size = Vector2(354.0 * level_progress, 18.0)
     if is_instance_valid(level_label):
         level_label.text = "لول %d  |  %d%%  |  %d / %d" % [current_level, int(floor(level_progress * 100.0)), total_delivered, level_cap]
+    var level_completed = total_delivered >= level_cap
+    if is_instance_valid(prestige_hud_icon):
+        prestige_hud_icon.modulate = Color(1.0, 0.88, 0.48, 1.0) if level_completed else Color(0.38, 0.40, 0.43, 1.0)
     if is_instance_valid(prestige_button):
-        prestige_button.disabled = total_delivered < level_cap
+        prestige_button.disabled = not level_completed
     if is_instance_valid(robot_upgrade_info_label):
         robot_upgrade_info_label.text = "ربات‌های فعال: %d\nسرعت مسیر مرجع: %.2f ثانیه | سطح %d\nارتقای ارزش سنگ — سطح %d\nاستراحت کنار دهانه: %.2f ثانیه | سطح %d" % [robots.size(), _robot_travel_seconds(), robot_speed_upgrade_level, robot_rock_value_upgrade_level, _robot_rest_seconds(), robot_rest_upgrade_level]
     _refresh_robot_upgrade_buttons()
