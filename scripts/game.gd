@@ -553,16 +553,26 @@ func _make_button(parent, text_value, rect, method_name):
     # Navigation labels are kept on one line and paired with small, dedicated icons.
     button.clip_text = true
     var is_bottom_nav = method_name in ["_open_premium_shop", "_open_upgrade", "_enter_build_mode", "_open_prestige", "_locked_button"]
+    var nav_icon_label = null
+    var nav_caption_label = null
     if is_bottom_nav:
-        # Stack a small text emoji above its label; no separate image/icon node.
-        var nav_text = {
-            "_open_premium_shop": "🛍️\\nShop",
-            "_open_upgrade": "🤖\\nRobots",
-            "_enter_build_mode": "🏗️\\nBuild",
-            "_open_prestige": "🏆\\nPrestige",
-            "_locked_button": "🔒\\nLocked"
+        # The emoji and caption are separate text labels so they can fill
+        # most of the button height without relying on oversized SVG artwork.
+        var nav_icons = {
+            "_open_premium_shop": "🛍️",
+            "_open_upgrade": "🤖",
+            "_enter_build_mode": "🏗️",
+            "_open_prestige": "🏆",
+            "_locked_button": "🔒"
         }
-        button.text = nav_text[method_name]
+        var nav_captions = {
+            "_open_premium_shop": "Shop",
+            "_open_upgrade": "Robots",
+            "_enter_build_mode": "Build",
+            "_open_prestige": "Prestige",
+            "_locked_button": "Locked"
+        }
+        button.text = ""
 
     # Shared visual language, with clear roles for navigation, actions and closing.
     var normal_bg = Color(0.105, 0.135, 0.16)
@@ -625,6 +635,27 @@ func _make_button(parent, text_value, rect, method_name):
     button.add_constant_override("hseparation", 7)
     button.connect("pressed", self, method_name)
     parent.add_child(button)
+    if is_bottom_nav:
+        nav_icon_label = Label.new()
+        nav_icon_label.text = nav_icons[method_name]
+        nav_icon_label.align = Label.ALIGN_CENTER
+        nav_icon_label.valign = Label.VALIGN_CENTER
+        nav_icon_label.rect_position = Vector2(0, 7)
+        nav_icon_label.rect_size = Vector2(rect.size.x, 48)
+        nav_icon_label.rect_scale = Vector2(1.65, 1.0)
+        nav_icon_label.rect_position.x = -rect.size.x * 0.325
+        nav_icon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        button.add_child(nav_icon_label)
+
+        nav_caption_label = Label.new()
+        nav_caption_label.text = nav_captions[method_name]
+        nav_caption_label.align = Label.ALIGN_CENTER
+        nav_caption_label.valign = Label.VALIGN_CENTER
+        nav_caption_label.rect_position = Vector2(4, 57)
+        nav_caption_label.rect_size = Vector2(rect.size.x - 8, 25)
+        nav_caption_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        nav_caption_label.add_color_override("font_color", Color(0.25, 0.19, 0.12))
+        button.add_child(nav_caption_label)
     return button
 func _close_panels():
     if is_instance_valid(premium_shop_panel):
