@@ -32,10 +32,19 @@ func _new_game():
     game.prestige_button = Button.new()
     for panel_name in ["shop_panel", "build_panel", "upgrade_panel", "prestige_panel", "robot_upgrade_panel"]:
         game.set(panel_name, Control.new())
+    game.prestige_status_label = Label.new()
+    game.prestige_requirement_label = Label.new()
+    game.prestige_progress_fill = ColorRect.new()
+    game.prestige_reward_label = Label.new()
+    game.prestige_reset_label = Label.new()
+    game.prestige_confirm_button = Button.new()
     for child in [game.hint_label, game.stone_counter_label, game.zeka_counter_label,
             game.prestige_counter_label, game.level_label, game.level_bar_fill,
             game.prestige_hud_icon, game.prestige_button, game.shop_panel,
-            game.build_panel, game.upgrade_panel, game.prestige_panel, game.robot_upgrade_panel]:
+            game.build_panel, game.upgrade_panel, game.prestige_panel, game.robot_upgrade_panel,
+            game.prestige_status_label, game.prestige_requirement_label,
+            game.prestige_progress_fill, game.prestige_reward_label,
+            game.prestige_reset_label, game.prestige_confirm_button]:
         game.add_child(child)
     game._make_starting_rocks()
     return game
@@ -118,7 +127,10 @@ func _test_spawner_worker_lifecycle():
     _expect(game.spawner_assigned_robots == 1, "idle robot can be assigned to built spawner")
     _expect(game.robots[0]["state"] == "spawner", "assigned worker enters spawner state")
     var upgraded_rate = game._spawner_rate()
-    _expect(upgraded_rate > game.SPAWNER_BASE_RATE, "spawner upgrade and worker increase production rate")
+    _expect(game._spawner_interval() < game.SPAWNER_BASE_INTERVAL,
+        "spawner upgrade and worker increase production rate")
+    _expect(upgraded_rate > 1.0 / game.SPAWNER_BASE_INTERVAL,
+        "spawner displayed production rate increases after upgrade and worker assignment")
 
     game._remove_spawner_robot()
     _expect(game.spawner_assigned_robots == 0, "worker can be removed from spawner")
@@ -179,13 +191,18 @@ func _test_prestige_gate_and_reset_boundary():
     game.total_delivered = 499
     game.zeka_coins = 3
     game._open_prestige()
+    _expect(not game.prestige_confirm_button.disabled, "prestige panel exposes its action control")
+    _expect(game.prestige_confirm_button.disabled, "prestige remains locked one stone below level cap")
+    game._perform_prestige()
     _expect(game.prestige_count == 0, "prestige one below level cap is rejected")
     _expect(game.zeka_coins == 3, "rejected prestige grants no coins")
     _expect(game.total_delivered == 499, "rejected prestige preserves level progress")
 
     game.total_delivered = 500
-    game._open_prestige()
-    _expect(game.prestige_count == 1, "prestige becomes available exactly at level cap")
+    game._refresh_prestige_panel()
+    _expect(not game.prestige_confirm_button.disabled, "prestige becomes available exactly at level cap")
+    game._perform_prestige()
+    _expect(game.prestige_count == 1, "confirmed prestige advances prestige count")
     _expect(game.total_delivered == 0, "successful prestige resets level progress")
     _expect(game.zeka_coins == 23, "successful first prestige grants exactly 20 coins")
     _expect(game._level_cap_for_prestige(game.prestige_count) == 1200, "prestige advances to next level cap")
