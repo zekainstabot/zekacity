@@ -162,7 +162,7 @@ func _make_ui():
     var stone_icon = TextureRect.new()
     stone_icon.texture = load("res://assets/icons/stone.svg")
     stone_icon.rect_position = Vector2(20, 19)
-    stone_icon.rect_size = Vector2(18, 18)
+    stone_icon.rect_size = Vector2(12, 12)
     stone_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     root.add_child(stone_icon)
     stone_counter_label = Label.new()
