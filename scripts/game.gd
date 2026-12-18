@@ -56,8 +56,8 @@ const ROBOT_UPGRADE_COST_GROWTH = 1.35 # Each next level costs 35% more.
 const ROBOT_SPEED_UPGRADE_BASE_COST = 7
 const ROBOT_ROCK_VALUE_UPGRADE_BASE_COST = 8
 const ROBOT_REST_UPGRADE_BASE_COST = 9
-const SPAWNER_BASE_INTERVAL = 5.0
-const SPAWNER_INTERVAL_REDUCTION_PER_UPGRADE = 0.25
+const SPAWNER_BASE_INTERVAL = 7.0
+const SPAWNER_INTERVAL_REDUCTION_PER_UPGRADE = 0.02
 const SPAWNER_MIN_INTERVAL = 1.0
 const MAX_GROUND_ROCKS = 50
 const SPAWNER_UPGRADE_BASE_COST = 7
@@ -326,7 +326,7 @@ func _make_ui():
     build_panel = _make_panel(root, "Build", "The Stone Spawner produces stones over time.")
     spawner_button = _make_button(build_panel, "Build Stone Spawner - 10 Stones", Rect2(28, 105, 390, 58), "_request_build_spawner")
 
-    upgrade_panel = _make_panel(root, "Stone Spawner", "Each upgrade reduces the production interval by 0.25 seconds (minimum 1 second). Each level costs 35% more.")
+    upgrade_panel = _make_panel(root, "Stone Spawner", "Each upgrade reduces the production interval by 0.02 seconds (minimum 1 second). Each assigned robot adds a compound 20% production-speed bonus. Each level costs 35% more.")
     upgrade_panel.rect_size = Vector2(500, 300)
     spawner_upgrade_info_label = Label.new()
     spawner_upgrade_info_label.rect_position = Vector2(28, 118)
@@ -713,16 +713,25 @@ func _build_spawner():
     hint_label.text = "Stone Spawner built. Automatic production has started."
     _refresh_ui()
 
+func _round_up_two_decimals(value):
+    # Display and timing values never show or use more than two decimals.
+    return ceil(value * 100.0) / 100.0
+
+
 func _spawner_interval():
     var interval = SPAWNER_BASE_INTERVAL - SPAWNER_INTERVAL_REDUCTION_PER_UPGRADE * spawner_upgrade_level
     interval = max(SPAWNER_MIN_INTERVAL, interval)
-    # Assigned workers may help production, but never bypass the one-second floor.
+    # Each assigned robot compounds production speed by 20%; the interval
+    # is rounded upward to hundredths and can never pass the one-second floor.
     interval /= pow(1.2, spawner_assigned_robots)
-    return max(SPAWNER_MIN_INTERVAL, interval)
+    interval = max(SPAWNER_MIN_INTERVAL, _round_up_two_decimals(interval))
+    return interval
+
 
 func _spawner_rate():
-    # Keep the existing rate-based UI and callers in sync with the new interval system.
-    return 1.0 / _spawner_interval()
+    # Preserve the rate-based UI while keeping its displayed precision consistent.
+    return _round_up_two_decimals(1.0 / _spawner_interval())
+
 
 func _next_spawner_upgrade_cost():
     return int(ceil(SPAWNER_UPGRADE_BASE_COST * pow(SPAWNER_UPGRADE_COST_GROWTH, spawner_upgrade_level)))
@@ -853,7 +862,7 @@ func _refresh_ui():
         robot_capacity_upgrade_button.text = "Increase Capacity to %d - %d Zeka Coins" % [capacity + ROBOT_CAPACITY_UPGRADE_STEP, _next_robot_capacity_upgrade_cost()]
         robot_capacity_upgrade_button.disabled = zeka_coins < _next_robot_capacity_upgrade_cost()
     if is_instance_valid(spawner_upgrade_info_label):
-        spawner_upgrade_info_label.text = "Current Rate: %.2f stones/sec | Time per Stone: %.2f sec | Next Upgrade: %d Zeka Coins\nAssigned Robots: %d/%d | Speed Bonus per Robot: 20%%" % [_spawner_rate(), _spawner_interval(), _next_spawner_upgrade_cost(), spawner_assigned_robots, SPAWNER_ROBOT_CAPACITY]
+        spawner_upgrade_info_label.text = "Current Rate: %.2f stones/sec | Time per Stone: %.2f sec | Next Upgrade: %d Zeka Coins\nAssigned Robots: %d/%d | Compound Speed Bonus: 20%% per robot" % [_spawner_rate(), _spawner_interval(), _next_spawner_upgrade_cost(), spawner_assigned_robots, SPAWNER_ROBOT_CAPACITY]
     if is_instance_valid(spawner_upgrade_button):
         spawner_upgrade_button.disabled = not spawner_built or zeka_coins < _next_spawner_upgrade_cost()
         spawner_upgrade_button.text = "Upgrade Speed - %d Zeka Coins" % _next_spawner_upgrade_cost()
