@@ -40,6 +40,7 @@ func _run():
     _test_rock_delivery_reward_popup(game)
     _test_spawner_ground_button_confirmation(game)
     _test_spawner_production_rate_and_rock_cap(game)
+    _test_spawner_outlet_alignment(game)
     _test_camera_drag(game)
     _test_primary_button_actions(game)
     _test_button_affordability_visual_states(game)
@@ -296,6 +297,16 @@ func _test_rock_delivery_reward_popup(game):
             "floating reward must drift upward above the delivered stone")
         _expect(popup.modulate.a < 1.0,
             "floating reward must fade while visible")
+
+func _test_spawner_outlet_alignment(game):
+    var outlet = game._spawner_outlet_position()
+    _expect(outlet == game.spawner_position + Vector2(58.0, 20.0),
+        "spawner rock origin must be attached to the visible chute mouth")
+    _expect(game.get_script().source_code.find("_spawner_outlet_position()") >= 0,
+        "spawner must use the shared outlet-position helper")
+    var source = game.get_script().source_code
+    _expect(source.find('"pos": _spawner_outlet_position()') >= 0,
+        "newly spawned stones must originate at the visible chute outlet")
 
 func _test_spawner_production_rate_and_rock_cap(game):
     _expect(is_equal_approx(game._spawner_interval(), 7.0),
