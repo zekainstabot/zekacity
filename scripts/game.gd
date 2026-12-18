@@ -167,8 +167,8 @@ func _make_ui():
     # Dedicated currency counters with the game's own illustrated icons.
     var stone_icon = TextureRect.new()
     stone_icon.texture = load("res://assets/icons/stone.svg")
-    stone_icon.rect_position = Vector2(20, 19)
-    stone_icon.rect_size = Vector2(4, 4)
+    stone_icon.rect_position = Vector2(20, 16)
+    stone_icon.rect_size = Vector2(16, 16)
     stone_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     root.add_child(stone_icon)
     stone_counter_label = Label.new()
@@ -179,8 +179,8 @@ func _make_ui():
 
     var zeka_icon = TextureRect.new()
     zeka_icon.texture = load("res://assets/icons/zeka_coin.svg")
-    zeka_icon.rect_position = Vector2(165, 19)
-    zeka_icon.rect_size = Vector2(4, 4)
+    zeka_icon.rect_position = Vector2(165, 16)
+    zeka_icon.rect_size = Vector2(16, 16)
     zeka_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     root.add_child(zeka_icon)
     zeka_counter_label = Label.new()
@@ -191,8 +191,8 @@ func _make_ui():
 
     prestige_hud_icon = TextureRect.new()
     prestige_hud_icon.texture = load("res://assets/icons/prestige.svg")
-    prestige_hud_icon.rect_position = Vector2(320, 19)
-    prestige_hud_icon.rect_size = Vector2(4, 4)
+    prestige_hud_icon.rect_position = Vector2(320, 16)
+    prestige_hud_icon.rect_size = Vector2(16, 16)
     prestige_hud_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     root.add_child(prestige_hud_icon)
     prestige_counter_label = Label.new()
