@@ -255,10 +255,10 @@ func _button_style(bg, border, radius):
     style.border_color = border
     style.set_border_width_all(2)
     style.set_corner_radius_all(radius)
-    style.set_content_margin_all(9)
-    style.shadow_color = Color(0.0, 0.0, 0.0, 0.28)
-    style.shadow_size = 3
-    style.shadow_offset = Vector2(0, 2)
+    style.set_content_margin_all(10)
+    style.shadow_color = Color(0.0, 0.0, 0.0, 0.38)
+    style.shadow_size = 5
+    style.shadow_offset = Vector2(0, 3)
     return style
 
 func _make_button(parent, text_value, rect, method_name):
@@ -1311,49 +1311,57 @@ func _draw():
 
 func _draw_building(center, label_text, tint):
     var is_workshop = label_text == "ربات‌خانه"
-    # Foundation and soft ground shadow.
-    draw_rect(Rect2(center.x - 70, center.y + 31, 140, 9), Color(0.02, 0.025, 0.025, 0.55), true)
+    draw_rect(Rect2(center.x - 76, center.y + 31, 152, 11), Color(0.02, 0.025, 0.025, 0.42), true)
+    draw_rect(Rect2(center.x - 69, center.y + 25, 138, 12), Color(0.18, 0.17, 0.15), true)
     draw_rect(Rect2(center.x - 66, center.y - 34, 132, 66), tint, true)
     draw_rect(Rect2(center.x - 66, center.y - 34, 132, 66), Color(0.10, 0.10, 0.09), false, 3.0)
-    # Distinct roof silhouette for each building.
+    for side in [-1, 1]:
+        draw_rect(Rect2(center.x + side * 55 - 4, center.y - 28, 8, 57), Color(0.16, 0.19, 0.19), true)
+        draw_rect(Rect2(center.x + side * 55 - 2, center.y - 25, 4, 51), Color(0.62, 0.53, 0.39), true)
+    draw_rect(Rect2(center.x - 62, center.y + 22, 124, 5), Color(0.12, 0.14, 0.14), true)
     if is_workshop:
         draw_colored_polygon(PoolVector2Array([
-            Vector2(center.x - 73, center.y - 34), Vector2(center.x, center.y - 62),
-            Vector2(center.x + 73, center.y - 34)
-        ]), Color(0.34, 0.39, 0.40))
-        draw_line(Vector2(center.x - 73, center.y - 34), Vector2(center.x, center.y - 62), Color(0.16, 0.18, 0.18), 3.0)
-        draw_line(Vector2(center.x, center.y - 62), Vector2(center.x + 73, center.y - 34), Color(0.16, 0.18, 0.18), 3.0)
-        # Workshop sign and a small robot emblem.
-        draw_rect(Rect2(center.x - 25, center.y - 25, 50, 20), Color(0.12, 0.20, 0.22), true)
-        draw_rect(Rect2(center.x - 25, center.y - 25, 50, 20), Color(0.68, 0.63, 0.50), false, 1.5)
-        draw_rect(Rect2(center.x - 9, center.y - 21, 18, 12), Color(0.72, 0.67, 0.55), true)
-        draw_circle(Vector2(center.x - 4, center.y - 16), 1.5, Color(0.10, 0.16, 0.17))
-        draw_circle(Vector2(center.x + 4, center.y - 16), 1.5, Color(0.10, 0.16, 0.17))
-        # Wide workshop doors and lit side windows.
-        draw_rect(Rect2(center.x - 21, center.y - 2, 42, 34), Color(0.12, 0.16, 0.17), true)
-        draw_line(Vector2(center.x, center.y - 1), Vector2(center.x, center.y + 31), Color(0.39, 0.42, 0.39), 2.0)
-        draw_rect(Rect2(center.x - 54, center.y - 17, 18, 16), Color(0.85, 0.68, 0.34), true)
-        draw_rect(Rect2(center.x + 36, center.y - 17, 18, 16), Color(0.85, 0.68, 0.34), true)
-        draw_rect(Rect2(center.x + 39, center.y - 14, 12, 10), Color(1.0, 0.83, 0.48), true)
-        # Chimney with a faint puff.
-        draw_rect(Rect2(center.x + 43, center.y - 57, 13, 25), Color(0.25, 0.27, 0.26), true)
-        draw_circle(Vector2(center.x + 57, center.y - 65), 5.0, Color(0.62, 0.61, 0.55, 0.24))
+            Vector2(center.x - 78, center.y - 32), Vector2(center.x - 58, center.y - 54),
+            Vector2(center.x, center.y - 69), Vector2(center.x + 58, center.y - 54),
+            Vector2(center.x + 78, center.y - 32), Vector2(center.x + 65, center.y - 27),
+            Vector2(center.x, center.y - 58), Vector2(center.x - 65, center.y - 27)
+        ]), Color(0.22, 0.29, 0.32))
+        draw_line(Vector2(center.x - 78, center.y - 32), Vector2(center.x, center.y - 69), Color(0.66, 0.70, 0.68), 3.0)
+        draw_line(Vector2(center.x, center.y - 69), Vector2(center.x + 78, center.y - 32), Color(0.66, 0.70, 0.68), 3.0)
+        draw_line(Vector2(center.x - 67, center.y - 28), Vector2(center.x + 67, center.y - 28), Color(0.83, 0.58, 0.30), 4.0)
+        draw_rect(Rect2(center.x - 29, center.y - 22, 58, 19), Color(0.08, 0.16, 0.18), true)
+        draw_rect(Rect2(center.x - 29, center.y - 22, 58, 19), Color(0.76, 0.62, 0.40), false, 2.0)
+        draw_rect(Rect2(center.x - 10, center.y - 18, 20, 12), Color(0.70, 0.75, 0.70), true)
+        draw_circle(Vector2(center.x - 5, center.y - 13), 2.0, Color(0.08, 0.16, 0.18))
+        draw_circle(Vector2(center.x + 5, center.y - 13), 2.0, Color(0.08, 0.16, 0.18))
+        draw_rect(Rect2(center.x - 24, center.y + 1, 48, 30), Color(0.08, 0.12, 0.14), true)
+        draw_rect(Rect2(center.x - 24, center.y + 1, 48, 30), Color(0.57, 0.57, 0.51), false, 2.0)
+        for seam in range(1, 4):
+            draw_line(Vector2(center.x - 21, center.y + seam * 7), Vector2(center.x + 21, center.y + seam * 7), Color(0.32, 0.37, 0.36), 1.5)
+        for side in [-1, 1]:
+            draw_rect(Rect2(center.x + side * 43 - 9, center.y - 15, 18, 18), Color(0.10, 0.18, 0.20), true)
+            draw_rect(Rect2(center.x + side * 43 - 6, center.y - 12, 12, 12), Color(1.0, 0.70, 0.30), true)
+        draw_rect(Rect2(center.x + 43, center.y - 62, 14, 29), Color(0.23, 0.26, 0.26), true)
+        draw_rect(Rect2(center.x + 40, center.y - 66, 20, 5), Color(0.56, 0.55, 0.49), true)
+        draw_circle(Vector2(center.x + 61, center.y - 72), 6.0, Color(0.72, 0.74, 0.70, 0.25))
     else:
-        # Stone spawner: hopper, chute and a visible stone output.
         draw_colored_polygon(PoolVector2Array([
-            Vector2(center.x - 43, center.y - 27), Vector2(center.x + 43, center.y - 27),
-            Vector2(center.x + 27, center.y - 2), Vector2(center.x - 27, center.y - 2)
-        ]), Color(0.55, 0.48, 0.36))
-        draw_rect(Rect2(center.x - 43, center.y - 29, 86, 5), Color(0.28, 0.29, 0.27), true)
-        draw_rect(Rect2(center.x - 12, center.y - 2, 24, 30), Color(0.25, 0.27, 0.26), true)
-        draw_rect(Rect2(center.x - 31, center.y + 9, 62, 8), Color(0.16, 0.18, 0.18), true)
-        draw_line(Vector2(center.x - 27, center.y + 13), Vector2(center.x + 27, center.y + 13), Color(0.72, 0.66, 0.53), 2.0)
-        draw_circle(Vector2(center.x + 42, center.y + 23), 8.0, Color(0.46, 0.45, 0.41))
-        draw_circle(Vector2(center.x + 40, center.y + 20), 3.0, Color(0.63, 0.61, 0.55))
-        draw_rect(Rect2(center.x - 58, center.y - 18, 13, 35), Color(0.27, 0.29, 0.28), true)
-        draw_rect(Rect2(center.x + 45, center.y - 18, 13, 35), Color(0.27, 0.29, 0.28), true)
-    # Doorway label plaque.
-    draw_rect(Rect2(center.x - 53, center.y + 34, 106, 5), Color(0.10, 0.12, 0.12), true)
+            Vector2(center.x - 48, center.y - 28), Vector2(center.x + 48, center.y - 28),
+            Vector2(center.x + 31, center.y - 2), Vector2(center.x - 31, center.y - 2)
+        ]), Color(0.58, 0.48, 0.33))
+        draw_rect(Rect2(center.x - 52, center.y - 33, 104, 7), Color(0.18, 0.22, 0.22), true)
+        draw_line(Vector2(center.x - 48, center.y - 28), Vector2(center.x + 48, center.y - 28), Color(0.91, 0.68, 0.34), 3.0)
+        draw_rect(Rect2(center.x - 17, center.y - 2, 34, 31), Color(0.20, 0.24, 0.24), true)
+        draw_rect(Rect2(center.x - 13, center.y + 2, 26, 23), Color(0.10, 0.14, 0.15), true)
+        draw_rect(Rect2(center.x - 40, center.y + 13, 80, 9), Color(0.12, 0.15, 0.15), true)
+        draw_line(Vector2(center.x - 36, center.y + 17), Vector2(center.x + 36, center.y + 17), Color(0.88, 0.65, 0.29), 2.0)
+        for side in [-1, 1]:
+            draw_rect(Rect2(center.x + side * 53 - 7, center.y - 19, 14, 42), Color(0.23, 0.27, 0.27), true)
+            draw_rect(Rect2(center.x + side * 53 - 4, center.y - 14, 8, 31), Color(0.70, 0.47, 0.27), true)
+        draw_circle(Vector2(center.x + 43, center.y + 25), 9.0, Color(0.43, 0.44, 0.42))
+        draw_circle(Vector2(center.x + 41, center.y + 22), 4.0, Color(0.70, 0.67, 0.59))
+    draw_rect(Rect2(center.x - 48, center.y + 34, 96, 7), Color(0.08, 0.11, 0.12), true)
+    draw_rect(Rect2(center.x + 48, center.y + 35, 8, 5), Color(0.43, 0.82, 0.43), true)
 
 
 func _draw_rock(pos, radius):
