@@ -43,6 +43,7 @@ func _run():
     _test_camera_drag(game)
     _test_primary_button_actions(game)
     _test_button_affordability_visual_states(game)
+    _test_bottom_navigation_appearance(game)
 
     game.queue_free()
     yield(self, "idle_frame")
@@ -54,6 +55,27 @@ func _run():
 
     print("UI_PANEL_CLOSE_PORTRAIT_CAMERA_TESTS_OK")
     quit(0)
+
+func _test_bottom_navigation_appearance(game):
+    var expected_labels = ["Shop", "Robots", "Build", "Prestige", "Locked"]
+    var buttons = game.bottom_navigation_buttons
+    _expect(buttons.size() == 5, "bottom navigation must contain exactly five buttons")
+    if buttons.size() != 5:
+        return
+    for i in range(buttons.size()):
+        var button = buttons[i]
+        _expect(button.text == expected_labels[i], "bottom navigation label %d must stay intact on one line" % i)
+        _expect(button.clip_text, "bottom navigation labels must never wrap")
+        _expect(button.icon != null, "bottom navigation button %s must have its dedicated icon" % expected_labels[i])
+        if button.icon != null:
+            _expect(button.icon.get_width() <= 24 and button.icon.get_height() <= 24,
+                "bottom navigation icon %s must stay compact" % expected_labels[i])
+        var normal_style = button.get_stylebox("normal")
+        _expect(normal_style is StyleBoxFlat, "bottom navigation button %s must use a custom cream style" % expected_labels[i])
+        if normal_style is StyleBoxFlat:
+            _expect(normal_style.bg_color.r > 0.78 and normal_style.bg_color.g > 0.70 and normal_style.bg_color.b > 0.55,
+                "bottom navigation button %s must use a cream background" % expected_labels[i])
+    _expect(buttons[4].disabled, "the fifth bottom navigation button must remain locked")
 
 func _test_panel_close_buttons(game):
     var panel_names = [
