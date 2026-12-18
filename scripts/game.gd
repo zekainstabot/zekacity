@@ -1115,10 +1115,15 @@ func _process_cave_rocks(delta):
                     rock["vel"].y = 0.0
                 rock["vel"].x *= CAVE_ROCK_FRICTION
 
-            # Solid left cave wall; the right edge intentionally remains an open exit.
+            # Solid walls keep rocks inside the shortened underground tunnel.
             if rock["pos"].x - ROCK_RADIUS < 72.0:
                 rock["pos"].x = 72.0 + ROCK_RADIUS
                 if rock["vel"].x < 0.0:
+                    rock["vel"].x = -rock["vel"].x * CAVE_ROCK_RESTITUTION
+                rock["vel"].y *= CAVE_ROCK_FRICTION
+            elif rock["pos"].x + ROCK_RADIUS > CAVE_END_X:
+                rock["pos"].x = CAVE_END_X - ROCK_RADIUS
+                if rock["vel"].x > 0.0:
                     rock["vel"].x = -rock["vel"].x * CAVE_ROCK_RESTITUTION
                 rock["vel"].y *= CAVE_ROCK_FRICTION
             cave_rocks[i] = rock
