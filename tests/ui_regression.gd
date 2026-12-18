@@ -197,6 +197,19 @@ func _test_robot_cave_throw_direction(game):
     _expect(is_equal_approx(velocity.x, -100.0) and is_equal_approx(velocity.y, 250.0),
         "robot throw must use the configured left-down trajectory")
 
+func _test_robot_vintage_visual_palette(game):
+    var enamel = game.ROBOT_ENAMEL_COLOR
+    var body = game.ROBOT_BODY_COLOR
+    var brass = game.ROBOT_BRASS_COLOR
+    _expect(enamel.r > enamel.b and enamel.g > enamel.b,
+        "robot enamel must use a warm aged-ivory palette")
+    _expect(body.r > body.g and body.g > body.b,
+        "robot body must use warm painted tin rather than a modern teal shell")
+    _expect(brass.r > brass.g and brass.g > brass.b,
+        "robot details must use muted brass accents")
+    _expect(game.ROBOT_ENAMEL_LIGHT.r > enamel.r,
+        "robot enamel must include a lighter highlight for dimensional paint")
+
 func _test_camera_drag(game):
     var max_camera_x = float(game.WORLD_W - game.SCREEN_W)
     game._close_panels()
