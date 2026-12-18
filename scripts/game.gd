@@ -56,8 +56,10 @@ const ROBOT_UPGRADE_COST_GROWTH = 1.35 # Each next level costs 35% more.
 const ROBOT_SPEED_UPGRADE_BASE_COST = 7
 const ROBOT_ROCK_VALUE_UPGRADE_BASE_COST = 8
 const ROBOT_REST_UPGRADE_BASE_COST = 9
-const SPAWNER_BASE_RATE = 0.5
-const SPAWNER_RATE_PER_UPGRADE = 0.02
+const SPAWNER_BASE_INTERVAL = 5.0
+const SPAWNER_INTERVAL_REDUCTION_PER_UPGRADE = 0.25
+const SPAWNER_MIN_INTERVAL = 1.0
+const MAX_GROUND_ROCKS = 50
 const SPAWNER_UPGRADE_BASE_COST = 7
 const SPAWNER_UPGRADE_COST_GROWTH = 1.35
 const CAVE_ROCK_FRICTION = 0.86
@@ -324,7 +326,7 @@ func _make_ui():
     build_panel = _make_panel(root, "Build", "The Stone Spawner produces stones over time.")
     spawner_button = _make_button(build_panel, "Build Stone Spawner - 10 Stones", Rect2(28, 105, 390, 58), "_request_build_spawner")
 
-    upgrade_panel = _make_panel(root, "Stone Spawner", "Each upgrade increases production by 0.02 stones per second. Each level costs 35% more.")
+    upgrade_panel = _make_panel(root, "Stone Spawner", "Each upgrade reduces the production interval by 0.25 seconds (minimum 1 second). Each level costs 35% more.")
     upgrade_panel.rect_size = Vector2(500, 300)
     spawner_upgrade_info_label = Label.new()
     spawner_upgrade_info_label.rect_position = Vector2(28, 118)
@@ -711,12 +713,12 @@ func _build_spawner():
     hint_label.text = "Stone Spawner built. Automatic production has started."
     _refresh_ui()
 
-func _spawner_rate():
-    var upgraded_base_rate = SPAWNER_BASE_RATE + SPAWNER_RATE_PER_UPGRADE * spawner_upgrade_level
-    return upgraded_base_rate * pow(1.2, spawner_assigned_robots)
-
 func _spawner_interval():
-    return 1.0 / _spawner_rate()
+    var interval = SPAWNER_BASE_INTERVAL - SPAWNER_INTERVAL_REDUCTION_PER_UPGRADE * spawner_upgrade_level
+    interval = max(SPAWNER_MIN_INTERVAL, interval)
+    # Assigned workers may help production, but never bypass the one-second floor.
+    interval /= pow(1.2, spawner_assigned_robots)
+    return max(SPAWNER_MIN_INTERVAL, interval)
 
 func _next_spawner_upgrade_cost():
     return int(ceil(SPAWNER_UPGRADE_BASE_COST * pow(SPAWNER_UPGRADE_COST_GROWTH, spawner_upgrade_level)))
@@ -1004,8 +1006,16 @@ func _process_bulldozer(delta):
         else:
             hint_label.text = "Scheduled bulldozer run started."
 
+func _spawner_rock_count():
+    # Count both landed stones and stones currently falling from the spawner.
+    return ground_rocks.size() + spawner_falling_rocks.size()
+
 func _process_spawner(delta):
     if not spawner_built:
+        return
+    # Pause production at the world-rock cap; resume automatically when robots clear space.
+    if _spawner_rock_count() >= MAX_GROUND_ROCKS:
+        spawner_timer = min(spawner_timer, _spawner_interval())
         return
     spawner_timer -= delta
     if spawner_timer <= 0.0:
