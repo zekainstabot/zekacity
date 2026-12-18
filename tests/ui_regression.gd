@@ -29,6 +29,7 @@ func _run():
     yield(self, "idle_frame")
 
     _test_panel_close_buttons(game)
+    _test_button_label_collisions(game)
     _test_portrait_layout(game)
     _test_camera_drag(game)
 
@@ -86,6 +87,36 @@ func _test_panel_close_buttons(game):
         for other_name in panel_names:
             var other_panel = game.get(other_name)
             _expect(not other_panel.visible, "× on " + panel_name + " must close " + other_name)
+
+func _test_button_label_collisions(game):
+    # Check every UI container independently. Button and Label siblings must
+    # not occupy the same visible area; nested controls are checked at their
+    # own parent so intentional panel containment is not reported.
+    _check_sibling_button_label_collisions(game.ui_layer, "ui_layer")
+
+func _check_sibling_button_label_collisions(parent, parent_path):
+    var children = parent.get_children()
+    for i in range(children.size()):
+        var first = children[i]
+        if first is Control:
+            for j in range(i + 1, children.size()):
+                var second = children[j]
+                if not second is Control:
+                    continue
+                var is_button_label_pair = (first is Button and second is Label) or (first is Label and second is Button)
+                if not is_button_label_pair:
+                    continue
+                if not first.visible or not second.visible:
+                    continue
+                var first_rect = first.get_global_rect()
+                var second_rect = second.get_global_rect()
+                var overlap = first_rect.intersection(second_rect)
+                _expect(overlap.size.x <= 1.0 or overlap.size.y <= 1.0,
+                    "%s: button '%s' and label '%s' must not overlap (%.1fx%.1f)" % [
+                        parent_path, first.name, second.name, overlap.size.x, overlap.size.y
+                    ])
+        if first is Control and first.get_child_count() > 0:
+            _check_sibling_button_label_collisions(first, parent_path + "/" + first.name)
 
 func _test_portrait_layout(game):
     _expect(game.SCREEN_W == 720, "game reference width must be 720")
