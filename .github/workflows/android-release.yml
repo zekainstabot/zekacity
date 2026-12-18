@@ -116,7 +116,9 @@ jobs:
           test -s build/ZekaCity.apk
           file build/ZekaCity.apk
           AAPT="$ANDROID_HOME/build-tools/33.0.2/aapt"
-          "$AAPT" dump badging build/ZekaCity.apk | grep -q "orientation=.portrait."
+          MANIFEST_DUMP="$("$AAPT" dump xmltree build/ZekaCity.apk AndroidManifest.xml)"
+          printf '%s\n' "$MANIFEST_DUMP" | grep -A2 -B2 'android:screenOrientation'
+          printf '%s\n' "$MANIFEST_DUMP" | grep -Eq 'android:screenOrientation.*(=1|0x00000001|portrait)'
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
