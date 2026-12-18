@@ -38,7 +38,7 @@ check_log "$LOG_DIR/editor.log"
 
 echo "[2/2] Launch main scene for a headless runtime smoke test (timeout: ${RUNTIME_TIMEOUT}s)"
 set +e
-timeout --signal=TERM --kill-after=15s "${RUNTIME_TIMEOUT}s" "$GODOT_BIN" --no-window --path . --quit-after 10 2>&1 | tee "$LOG_DIR/runtime.log"
+timeout --signal=TERM --kill-after=15s "${RUNTIME_TIMEOUT}s" "$GODOT_BIN" --no-window --audio-driver Dummy --path . --quit-after 10 2>&1 | tee "$LOG_DIR/runtime.log"
 status=${PIPESTATUS[0]}
 set -e
 if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
