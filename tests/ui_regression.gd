@@ -101,7 +101,7 @@ func _test_prestige_chamber(game):
     _expect(game.prestige_panel.visible, "Prestige button must open the Prestige Chamber before the milestone")
     _expect(game.prestige_status_label.text.find("ASCENSION IN PROGRESS") >= 0, "Prestige Chamber must show the current era status")
     _expect(game.prestige_reward_label.text == "+20 ZEKA COINS", "Prestige Chamber must preview the next permanent reward")
-    _expect(not game.prestige_confirm_button.disabled, "Prestige action state is refreshed from the milestone")
+    _expect(game.prestige_confirm_button.disabled, "Prestige action must remain locked before the milestone")
     _expect(game.prestige_progress_fill.rect_size.x > 0.0, "Prestige Chamber must visualize current progress")
     _expect(game.prestige_confirm_button.disabled, "Prestige confirmation must stay locked before the required milestone")
     game.total_delivered = 500
