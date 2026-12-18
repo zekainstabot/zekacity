@@ -35,6 +35,7 @@ func _run():
     _test_robot_cave_throw_direction(game)
     _test_rock_delivery_reward_popup(game)
     _test_spawner_ground_button_confirmation(game)
+    _test_spawner_production_rate_and_rock_cap(game)
     _test_camera_drag(game)
 
     game.queue_free()
@@ -245,6 +246,40 @@ func _test_rock_delivery_reward_popup(game):
             "floating reward must drift upward above the delivered stone")
         _expect(popup.modulate.a < 1.0,
             "floating reward must fade while visible")
+
+func _test_spawner_production_rate_and_rock_cap(game):
+    _expect(is_equal_approx(game._spawner_interval(), 5.0),
+        "spawner must start with a five-second production interval")
+    game.spawner_upgrade_level = 1
+    _expect(is_equal_approx(game._spawner_interval(), 4.75),
+        "each spawner upgrade must reduce interval by 0.25 seconds")
+    game.spawner_upgrade_level = 16
+    _expect(is_equal_approx(game._spawner_interval(), 1.0),
+        "spawner interval must never fall below one second")
+    game.spawner_upgrade_level = 0
+    game.spawner_assigned_robots = 10
+    _expect(is_equal_approx(game._spawner_interval(), 1.0),
+        "assigned robots must not bypass the one-second minimum")
+    game.spawner_assigned_robots = 0
+
+    game.spawner_built = true
+    game.ground_rocks.clear()
+    game.spawner_falling_rocks.clear()
+    for i in range(game.MAX_GROUND_ROCKS):
+        game.ground_rocks.append({"pos": Vector2(430, 460), "radius": game.ROCK_RADIUS,
+            "vel": Vector2.ZERO, "rotation": 0.0, "reserved_by": -1})
+    game.spawner_timer = 0.0
+    game._process_spawner(1.0)
+    _expect(game.spawner_falling_rocks.empty(),
+        "spawner must stop creating stones at the world-rock cap")
+    game.ground_rocks.pop_back()
+    game.spawner_timer = 0.0
+    game._process_spawner(0.01)
+    _expect(game.spawner_falling_rocks.size() == 1,
+        "spawner must resume after a robot clears one stone slot")
+    game.spawner_built = false
+    game.ground_rocks.clear()
+    game.spawner_falling_rocks.clear()
 
 func _test_spawner_ground_button_confirmation(game):
     var site_button = game.spawner_site_button
