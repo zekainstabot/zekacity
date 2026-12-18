@@ -93,7 +93,10 @@ func _test_portrait_layout(game):
     _expect(ProjectSettings.get_setting("display/window/size/width") == 720, "project viewport width must be 720")
     _expect(ProjectSettings.get_setting("display/window/size/height") == 1280, "project viewport height must be 1280")
     _expect(ProjectSettings.get_setting("display/window/handheld/orientation") == "portrait", "project handheld orientation must be portrait")
-    _expect(is_equal_approx(game.scale.y, game.WORLD_Y_SCALE), "world vertical scale must be initialized")
+    _expect(game.WORLD_W == 720 and game.WORLD_H == 1600, "world geometry must be portrait-native")
+    _expect(game.scale == Vector2.ONE, "portrait world must not use distortion scaling")
+    _expect(game.SURFACE_Y < game.CAVE_GATE_Y and game.CAVE_GATE_Y < game.CAVE_FLOOR, "surface, cave mouth and cave floor must be vertically ordered")
+    _expect(game.CAVE_GATE_FROM_X < game.CAVE_GATE_TO_X and game.CAVE_GATE_TO_X <= game.WORLD_W, "straight cave mouth must fit portrait world width")
 
     var root_ui = game.ui_layer.get_child(0)
     var bottom_row = null
@@ -106,42 +109,40 @@ func _test_portrait_layout(game):
         _expect(bottom_row.rect_position.y + bottom_row.rect_size.y <= game.SCREEN_H, "bottom controls must remain inside portrait viewport")
 
 func _test_camera_drag(game):
-    var max_camera_x = float(game.WORLD_W - game.SCREEN_W)
+    var max_camera_y = float(game.WORLD_H - game.SCREEN_H)
     game._close_panels()
-    game._set_camera_x(250.0)
+    game._set_camera_y(100.0)
 
-    # Exercise the same handlers used by _input, without relying on headless
-    # OS touch-event delivery (which is not guaranteed in SceneTree tests).
+    # Exercise vertical map panning using the same handlers as touch input.
     _expect(game._begin_camera_drag(360.0, 500.0), "map touch must start camera drag")
     game._move_camera_drag(-120.0)
-    _expect(is_equal_approx(game.camera_x, 370.0), "left swipe must advance camera by drag distance")
-    _expect(is_equal_approx(game.position.x, -game.camera_x), "camera node position must follow camera_x")
+    _expect(is_equal_approx(game.camera_y, 220.0), "upward swipe must advance camera down the world")
+    _expect(is_equal_approx(game.position.y, -game.camera_y), "camera node y position must follow camera_y")
     game._end_camera_drag()
     _expect(not game.camera_dragging, "touch release must stop camera dragging")
 
-    # Clamp at the right world boundary and keep the rendered node in sync.
-    game._set_camera_x(max_camera_x - 10.0)
+    # Clamp at the lower world boundary.
+    game._set_camera_y(max_camera_y - 10.0)
     game._begin_camera_drag(360.0, 500.0)
     game._move_camera_drag(-100.0)
-    _expect(is_equal_approx(game.camera_x, max_camera_x), "camera must clamp at right world boundary")
-    _expect(is_equal_approx(game.position.x, -max_camera_x), "right boundary clamp must update world position")
+    _expect(is_equal_approx(game.camera_y, max_camera_y), "camera must clamp at lower world boundary")
+    _expect(is_equal_approx(game.position.y, -max_camera_y), "lower boundary clamp must update world y position")
     game._end_camera_drag()
 
-    # Clamp at the left world boundary.
-    game._set_camera_x(5.0)
+    # Clamp at the upper world boundary.
+    game._set_camera_y(5.0)
     game._begin_camera_drag(360.0, 500.0)
     game._move_camera_drag(100.0)
-    _expect(is_equal_approx(game.camera_x, 0.0), "camera must clamp at left world boundary")
-    _expect(is_equal_approx(game.position.x, 0.0), "left boundary clamp must update world position")
+    _expect(is_equal_approx(game.camera_y, 0.0), "camera must clamp at upper world boundary")
+    _expect(is_equal_approx(game.position.y, 0.0), "upper boundary clamp must update world y position")
     game._end_camera_drag()
 
     # HUD/footer touches and open panels must never capture map scrolling.
-    game._set_camera_x(200.0)
+    game._set_camera_y(200.0)
     _expect(not game._begin_camera_drag(360.0, 100.0), "touch in HUD zone must not start camera drag")
     _expect(not game.camera_dragging, "HUD touch must leave camera idle")
     game.shop_panel.visible = true
     _expect(not game._begin_camera_drag(360.0, 500.0), "touch while a panel is open must not start camera drag")
     _expect(not game.camera_dragging, "panel touch must leave camera idle")
     game._move_camera_drag(-100.0)
-    _expect(is_equal_approx(game.camera_x, 200.0), "camera must not move while a panel is open")
-    game._close_panels()
+    _expect(is_equal_approx(game.camera_y, 200.0), "camera must not move while a panel is open")
