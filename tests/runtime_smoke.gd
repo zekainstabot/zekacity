@@ -27,7 +27,7 @@ func _run():
     _expect(game.is_inside_tree(), "main scene must enter SceneTree and complete _ready")
     if game.has_method("_process"):
         game._process(0.016)
-    _expect(game.has_node(""), "runtime scene remains valid after one process tick")
+    _expect(is_instance_valid(game), "runtime scene remains valid after one process tick")
     root.remove_child(game)
     game.free()
 
