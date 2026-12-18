@@ -33,5 +33,6 @@ jobs:
           "$GODOT_BIN" --version
 
       - name: Run syntax and runtime smoke tests
+        timeout-minutes: 7
         shell: bash
         run: bash tests/validate_godot.sh
