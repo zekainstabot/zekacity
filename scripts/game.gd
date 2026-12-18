@@ -834,13 +834,13 @@ func _refresh_robot_upgrade_buttons():
         if not is_instance_valid(button) or not is_instance_valid(detail_label):
             continue
         if levels[i] >= limits[i]:
-            detail_label.text = names[i] + "\\nMAX LEVEL"
+            detail_label.text = names[i] + "\nMAX LEVEL"
             button.text = "MAX"
             button.disabled = true
             button.modulate = Color(0.52, 0.52, 0.52, 1.0)
         else:
             var cost = _robot_upgrade_price(bases[i], levels[i])
-            detail_label.text = names[i] + "\\n" + details[i]
+            detail_label.text = names[i] + "\n" + details[i]
             button.text = "%d Stones" % cost
             button.disabled = currency_stone < cost
             button.modulate = Color(0.52, 0.52, 0.52, 1.0) if button.disabled else Color(1.0, 1.0, 1.0, 1.0)
