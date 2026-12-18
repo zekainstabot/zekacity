@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+GODOT_BIN="${GODOT_BIN:-godot}"
+LOG_DIR="${RUNNER_TEMP:-/tmp}/zekacity-godot-tests"
+mkdir -p "$LOG_DIR"
+
+check_log() {
+  local log_file="$1"
+  if grep -En 'SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid set index|Nonexistent function|Attempt to call' "$log_file"; then
+    echo "Godot script errors were detected."
+    return 1
+  fi
+}
+
+echo "[1/2] Import and parse project scripts (Godot editor)"
+set +e
+"$GODOT_BIN" --no-window --editor --path . --quit 2>&1 | tee "$LOG_DIR/editor.log"
+status=${PIPESTATUS[0]}
+set -e
+if [ "$status" -ne 0 ]; then
+  echo "Godot editor validation exited with code $status."
+  exit "$status"
+fi
+check_log "$LOG_DIR/editor.log"
+
+echo "[2/2] Launch main scene for a short headless runtime smoke test"
+set +e
+"$GODOT_BIN" --no-window --path . --quit-after 10 2>&1 | tee "$LOG_DIR/runtime.log"
+status=${PIPESTATUS[0]}
+set -e
+if [ "$status" -ne 0 ]; then
+  echo "Godot runtime smoke test exited with code $status."
+  exit "$status"
+fi
+check_log "$LOG_DIR/runtime.log"
+
+echo "Godot syntax and runtime smoke tests passed."
