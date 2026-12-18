@@ -29,11 +29,19 @@ func _new_game():
     game.level_bar_fill = ColorRect.new()
     game.prestige_hud_icon = TextureRect.new()
     game.prestige_button = Button.new()
+    game.prestige_status_label = Label.new()
+    game.prestige_requirement_label = Label.new()
+    game.prestige_progress_fill = ColorRect.new()
+    game.prestige_reward_label = Label.new()
+    game.prestige_reset_label = Label.new()
+    game.prestige_confirm_button = Button.new()
     for panel_name in ["shop_panel", "build_panel", "upgrade_panel", "prestige_panel", "robot_upgrade_panel"]:
         game.set(panel_name, Control.new())
     for child in [game.hint_label, game.stone_counter_label, game.zeka_counter_label,
             game.prestige_counter_label, game.level_label, game.level_bar_fill,
-            game.prestige_hud_icon, game.prestige_button, game.shop_panel,
+            game.prestige_hud_icon, game.prestige_button, game.prestige_status_label,
+            game.prestige_requirement_label, game.prestige_progress_fill, game.prestige_reward_label,
+            game.prestige_reset_label, game.prestige_confirm_button, game.shop_panel,
             game.build_panel, game.upgrade_panel, game.prestige_panel, game.robot_upgrade_panel]:
         game.add_child(child)
     game._make_starting_rocks()
@@ -87,7 +95,7 @@ func _test_prestige_boundaries():
     game.capacity = 9
     game.robot_capacity_upgrade_level = 2
     game.robots.append({"state": "idle", "target": -1, "pos": Vector2.ZERO})
-    game._open_prestige()
+    game._perform_prestige()
     _expect(game.prestige_count == 1, "eligible prestige increments count once")
     _expect(game.zeka_coins == 20, "first prestige grants 20 Zeka coins")
     _near(game.currency_stone, 20.0, 0.0001, "prestige resets stone to starting amount")
