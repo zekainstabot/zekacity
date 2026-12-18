@@ -233,7 +233,7 @@ func _make_ui():
     var stone_icon = TextureRect.new()
     stone_icon.texture = load("res://assets/icons/stone.svg")
     stone_icon.rect_position = Vector2(20, 19)
-    stone_icon.rect_size = Vector2(3, 3)
+    stone_icon.rect_size = Vector2(10, 10)
     stone_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     root.add_child(stone_icon)
     stone_counter_label = Label.new()
@@ -245,7 +245,7 @@ func _make_ui():
     var zeka_icon = TextureRect.new()
     zeka_icon.texture = load("res://assets/icons/zeka_coin.svg")
     zeka_icon.rect_position = Vector2(165, 19)
-    zeka_icon.rect_size = Vector2(3, 3)
+    zeka_icon.rect_size = Vector2(10, 10)
     zeka_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     root.add_child(zeka_icon)
     zeka_counter_label = Label.new()
@@ -257,7 +257,7 @@ func _make_ui():
     prestige_hud_icon = TextureRect.new()
     prestige_hud_icon.texture = load("res://assets/icons/prestige.svg")
     prestige_hud_icon.rect_position = Vector2(320, 21.25)
-    prestige_hud_icon.rect_size = Vector2(3, 3)
+    prestige_hud_icon.rect_size = Vector2(10, 10)
     prestige_hud_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     root.add_child(prestige_hud_icon)
     prestige_counter_label = Label.new()
@@ -382,7 +382,7 @@ func _make_ui():
     var prestige_emblem = TextureRect.new()
     prestige_emblem.texture = load("res://assets/icons/prestige.svg")
     prestige_emblem.rect_position = Vector2(18, 18)
-    prestige_emblem.rect_size = Vector2(72, 72)
+    prestige_emblem.rect_size = Vector2(36, 36)
     prestige_emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     prestige_hero.add_child(prestige_emblem)
     prestige_status_label = _make_prestige_label(prestige_hero, Rect2(108, 16, 360, 32), 22, Color(1.0, 0.91, 0.68), true)
@@ -569,7 +569,7 @@ func _make_button(parent, text_value, rect, method_name):
             "_open_prestige": "res://assets/icons/prestige.svg",
             "_locked_button": "res://assets/icons/locked.svg"
         }
-        button.icon = _load_button_icon(nav_icon_paths[method_name], 24)
+        button.icon = _load_button_icon(nav_icon_paths[method_name], 12)
 
     # Shared visual language, with clear roles for navigation, actions and closing.
     var normal_bg = Color(0.105, 0.135, 0.16)
@@ -579,9 +579,8 @@ func _make_button(parent, text_value, rect, method_name):
     var pressed_bg = Color(0.075, 0.095, 0.115)
     var pressed_border = Color(0.72, 0.52, 0.30)
     var is_primary = method_name in ["_build_spawner", "_upgrade_spawner", "_upgrade_robot_speed", "_upgrade_robot_rock_value", "_upgrade_robot_rest", "_upgrade_robot_capacity", "_buy_robot", "_open_prestige"]
-    # Godot 3.6 draws Button.icon at its imported texture size (256x256 for
-    # these SVGs). Keep button actions compact; the correctly scaled 38px HUD
-    # TextureRects remain the visual source for the three currencies.
+    # Keep all HUD and navigation artwork deliberately small and proportional
+    # to nearby labels; SVG source dimensions must never dictate UI icon size.
     if method_name in ["_build_spawner", "_upgrade_robot_speed", "_upgrade_robot_rock_value", "_upgrade_robot_rest", "_buy_robot"]:
         button.text = "🪨 " + text_value
     elif method_name == "_open_prestige":
@@ -590,7 +589,7 @@ func _make_button(parent, text_value, rect, method_name):
         if prestige_icon_texture != null:
             var prestige_icon_image = prestige_icon_texture.get_data()
             if prestige_icon_image != null and prestige_icon_image.get_width() > 0 and prestige_icon_image.get_height() > 0:
-                prestige_icon_image.resize(18, 18, Image.INTERPOLATE_LANCZOS)
+                prestige_icon_image.resize(12, 12, Image.INTERPOLATE_LANCZOS)
                 var small_prestige_icon = ImageTexture.new()
                 small_prestige_icon.create_from_image(prestige_icon_image)
                 button.icon = small_prestige_icon
