@@ -247,10 +247,20 @@ func _make_panel(root, title_text, description):
     var title = Label.new()
     title.text = title_text
     title.rect_position = Vector2(26, 18)
-    title.rect_size = Vector2(440, 32)
+    title.rect_size = Vector2(390, 32)
     title.add_color_override("font_color", Color(1.0, 0.78, 0.42))
     title.add_constant_override("line_spacing", 3)
     panel.add_child(title)
+
+    # A consistent top-right close control on every building and menu panel.
+    var close_button = _make_button(panel, "×", Rect2(438, 8, 48, 42), "_close_panels")
+    close_button.hint_tooltip = "بستن پنجره"
+    close_button.add_stylebox_override("normal", _button_style(Color(0.38, 0.14, 0.13), Color(0.95, 0.48, 0.37), 9))
+    close_button.add_stylebox_override("hover", _button_style(Color(0.58, 0.19, 0.16), Color(1.0, 0.68, 0.48), 9))
+    close_button.add_stylebox_override("pressed", _button_style(Color(0.25, 0.09, 0.09), Color(0.95, 0.48, 0.37), 9))
+    close_button.add_color_override("font_color", Color(1.0, 0.96, 0.91))
+    close_button.add_color_override("font_color_hover", Color(1.0, 1.0, 1.0))
+    close_button.add_constant_override("outline_size", 1)
     var desc = Label.new()
     desc.text = description
     desc.rect_position = Vector2(28, 58)
