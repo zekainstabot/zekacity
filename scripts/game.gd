@@ -609,6 +609,45 @@ func _process(delta):
     _refresh_ui()
     update()
 
+func _setup_bulldozer_audio():
+    var generator = AudioStreamGenerator.new()
+    generator.mix_rate = 22050
+    generator.buffer_length = 0.12
+    bulldozer_audio_player = AudioStreamPlayer.new()
+    bulldozer_audio_player.stream = generator
+    bulldozer_audio_player.volume_db = -18.0
+    add_child(bulldozer_audio_player)
+    bulldozer_audio_player.play()
+    bulldozer_audio_playback = bulldozer_audio_player.get_stream_playback()
+    _update_bulldozer_audio()
+
+func _update_bulldozer_audio():
+    if bulldozer_audio_player == null:
+        return
+    if bulldozer_active:
+        if not bulldozer_audio_player.playing:
+            bulldozer_audio_player.play()
+            bulldozer_audio_playback = bulldozer_audio_player.get_stream_playback()
+    else:
+        if bulldozer_audio_player.playing:
+            bulldozer_audio_player.stop()
+            bulldozer_audio_playback = null
+        return
+    if bulldozer_audio_playback == null:
+        return
+    var frames = bulldozer_audio_playback.get_frames_available()
+    if frames <= 0:
+        return
+    var samples = PoolVector2Array()
+    for i in range(frames):
+        bulldozer_audio_phase += 1.0
+        var t = bulldozer_audio_phase / 22050.0
+        var motor = sin(t * TAU * 72.0) * 0.48 + sin(t * TAU * 144.0) * 0.16
+        var vibration = sin(t * TAU * 9.0) * 0.06
+        var sample = clamp(motor + vibration, -0.7, 0.7)
+        samples.append(Vector2(sample, sample))
+    bulldozer_audio_playback.push_buffer(samples)
+
 func _process_bulldozer(delta):
     if bulldozer_active:
         bulldozer_animation_time += delta
