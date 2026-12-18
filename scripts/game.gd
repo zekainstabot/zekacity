@@ -1368,7 +1368,18 @@ func _draw():
         Vector2(1080, 700), Vector2(1200, 730), Vector2(1320, 705),
         Vector2(WORLD_W, 700), Vector2(WORLD_W, WORLD_H), Vector2(72, WORLD_H)
     ])
-    draw_colored_polygon(cave_outline, Color(0.045, 0.052, 0.063))
+    # Warm cave illumination: replace the near-black interior with layered ambient light.
+    draw_colored_polygon(cave_outline, Color(0.13, 0.115, 0.092))
+    # Broad pools of light keep the cave readable without hiding the rock silhouettes.
+    for light_x in [160, 470, 790, 1110, 1370]:
+        draw_circle(Vector2(light_x, 875), 210.0, Color(1.0, 0.72, 0.38, 0.075))
+        draw_circle(Vector2(light_x, 855), 112.0, Color(1.0, 0.79, 0.49, 0.095))
+        draw_circle(Vector2(light_x, 835), 38.0, Color(1.0, 0.86, 0.62, 0.16))
+        draw_line(Vector2(light_x, 748), Vector2(light_x, 785), Color(0.38, 0.32, 0.23), 5.0)
+        draw_circle(Vector2(light_x, 795), 12.0, Color(1.0, 0.82, 0.52, 0.95))
+        draw_circle(Vector2(light_x, 795), 25.0, Color(1.0, 0.72, 0.38, 0.20))
+    # Subtle illuminated floor bounce.
+    draw_rect(Rect2(72, 1320, WORLD_W - 72, 180), Color(0.55, 0.38, 0.20, 0.10), true)
     draw_polyline(PoolVector2Array([
         Vector2(72, 690), Vector2(150, 720), Vector2(250, 700),
         Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
