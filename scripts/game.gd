@@ -267,8 +267,6 @@ func _make_button(parent, text_value, rect, method_name):
     button.rect_position = rect.position
     button.rect_size = rect.size
     button.align = Button.ALIGN_CENTER
-    button.valign = Button.VALIGN_CENTER
-    button.autowrap = true
     button.add_stylebox_override("normal", _button_style(Color(0.25, 0.19, 0.15), Color(0.77, 0.49, 0.27), 10))
     button.add_stylebox_override("hover", _button_style(Color(0.36, 0.25, 0.17), Color(1.0, 0.72, 0.36), 10))
     button.add_stylebox_override("pressed", _button_style(Color(0.16, 0.13, 0.12), Color(0.93, 0.62, 0.30), 10))
