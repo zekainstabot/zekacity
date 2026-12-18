@@ -8,7 +8,7 @@ func _init():
 func _expect(condition, message):
     if not condition:
         failures += 1
-        push_error("PANEL_CLOSE_TEST_FAILED: " + message)
+        push_error("UI_REGRESSION_FAILED: " + message)
 
 func _run():
     var packed = load("res://Main.tscn")
@@ -25,6 +25,22 @@ func _run():
 
     root.add_child(game)
 
+    _test_panel_close_buttons(game)
+    _test_portrait_layout(game)
+    _test_camera_drag(game)
+
+    game.queue_free()
+    yield(self, "idle_frame")
+
+    if failures > 0:
+        push_error("UI_REGRESSION_TESTS_FAILED count=%d" % failures)
+        quit(1)
+        return
+
+    print("UI_PANEL_CLOSE_PORTRAIT_CAMERA_TESTS_OK")
+    quit(0)
+
+func _test_panel_close_buttons(game):
     var panel_names = [
         "shop_panel",
         "build_panel",
@@ -33,8 +49,6 @@ func _run():
         "robot_upgrade_panel"
     ]
 
-    # Verify the × button exists on every panel, is visible when its panel
-    # opens, and its pressed signal actually closes all panels.
     for panel_name in panel_names:
         var panel = game.get(panel_name)
         _expect(panel != null and is_instance_valid(panel), panel_name + " must be created")
@@ -65,19 +79,102 @@ func _run():
                 connected_to_close_handler = true
         _expect(connected_to_close_handler, panel_name + " × pressed signal must call _close_panels")
 
-        # Emit the real pressed signal and verify every panel is hidden.
         close_button.emit_signal("pressed")
         for other_name in panel_names:
             var other_panel = game.get(other_name)
             _expect(not other_panel.visible, "× on " + panel_name + " must close " + other_name)
 
-    game.queue_free()
-    yield(self, "idle_frame")
+func _test_portrait_layout(game):
+    _expect(game.SCREEN_W == 720, "game reference width must be 720")
+    _expect(game.SCREEN_H == 1280, "game reference height must be portrait 1280")
+    _expect(ProjectSettings.get_setting("display/window/size/width") == 720, "project viewport width must be 720")
+    _expect(ProjectSettings.get_setting("display/window/size/height") == 1280, "project viewport height must be 1280")
+    _expect(game.scale.y == game.WORLD_Y_SCALE, "world vertical scale must be initialized")
 
-    if failures > 0:
-        push_error("PANEL_CLOSE_TESTS_FAILED count=%d" % failures)
-        quit(1)
-        return
+    var bottom_row = game.get_node("CanvasLayer/Control/Control")
+    _expect(bottom_row.rect_position.y + bottom_row.rect_size.y <= game.SCREEN_H, "bottom controls must remain inside portrait viewport")
 
-    print("PANEL_CLOSE_BUTTON_TESTS_OK")
-    quit(0)
+func _test_camera_drag(game):
+    var max_camera_x = float(game.WORLD_W - game.SCREEN_W)
+    game._close_panels()
+    game.camera_x = 250.0
+    game.position.x = -game.camera_x
+
+    # A leftward finger swipe should move the camera toward larger world X.
+    var touch = InputEventScreenTouch.new()
+    touch.position = Vector2(360, 500)
+    touch.pressed = true
+    game._input(touch)
+
+    var drag = InputEventScreenDrag.new()
+    drag.position = Vector2(240, 500)
+    drag.relative = Vector2(-120, 0)
+    game._input(drag)
+
+    _expect(is_equal_approx(game.camera_x, 370.0), "left swipe must advance camera by drag distance")
+    _expect(is_equal_approx(game.position.x, -game.camera_x), "camera node position must follow camera_x")
+
+    var release = InputEventScreenTouch.new()
+    release.position = Vector2(240, 500)
+    release.pressed = false
+    game._input(release)
+    _expect(not game.camera_dragging, "touch release must stop camera dragging")
+
+    # The camera must clamp at both ends of the world.
+    game.camera_x = max_camera_x - 10.0
+    game.position.x = -game.camera_x
+    touch = InputEventScreenTouch.new()
+    touch.position = Vector2(360, 500)
+    touch.pressed = true
+    game._input(touch)
+    drag = InputEventScreenDrag.new()
+    drag.position = Vector2(0, 500)
+    drag.relative = Vector2(-100, 0)
+    game._input(drag)
+    _expect(is_equal_approx(game.camera_x, max_camera_x), "camera must clamp at right world boundary")
+    _expect(is_equal_approx(game.position.x, -max_camera_x), "right boundary clamp must update world position")
+
+    release = InputEventScreenTouch.new()
+    release.position = Vector2(0, 500)
+    release.pressed = false
+    game._input(release)
+
+    game.camera_x = 5.0
+    game.position.x = -game.camera_x
+    touch = InputEventScreenTouch.new()
+    touch.position = Vector2(360, 500)
+    touch.pressed = true
+    game._input(touch)
+    drag = InputEventScreenDrag.new()
+    drag.position = Vector2(460, 500)
+    drag.relative = Vector2(100, 0)
+    game._input(drag)
+    _expect(is_equal_approx(game.camera_x, 0.0), "camera must clamp at left world boundary")
+    _expect(is_equal_approx(game.position.x, 0.0), "left boundary clamp must update world position")
+
+    release = InputEventScreenTouch.new()
+    release.position = Vector2(460, 500)
+    release.pressed = false
+    game._input(release)
+
+    # Touches in the HUD/footer zones and while a panel is open must not pan the world.
+    game.camera_x = 200.0
+    game.position.x = -game.camera_x
+    touch = InputEventScreenTouch.new()
+    touch.position = Vector2(360, 100)
+    touch.pressed = true
+    game._input(touch)
+    _expect(not game.camera_dragging, "touch in HUD zone must not start camera drag")
+
+    game.shop_panel.visible = true
+    touch = InputEventScreenTouch.new()
+    touch.position = Vector2(360, 500)
+    touch.pressed = true
+    game._input(touch)
+    _expect(not game.camera_dragging, "touch while a panel is open must not start camera drag")
+    drag = InputEventScreenDrag.new()
+    drag.position = Vector2(260, 500)
+    drag.relative = Vector2(-100, 0)
+    game._input(drag)
+    _expect(is_equal_approx(game.camera_x, 200.0), "camera must not move while a panel is open")
+    game._close_panels()
