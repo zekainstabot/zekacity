@@ -34,6 +34,7 @@ func _run():
     _test_cave_geometry_and_lighting(game)
     _test_robot_cave_throw_direction(game)
     _test_rock_delivery_reward_popup(game)
+    _test_spawner_ground_button_confirmation(game)
     _test_camera_drag(game)
 
     game.queue_free()
@@ -244,6 +245,29 @@ func _test_rock_delivery_reward_popup(game):
             "floating reward must drift upward above the delivered stone")
         _expect(popup.modulate.a < 1.0,
             "floating reward must fade while visible")
+
+func _test_spawner_ground_button_confirmation(game):
+    var site_button = game.spawner_site_button
+    _expect(site_button != null and is_instance_valid(site_button),
+        "stone spawner site must use a real ground button")
+    if site_button == null or not is_instance_valid(site_button):
+        return
+    _expect(site_button.text == "BUILD\\n%d STONES" % game.SPAWNER_BUILD_COST,
+        "ground button must clearly display the construction price")
+    _expect(site_button.rect_size.x < 150.0 and site_button.rect_size.y < 65.0,
+        "ground construction button must not be a large rectangular building placeholder")
+    _expect(game.spawner_build_confirmation != null,
+        "spawner construction must have a confirmation dialog")
+    var starting_currency = game.currency_stone
+    game._request_build_spawner()
+    _expect(game.spawner_build_confirmation.visible,
+        "tapping the ground build button must ask for confirmation")
+    _expect(not game.spawner_built,
+        "spawner must not be built immediately when its site button is pressed")
+    _expect(is_equal_approx(game.currency_stone, starting_currency),
+        "spawner price must not be deducted before confirmation")
+    game.spawner_build_confirmation.hide()
+
 
 func _test_camera_drag(game):
     var max_camera_x = float(game.WORLD_W - game.SCREEN_W)
