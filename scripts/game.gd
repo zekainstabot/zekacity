@@ -271,20 +271,20 @@ func _make_panel(root, title_text, description):
     panel.add_child(desc)
     return panel
 
-func _button_style(bg, border, radius):
+func _button_style(bg, border, radius, pressed_state = false):
     var style = StyleBoxFlat.new()
     style.bg_color = bg
     style.border_color = border
-    style.set_border_width_all(2)
-    style.set_border_width(MARGIN_BOTTOM, 5)
-    style.set_corner_radius_all(radius + 5)
-    style.content_margin_left = 9
-    style.content_margin_right = 9
-    style.content_margin_top = 8
-    style.content_margin_bottom = 11
-    style.shadow_color = Color(0.0, 0.0, 0.0, 0.48)
-    style.shadow_size = 7
-    style.shadow_offset = Vector2(0, 4)
+    style.set_border_width_all(1)
+    style.set_border_width(MARGIN_BOTTOM, 3 if not pressed_state else 1)
+    style.set_corner_radius_all(radius)
+    style.content_margin_left = 12
+    style.content_margin_right = 12
+    style.content_margin_top = 9 if not pressed_state else 11
+    style.content_margin_bottom = 12 if not pressed_state else 10
+    style.shadow_color = Color(0.0, 0.0, 0.0, 0.30)
+    style.shadow_size = 4 if not pressed_state else 1
+    style.shadow_offset = Vector2(0, 2 if not pressed_state else 0)
     return style
 
 func _make_button(parent, text_value, rect, method_name):
@@ -293,21 +293,21 @@ func _make_button(parent, text_value, rect, method_name):
     button.rect_position = rect.position
     button.rect_size = rect.size
     button.align = Button.ALIGN_CENTER
-    button.add_stylebox_override("normal", _button_style(Color(0.25, 0.19, 0.15), Color(0.77, 0.49, 0.27), 10))
-    button.add_stylebox_override("hover", _button_style(Color(0.36, 0.25, 0.17), Color(1.0, 0.72, 0.36), 10))
-    button.add_stylebox_override("pressed", _button_style(Color(0.16, 0.13, 0.12), Color(0.93, 0.62, 0.30), 10))
-    button.add_stylebox_override("disabled", _button_style(Color(0.16, 0.17, 0.18), Color(0.30, 0.31, 0.32), 10))
-    button.add_color_override("font_color", Color(1.0, 0.96, 0.88))
-    button.add_color_override("font_color_hover", Color(1.0, 1.0, 1.0))
-    button.add_color_override("font_color_pressed", Color(1.0, 0.86, 0.65))
-    button.add_color_override("font_color_disabled", Color(0.58, 0.60, 0.61))
-    button.add_color_override("font_color_focus", Color(1.0, 0.96, 0.88))
-    button.add_constant_override("line_spacing", 4)
-    button.add_constant_override("hseparation", 6)
+    # Clean, high-contrast graphite controls with a restrained warm accent.
+    button.add_stylebox_override("normal", _button_style(Color(0.105, 0.135, 0.16), Color(0.30, 0.40, 0.46), 13))
+    button.add_stylebox_override("hover", _button_style(Color(0.16, 0.22, 0.25), Color(0.83, 0.62, 0.35), 13))
+    button.add_stylebox_override("pressed", _button_style(Color(0.075, 0.095, 0.115), Color(0.72, 0.52, 0.30), 13, true))
+    button.add_stylebox_override("disabled", _button_style(Color(0.12, 0.13, 0.14), Color(0.25, 0.27, 0.29), 13))
+    button.add_color_override("font_color", Color(0.94, 0.96, 0.97))
+    button.add_color_override("font_color_hover", Color(1.0, 0.98, 0.91))
+    button.add_color_override("font_color_pressed", Color(1.0, 0.83, 0.58))
+    button.add_color_override("font_color_disabled", Color(0.48, 0.51, 0.53))
+    button.add_color_override("font_color_focus", Color(0.94, 0.96, 0.97))
+    button.add_constant_override("line_spacing", 5)
+    button.add_constant_override("hseparation", 7)
     button.connect("pressed", self, method_name)
     parent.add_child(button)
     return button
-
 func _close_panels():
     shop_panel.visible = false
     build_panel.visible = false
