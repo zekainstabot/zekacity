@@ -633,7 +633,9 @@ func _open_robot_shop():
     _refresh_ui()
 
 func _open_build_menu():
-    _request_build_spawner()
+    _close_panels()
+    build_panel.visible = true
+    _refresh_ui()
 
 func _request_build_spawner():
     if spawner_built:
