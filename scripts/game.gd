@@ -110,7 +110,7 @@ var spawner_entry_button
 var spawner_button
 var last_delta = 0.0
 var cave_roof_points = []
-var camera_x = 0.0
+var camera_x = 250.0
 var camera_dragging = false
 var camera_last_x = 0.0
 
