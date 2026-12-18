@@ -1517,101 +1517,73 @@ func _crossed_cave_gate(previous_pos, current_pos):
     return crossing_x >= CAVE_GATE_FROM_X and crossing_x <= CAVE_GATE_TO_X
 
 func _draw():
-    draw_rect(Rect2(0, 0, WORLD_W, WORLD_H), Color(0.035, 0.045, 0.055), true)
-    draw_rect(Rect2(0, 0, WORLD_W, SURFACE_Y), Color(0.10, 0.13, 0.12), true)
-    draw_rect(Rect2(0, SURFACE_Y - 9, WORLD_W, 12), Color(0.24, 0.29, 0.20), true)
-    for x in range(0, WORLD_W, 36):
-        draw_line(Vector2(x, SURFACE_Y - 8), Vector2(x + 5, SURFACE_Y - 15), Color(0.30, 0.35, 0.24), 2.0)
+    # Green grass surface.
+    draw_rect(Rect2(0, 0, WORLD_W, SURFACE_Y), Color(0.20, 0.43, 0.19), true)
+    # Gentle variation in the grass, without noisy rock-like decoration.
+    draw_rect(Rect2(0, SURFACE_Y - 13.0, WORLD_W, 13.0), Color(0.27, 0.51, 0.22), true)
+    draw_line(Vector2(0, SURFACE_Y), Vector2(WORLD_W, SURFACE_Y), Color(0.12, 0.29, 0.13), 4.0)
+    for grass_x in range(8, WORLD_W, 31):
+        var grass_height = 4.0 + float((grass_x * 7) % 7)
+        draw_line(Vector2(grass_x, SURFACE_Y - 4.0), Vector2(grass_x + 2.0, SURFACE_Y - grass_height), Color(0.43, 0.62, 0.29, 0.72), 1.5)
 
-    # Mountain wall and a deep cave occupy the lower part of the portrait world.
-    draw_colored_polygon(PoolVector2Array([
-        Vector2(0, SURFACE_Y), Vector2(152, SURFACE_Y), Vector2(152, 690),
-        Vector2(0, 760)
-    ]), Color(0.22, 0.16, 0.12))
-    # Soft, warm edge where the surface soil meets the underground rock face.
-    draw_line(Vector2(152, SURFACE_Y + 8), Vector2(152, 690), Color(0.36, 0.25, 0.17, 0.9), 8.0)
-    draw_line(Vector2(158, SURFACE_Y + 18), Vector2(158, 676), Color(0.72, 0.56, 0.36, 0.55), 3.0)
+    # One continuous, softly colored soil layer directly under the grass.
+    draw_rect(Rect2(0, SURFACE_Y, WORLD_W, WORLD_H - SURFACE_Y), Color(0.55, 0.39, 0.27), true)
+    # Very subtle horizontal soil strata give the underground layer depth.
+    draw_polyline(PoolVector2Array([
+        Vector2(0, 535), Vector2(260, 541), Vector2(520, 534),
+        Vector2(790, 544), Vector2(1080, 536), Vector2(WORLD_W, 542)
+    ]), Color(0.72, 0.56, 0.40, 0.30), 4.0)
+    draw_polyline(PoolVector2Array([
+        Vector2(0, 625), Vector2(300, 619), Vector2(590, 630),
+        Vector2(900, 621), Vector2(1190, 629), Vector2(WORLD_W, 622)
+    ]), Color(0.37, 0.25, 0.18, 0.20), 3.0)
+    draw_polyline(PoolVector2Array([
+        Vector2(0, 790), Vector2(280, 798), Vector2(570, 788),
+        Vector2(860, 800), Vector2(1160, 790), Vector2(WORLD_W, 797)
+    ]), Color(0.72, 0.56, 0.40, 0.22), 4.0)
 
-    # The underground tunnel ends naturally; the rest of the world remains solid rock.
-    var cave_roof = PoolVector2Array([
-        Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
-        Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
-        Vector2(720, 700), Vector2(820, 720), Vector2(CAVE_END_X, 700)
-    ])
-    # Cream-and-brown rocky layer continues above the tunnel and across solid ground.
-    var rock_layer = PoolVector2Array([
-        Vector2(0, SURFACE_Y), Vector2(WORLD_W, SURFACE_Y),
-        Vector2(WORLD_W, 700), Vector2(CAVE_END_X, 700),
-        Vector2(820, 720), Vector2(720, 700), Vector2(600, 730),
-        Vector2(480, 705), Vector2(360, 735), Vector2(330, 700),
-        Vector2(230, 720), Vector2(152, 690), Vector2(0, 760)
-    ])
-    draw_colored_polygon(rock_layer, Color(0.48, 0.34, 0.22))
-    # Gentle, broken sediment layers blend the surface soil into the cave rock.
-    draw_polyline(PoolVector2Array([
-        Vector2(0, 520), Vector2(180, 526), Vector2(360, 518),
-        Vector2(560, 532), Vector2(760, 522), Vector2(980, 530),
-        Vector2(1200, 518), Vector2(WORLD_W, 526)
-    ]), Color(0.86, 0.73, 0.53, 0.48), 7.0)
-    draw_polyline(PoolVector2Array([
-        Vector2(0, 548), Vector2(210, 555), Vector2(430, 544),
-        Vector2(650, 560), Vector2(900, 548), Vector2(1130, 558),
-        Vector2(WORLD_W, 546)
-    ]), Color(0.31, 0.21, 0.14, 0.24), 3.0)
-    draw_polyline(PoolVector2Array([
-        Vector2(0, 615), Vector2(190, 608), Vector2(410, 620),
-        Vector2(650, 610), Vector2(880, 624), Vector2(1100, 612),
-        Vector2(WORLD_W, 620)
-    ]), Color(0.82, 0.68, 0.48, 0.38), 8.0)
-    draw_polyline(PoolVector2Array([
-        Vector2(0, 642), Vector2(240, 650), Vector2(470, 638),
-        Vector2(700, 652), Vector2(940, 640), Vector2(1180, 651),
-        Vector2(WORLD_W, 640)
-    ]), Color(0.29, 0.19, 0.13, 0.22), 3.0)
-    for chip_x in range(45, WORLD_W, 115):
-        var chip_y = 500 + int((chip_x * 17) % 145)
-        draw_colored_polygon(PoolVector2Array([
-            Vector2(chip_x, chip_y), Vector2(chip_x + 34, chip_y - 9),
-            Vector2(chip_x + 57, chip_y + 8), Vector2(chip_x + 19, chip_y + 17)
-        ]), Color(0.78, 0.67, 0.49, 0.42))
+    # Small, restrained soil flecks; the layer stays visually calm.
+    for soil_x in range(55, WORLD_W, 137):
+        var fleck_y = 565 + int((soil_x * 13) % 230)
+        draw_circle(Vector2(soil_x, fleck_y), 2.0, Color(0.35, 0.24, 0.17, 0.28))
+        draw_circle(Vector2(soil_x + 13, fleck_y + 17), 1.5, Color(0.78, 0.62, 0.44, 0.30))
+
+    # The cave is a hollow section carved into the same soil layer.
+    # Its ceiling follows the exact profile used by cave-rock physics.
     var cave_outline = PoolVector2Array([
         Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
         Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
         Vector2(720, 700), Vector2(820, 720),
-        Vector2(CAVE_END_X, 700), Vector2(CAVE_END_X, WORLD_H), Vector2(152, WORLD_H)
+        Vector2(CAVE_END_X, 700), Vector2(CAVE_END_X, WORLD_H),
+        Vector2(152, WORLD_H)
     ])
-    # Warm, readable cave interior. Keep the rock material bright, then layer
-    # subtle ceiling bounce and a soft entrance light gradient for depth.
-    draw_colored_polygon(cave_outline, Color(0.78, 0.70, 0.56))
+    draw_colored_polygon(cave_outline, Color(0.34, 25.0 / 100.0, 0.18))
+    # Warm bounce light near the opening; the cave remains readable, not black.
     draw_colored_polygon(PoolVector2Array([
         Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
-        Vector2(360, 735), Vector2(480, 705), Vector2(504, 700),
-        Vector2(504, 1040), Vector2(152, 1040)
-    ]), Color(1.0, 0.91, 0.75, 0.16))
+        Vector2(360, 735), Vector2(480, 705), Vector2(CAVE_END_X, 700),
+        Vector2(CAVE_END_X, 1080), Vector2(152, 1080)
+    ]), Color(0.77, 0.59, 0.39, 0.20))
     draw_colored_polygon(PoolVector2Array([
-        Vector2(185, 690), Vector2(325, 690),
-        Vector2(390, 1110), Vector2(220, 1110)
-    ]), Color(1.0, 0.88, 0.67, 0.12))
-    draw_colored_polygon(PoolVector2Array([
-        Vector2(152, 1190), Vector2(504, 1190),
-        Vector2(504, WORLD_H), Vector2(152, WORLD_H)
-    ]), Color(0.37, 0.27, 0.18, 0.10))
-    # Layered cave lip: a soft highlight above a thin earthy contact shadow.
+        Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y),
+        Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y),
+        Vector2(390, 1080), Vector2(220, 1080)
+    ]), Color(0.93, 0.72, 0.48, 0.10))
+    # Distinct but natural soil cut edges around the cave roof.
     draw_polyline(PoolVector2Array([
         Vector2(152, 686), Vector2(230, 716), Vector2(330, 696),
         Vector2(360, 731), Vector2(480, 701), Vector2(600, 726),
         Vector2(720, 696), Vector2(820, 716), Vector2(CAVE_END_X, 696)
-    ]), Color(0.91, 0.79, 0.61, 0.9), 5.0)
+    ]), Color(0.79, 0.60, 0.40, 0.95), 6.0)
     draw_polyline(PoolVector2Array([
-        Vector2(152, 695), Vector2(230, 725), Vector2(330, 705),
-        Vector2(360, 740), Vector2(480, 710), Vector2(600, 735),
-        Vector2(720, 705), Vector2(820, 725), Vector2(CAVE_END_X, 705)
-    ]), Color(0.39, 0.29, 0.20, 0.55), 3.0)
-    # Strong but narrow entrance rim: a dark contact edge under a warm lip.
-    draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y + 4.0), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y + 4.0), Color(0.39, 0.29, 0.20, 0.62), 3.0)
-    draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y), Color(0.98, 0.86, 0.66, 1.0), 5.0)
-    draw_circle(Vector2(255, 820), 118.0, Color(1.0, 0.84, 0.61, 0.10))
-    draw_line(Vector2(152, CAVE_FLOOR), Vector2(CAVE_END_X, CAVE_FLOOR), Color(0.52, 0.43, 0.31), 3.0)
+        Vector2(152, 696), Vector2(230, 726), Vector2(330, 706),
+        Vector2(360, 741), Vector2(480, 711), Vector2(600, 736),
+        Vector2(720, 706), Vector2(820, 726), Vector2(CAVE_END_X, 706)
+    ]), Color(0.20, 0.14, 0.10, 0.65), 3.0)
+    # Cave opening is visible as a cut-through in the soil ceiling.
+    draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y + 4.0), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y + 4.0), Color(0.17, 0.12, 0.09, 0.72), 4.0)
+    draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y), Color(0.91, 0.72, 0.50, 1.0), 5.0)
+    draw_line(Vector2(152, CAVE_FLOOR), Vector2(CAVE_END_X, CAVE_FLOOR), Color(0.22, 0.16, 0.12), 4.0)
 
     # Robot workshop and the buildable stone spawner.
     _draw_building(Vector2(350, 420), "Robot Workshop", Color(0.28, 0.38, 0.43))
