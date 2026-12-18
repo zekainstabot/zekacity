@@ -150,6 +150,7 @@ var camera_x = 0.0
 var camera_dragging = false
 var touch_start_position = Vector2.ZERO
 var camera_last_x = 0.0
+var bottom_navigation_buttons = []
 
 func _ready():
     randomize()
@@ -302,11 +303,15 @@ func _make_ui():
     bottom.rect_position = Vector2(0, 1158)
     bottom.rect_size = Vector2(SCREEN_W, 122)
     root.add_child(bottom)
-    _make_button(bottom, "Shop", Rect2(6, 12, 132, 94), "_open_premium_shop")
-    _make_button(bottom, "Robots", Rect2(148, 12, 132, 94), "_open_upgrade")
+    bottom_navigation_buttons.clear()
+    bottom_navigation_buttons.append(_make_button(bottom, "Shop", Rect2(6, 12, 132, 94), "_open_premium_shop"))
+    bottom_navigation_buttons.append(_make_button(bottom, "Robots", Rect2(148, 12, 132, 94), "_open_upgrade"))
     build_button = _make_button(bottom, "Build", Rect2(290, 12, 132, 94), "_open_build_menu")
+    bottom_navigation_buttons.append(build_button)
     prestige_button = _make_button(bottom, "Prestige", Rect2(432, 12, 132, 94), "_open_prestige")
-    var locked = _make_button(bottom, "🔒 Locked", Rect2(574, 12, 140, 94), "_locked_button")
+    bottom_navigation_buttons.append(prestige_button)
+    var locked = _make_button(bottom, "Locked", Rect2(574, 12, 140, 94), "_locked_button")
+    bottom_navigation_buttons.append(locked)
     locked.disabled = true
 
     shop_panel = _make_panel(root, "Buy Robots", "Robots collect stones from the ground and deliver them into the cave.")
@@ -534,6 +539,18 @@ func _button_style(bg, border, radius, pressed_state = false, accent = false):
         style.border_width_top = 2
     return style
 
+func _load_button_icon(path, target_size = 24):
+    var source = load(path)
+    if source == null:
+        return null
+    var image = source.get_data()
+    if image == null or image.get_width() <= 0 or image.get_height() <= 0:
+        return null
+    image.resize(target_size, target_size, Image.INTERPOLATE_LANCZOS)
+    var texture = ImageTexture.new()
+    texture.create_from_image(image)
+    return texture
+
 func _make_button(parent, text_value, rect, method_name):
     var button = Button.new()
     button.text = text_value
@@ -541,6 +558,18 @@ func _make_button(parent, text_value, rect, method_name):
     button.rect_size = rect.size
     button.align = Button.ALIGN_CENTER
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    # Navigation labels are kept on one line and paired with small, dedicated icons.
+    button.clip_text = true
+    var is_bottom_nav = method_name in ["_open_premium_shop", "_open_upgrade", "_open_build_menu", "_open_prestige", "_locked_button"]
+    if is_bottom_nav:
+        var nav_icon_paths = {
+            "_open_premium_shop": "res://assets/icons/shop.svg",
+            "_open_upgrade": "res://assets/icons/robots.svg",
+            "_open_build_menu": "res://assets/icons/build.svg",
+            "_open_prestige": "res://assets/icons/prestige.svg",
+            "_locked_button": "res://assets/icons/locked.svg"
+        }
+        button.icon = _load_button_icon(nav_icon_paths[method_name], 24)
 
     # Shared visual language, with clear roles for navigation, actions and closing.
     var normal_bg = Color(0.105, 0.135, 0.16)
@@ -569,7 +598,14 @@ func _make_button(parent, text_value, rect, method_name):
         button.text = "🪙 " + text_value
     var is_close = method_name == "_close_panels"
     var is_stepper = method_name in ["_assign_spawner_robot", "_remove_spawner_robot"]
-    if is_primary:
+    if is_bottom_nav:
+        normal_bg = Color(0.91, 0.84, 0.69)
+        normal_border = Color(0.49, 0.36, 0.22)
+        hover_bg = Color(0.98, 0.91, 0.76)
+        hover_border = Color(0.67, 0.47, 0.25)
+        pressed_bg = Color(0.78, 0.68, 0.51)
+        pressed_border = Color(0.43, 0.30, 0.18)
+    elif is_primary:
         normal_bg = Color(0.25, 0.19, 0.105)
         normal_border = Color(0.73, 0.53, 0.25)
         hover_bg = Color(0.34, 0.25, 0.12)
@@ -594,12 +630,14 @@ func _make_button(parent, text_value, rect, method_name):
     button.add_stylebox_override("normal", _button_style(normal_bg, normal_border, 12, false, is_primary))
     button.add_stylebox_override("hover", _button_style(hover_bg, hover_border, 12, false, is_primary))
     button.add_stylebox_override("pressed", _button_style(pressed_bg, pressed_border, 12, true, is_primary))
-    button.add_stylebox_override("disabled", _button_style(Color(0.12, 0.14, 0.16), Color(0.25, 0.28, 0.30), 12))
+    button.add_stylebox_override("disabled", _button_style(
+        Color(0.83, 0.78, 0.68) if is_bottom_nav else Color(0.12, 0.14, 0.16),
+        Color(0.61, 0.55, 0.44) if is_bottom_nav else Color(0.25, 0.28, 0.30), 12))
     button.add_stylebox_override("focus", _button_style(hover_bg, hover_border, 12, false, true))
-    button.add_color_override("font_color", Color(0.95, 0.97, 0.98))
+    button.add_color_override("font_color", Color(0.25, 0.19, 0.12) if is_bottom_nav else Color(0.95, 0.97, 0.98))
     button.add_color_override("font_color_hover", Color(1.0, 0.99, 0.94))
     button.add_color_override("font_color_pressed", Color(1.0, 0.86, 0.62))
-    button.add_color_override("font_color_disabled", Color(0.48, 0.52, 0.55))
+    button.add_color_override("font_color_disabled", Color(0.49, 0.44, 0.35) if is_bottom_nav else Color(0.48, 0.52, 0.55))
     button.add_color_override("font_color_focus", Color(1.0, 0.99, 0.94))
     button.add_constant_override("line_spacing", 5)
     button.add_constant_override("hseparation", 7)
