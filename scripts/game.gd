@@ -1552,12 +1552,10 @@ func _draw():
     # Its ceiling follows the exact profile used by cave-rock physics.
     var cave_outline = PoolVector2Array([
         Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
-        Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
-        Vector2(720, 700), Vector2(820, 720),
-        Vector2(CAVE_END_X, 700), Vector2(CAVE_END_X, WORLD_H),
-        Vector2(152, WORLD_H)
+        Vector2(360, 735), Vector2(480, 705), Vector2(CAVE_END_X, 711),
+        Vector2(CAVE_END_X, WORLD_H), Vector2(152, WORLD_H)
     ])
-    draw_colored_polygon(cave_outline, Color(0.34, 25.0 / 100.0, 0.18))
+    draw_colored_polygon(cave_outline, Color(0.34, 0.25, 0.18))
     # Warm bounce light near the opening; the cave remains readable, not black.
     draw_colored_polygon(PoolVector2Array([
         Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
@@ -1577,8 +1575,7 @@ func _draw():
     ]), Color(0.79, 0.60, 0.40, 0.95), 6.0)
     draw_polyline(PoolVector2Array([
         Vector2(152, 696), Vector2(230, 726), Vector2(330, 706),
-        Vector2(360, 741), Vector2(480, 711), Vector2(600, 736),
-        Vector2(720, 706), Vector2(820, 726), Vector2(CAVE_END_X, 706)
+        Vector2(360, 741), Vector2(480, 711), Vector2(CAVE_END_X, 717)
     ]), Color(0.20, 0.14, 0.10, 0.65), 3.0)
     # Cave opening is visible as a cut-through in the soil ceiling.
     draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y + 4.0), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y + 4.0), Color(0.17, 0.12, 0.09, 0.72), 4.0)
