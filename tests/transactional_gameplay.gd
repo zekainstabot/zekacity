@@ -20,6 +20,7 @@ func _new_game():
         return null
     var game = script.new()
     game.hint_label = Label.new()
+    game._make_starting_rocks()
     return game
 
 func _run():
