@@ -489,7 +489,6 @@ func _remove_spawner_robot():
         return
     for i in range(robots.size() - 1, -1, -1):
         var bot = robots[i]
-        bot["throw_anim"] = max(0.0, float(bot.get("throw_anim", 0.0)) - delta)
         if bot.get("state", "") == "spawner":
             bot["state"] = "idle"
             bot["target"] = -1
