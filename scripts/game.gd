@@ -20,15 +20,16 @@ const GROUND_SOIL_COLOR = Color(0.55, 0.39, 0.27)
 const CAVE_INTERIOR_COLOR = Color(0.34, 0.25, 0.18)
 const CAVE_LIGHT_COLOR = Color(0.77, 0.59, 0.39, 0.20)
 const CAVE_ROOF_LINE_COLOR = Color(0.78, 0.80, 0.82, 0.98)
-const CAVE_FLOOR = 1500.0
-const CAVE_END_X = 620.0
+const CAVE_START_X = 0.0
+const CAVE_END_X = 430.0
+const CAVE_ROOF_Y = 660.0
+const CAVE_FLOOR = 820.0
+const CAVE_MOUTH_TOP_Y = 700.0
+const CAVE_MOUTH_BOTTOM_Y = 760.0
 const GRAVITY = 820.0
 const ROCK_RADIUS = 9.0
-const CAVE_GATE_FROM_X = 185.0
-const CAVE_GATE_TO_X = 325.0
-const CAVE_GATE_Y = 690.0
-const ROBOT_CAVE_DROP_TARGET = Vector2(CAVE_END_X - 24.0, CAVE_GATE_Y + 24.0)
-const ROBOT_THROW_VELOCITY = Vector2(-100.0, 250.0)
+const ROBOT_CAVE_DROP_TARGET = Vector2(CAVE_END_X - 70.0, 710.0)
+const ROBOT_THROW_VELOCITY = Vector2(-600.0, -250.0)
 const STARTING_CURRENCY = 20
 const STARTING_GROUND_ROCKS = 15
 const SPAWNER_BUILD_COST = 10
@@ -162,10 +163,8 @@ func _ready():
     scale = Vector2.ONE
     position.x = -camera_x
     cave_roof_points = [
-        Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
-        Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
-        Vector2(720, 700), Vector2(840, 730), Vector2(960, 705),
-        Vector2(1080, 700), Vector2(1200, 730), Vector2(1320, 705), Vector2(1440, 700)
+        Vector2(CAVE_START_X, CAVE_ROOF_Y),
+        Vector2(CAVE_END_X, CAVE_ROOF_Y)
     ]
     _make_starting_rocks()
     _make_ui()
@@ -1497,8 +1496,10 @@ func _process_flying_rocks(delta):
             hint_label.text = "Stone delivered into the cave; +%.2f stones earned." % earned_value
             _spawn_reward_popup(rock["pos"], earned_value)
             # After crossing the gate, this rock joins the shared cave physics simulation.
+            var cave_entry_position = rock["pos"]
+            cave_entry_position.x = CAVE_START_X + ROCK_RADIUS + 0.1
             cave_rocks.append({
-                "pos": rock["pos"],
+                "pos": cave_entry_position,
                 "vel": rock["vel"],
                 "radius": ROCK_RADIUS
             })
@@ -1547,9 +1548,9 @@ func _process_cave_rocks(delta):
             rock["vel"].y += GRAVITY * step
             rock["pos"] += rock["vel"] * step
             # Resolve the sloped ceiling using its surface normal, not a vertical snap.
-            var roof_x = clamp(rock["pos"].x, 152.0, CAVE_END_X)
+            var roof_x = clamp(rock["pos"].x, CAVE_START_X, CAVE_END_X)
             var roof_y = _cave_roof_y(roof_x)
-            var roof_slope = (_cave_roof_y(min(roof_x + 1.0, CAVE_END_X)) - _cave_roof_y(max(roof_x - 1.0, 152.0))) * 0.5
+            var roof_slope = (_cave_roof_y(min(roof_x + 1.0, CAVE_END_X)) - _cave_roof_y(max(roof_x - 1.0, CAVE_START_X))) * 0.5
             var roof_inward = Vector2(-roof_slope, 1.0).normalized()
             var roof_distance = (rock["pos"].y - roof_y) / sqrt(1.0 + roof_slope * roof_slope)
             if roof_distance < ROCK_RADIUS:
@@ -1570,8 +1571,8 @@ func _process_cave_rocks(delta):
                 rock["vel"].x *= CAVE_ROCK_FRICTION
 
             # Solid walls keep rocks inside the shortened underground tunnel.
-            if rock["pos"].x - ROCK_RADIUS < 152.0:
-                rock["pos"].x = 152.0 + ROCK_RADIUS
+            if rock["pos"].x - ROCK_RADIUS < CAVE_START_X:
+                rock["pos"].x = CAVE_START_X + ROCK_RADIUS
                 if rock["vel"].x < 0.0:
                     rock["vel"].x = -rock["vel"].x * CAVE_ROCK_RESTITUTION
                 rock["vel"].y *= CAVE_ROCK_FRICTION
@@ -1637,8 +1638,8 @@ func _process_cave_rocks(delta):
         # cave constraints at the end of every substep.
         for rock_index in range(cave_rocks.size()):
             var bounded_rock = cave_rocks[rock_index]
-            if bounded_rock["pos"].x - ROCK_RADIUS < 152.0:
-                bounded_rock["pos"].x = 152.0 + ROCK_RADIUS
+            if bounded_rock["pos"].x - ROCK_RADIUS < CAVE_START_X:
+                bounded_rock["pos"].x = CAVE_START_X + ROCK_RADIUS
                 if bounded_rock["vel"].x < 0.0:
                     bounded_rock["vel"].x = -bounded_rock["vel"].x * CAVE_ROCK_RESTITUTION
             elif bounded_rock["pos"].x + ROCK_RADIUS > CAVE_END_X:
@@ -1808,15 +1809,15 @@ func _draw_bulldozer():
     # No headlamp: the cave itself is naturally bright.
 
 func _crossed_cave_gate(previous_pos, current_pos):
-    # The cave entrance is a straight horizontal line.
-    if previous_pos.y > CAVE_GATE_Y or current_pos.y < CAVE_GATE_Y:
+    # The narrow cave mouth is a vertical opening exactly on the world's left edge.
+    if previous_pos.x <= CAVE_START_X or current_pos.x > CAVE_START_X:
         return false
-    var dy = current_pos.y - previous_pos.y
-    if abs(dy) < 0.001:
+    var dx = current_pos.x - previous_pos.x
+    if abs(dx) < 0.001:
         return false
-    var t = clamp((CAVE_GATE_Y - previous_pos.y) / dy, 0.0, 1.0)
-    var crossing_x = lerp(previous_pos.x, current_pos.x, t)
-    return crossing_x >= CAVE_GATE_FROM_X and crossing_x <= CAVE_GATE_TO_X
+    var t = clamp((CAVE_START_X - previous_pos.x) / dx, 0.0, 1.0)
+    var crossing_y = lerp(previous_pos.y, current_pos.y, t)
+    return crossing_y >= CAVE_MOUTH_TOP_Y and crossing_y <= CAVE_MOUTH_BOTTOM_Y
 
 func _draw():
     # Blue sky with a soft vertical transition; the green land stays below the skyline.
@@ -1866,59 +1867,32 @@ func _draw():
         draw_circle(Vector2(soil_x, fleck_y), 2.0, Color(0.35, 0.24, 0.17, 0.28))
         draw_circle(Vector2(soil_x + 13, fleck_y + 17), 1.5, Color(0.78, 0.62, 0.44, 0.30))
 
-    # The cave is a hollow section carved into the same soil layer.
-    # Its ceiling follows the exact profile used by cave-rock physics.
-    var cave_outline = PoolVector2Array([
-        Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
-        Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
-        Vector2(CAVE_END_X, 716), Vector2(CAVE_END_X, WORLD_H),
-        Vector2(152, WORLD_H)
-    ])
-    draw_colored_polygon(cave_outline, CAVE_INTERIOR_COLOR)
-    # Broad, continuous chamber extending right beyond the unchanged entrance.
+    # Compact horizontal cave carved into solid soil.
+    # Its one-finger mouth is at the exact left edge; the chamber is attached directly behind it.
     draw_colored_polygon(PoolVector2Array([
-        Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
-        Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
-        Vector2(CAVE_END_X, 716), Vector2(CAVE_END_X, 1080),
-        Vector2(152, 1080)
+        Vector2(CAVE_START_X, CAVE_MOUTH_TOP_Y),
+        Vector2(38, CAVE_ROOF_Y),
+        Vector2(CAVE_END_X, CAVE_ROOF_Y),
+        Vector2(CAVE_END_X, CAVE_FLOOR),
+        Vector2(38, CAVE_FLOOR),
+        Vector2(CAVE_START_X, CAVE_MOUTH_BOTTOM_Y)
+    ]), CAVE_INTERIOR_COLOR)
+    # Restrained warm bounce light stays inside the hollow only.
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(18, 716), Vector2(75, 690), Vector2(CAVE_END_X - 18, 690),
+        Vector2(CAVE_END_X - 18, 765), Vector2(75, 765),
+        Vector2(18, 744)
     ]), CAVE_LIGHT_COLOR)
-    # A deeper shaded back wall gives the chamber visible volume.
-    draw_colored_polygon(PoolVector2Array([
-        Vector2(505, 735), Vector2(600, 730), Vector2(CAVE_END_X, 716),
-        Vector2(CAVE_END_X, CAVE_FLOOR), Vector2(505, CAVE_FLOOR)
-    ]), Color(0.18, 0.13, 0.11, 0.32))
-    # Subtle floor bounce light fades into the chamber instead of ending at the mouth.
-    draw_colored_polygon(PoolVector2Array([
-        Vector2(205, 1320), Vector2(370, 1270), Vector2(540, 1305),
-        Vector2(CAVE_END_X, 1260), Vector2(CAVE_END_X, CAVE_FLOOR),
-        Vector2(205, CAVE_FLOOR)
-    ]), Color(0.86, 0.62, 0.36, 0.10))
-    draw_colored_polygon(PoolVector2Array([
-        Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y),
-        Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y),
-        Vector2(390, 1080), Vector2(220, 1080)
-    ]), Color(0.93, 0.72, 0.48, 0.10))
-    # A continuous dark contour makes the cave's upper edge unmistakable.
+    # Solid roof, floor and closed right wall: only the left mouth remains open.
     draw_polyline(PoolVector2Array([
-        Vector2(152, 690), Vector2(230, 720), Vector2(330, 700),
-        Vector2(360, 735), Vector2(480, 705), Vector2(600, 730),
-        Vector2(CAVE_END_X, 716)
+        Vector2(38, CAVE_ROOF_Y), Vector2(CAVE_END_X, CAVE_ROOF_Y),
+        Vector2(CAVE_END_X, CAVE_FLOOR), Vector2(38, CAVE_FLOOR)
     ]), CAVE_ROOF_LINE_COLOR, 4.0, true)
-    # Distinct but natural soil cut edges around the cave roof.
-    draw_polyline(PoolVector2Array([
-        Vector2(152, 686), Vector2(230, 716), Vector2(330, 696),
-        Vector2(360, 731), Vector2(480, 701), Vector2(600, 726),
-        Vector2(CAVE_END_X, 702)
-    ]), Color(0.79, 0.60, 0.40, 0.95), 6.0)
-    draw_polyline(PoolVector2Array([
-        Vector2(152, 696), Vector2(230, 726), Vector2(330, 706),
-        Vector2(360, 741), Vector2(480, 711), Vector2(600, 736),
-        Vector2(CAVE_END_X, 722)
-    ]), Color(0.20, 0.14, 0.10, 0.65), 3.0)
-    # Cave opening is visible as a cut-through in the soil ceiling.
-    draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y + 4.0), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y + 4.0), Color(0.17, 0.12, 0.09, 0.72), 4.0)
-    draw_line(Vector2(CAVE_GATE_FROM_X, CAVE_GATE_Y), Vector2(CAVE_GATE_TO_X, CAVE_GATE_Y), Color(0.91, 0.72, 0.50, 1.0), 5.0)
-    draw_line(Vector2(152, CAVE_FLOOR), Vector2(CAVE_END_X, CAVE_FLOOR), Color(0.22, 0.16, 0.12), 4.0)
+    draw_line(Vector2(CAVE_END_X - 2.0, CAVE_ROOF_Y), Vector2(CAVE_END_X - 2.0, CAVE_FLOOR), Color(0.20, 0.14, 0.10, 0.85), 5.0)
+    # Natural stone lips frame the small opening without closing it.
+    draw_line(Vector2(0, CAVE_MOUTH_TOP_Y), Vector2(38, CAVE_ROOF_Y), Color(0.79, 0.60, 0.40, 0.95), 5.0)
+    draw_line(Vector2(0, CAVE_MOUTH_BOTTOM_Y), Vector2(38, CAVE_FLOOR), Color(0.20, 0.14, 0.10, 0.75), 4.0)
+    draw_line(Vector2(38, CAVE_FLOOR), Vector2(CAVE_END_X, CAVE_FLOOR), Color(0.22, 0.16, 0.12), 4.0)
 
     # Robot workshop and the buildable stone spawner.
     _draw_building(Vector2(350, 420), "Robot Workshop", Color(0.28, 0.38, 0.43))
