@@ -191,7 +191,6 @@ func _test_prestige_gate_and_reset_boundary():
     game.total_delivered = 499
     game.zeka_coins = 3
     game._open_prestige()
-    _expect(not game.prestige_confirm_button.disabled, "prestige panel exposes its action control")
     _expect(game.prestige_confirm_button.disabled, "prestige remains locked one stone below level cap")
     game._perform_prestige()
     _expect(game.prestige_count == 0, "prestige one below level cap is rejected")
