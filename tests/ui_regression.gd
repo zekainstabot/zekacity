@@ -29,6 +29,7 @@ func _run():
     yield(self, "idle_frame")
 
     _test_panel_close_buttons(game)
+    _test_prestige_chamber(game)
     _test_button_label_collisions(game)
     _test_portrait_layout(game)
     _test_cave_geometry_and_lighting(game)
@@ -92,6 +93,27 @@ func _test_panel_close_buttons(game):
         for other_name in panel_names:
             var other_panel = game.get(other_name)
             _expect(not other_panel.visible, "× on " + panel_name + " must close " + other_name)
+
+func _test_prestige_chamber(game):
+    game.total_delivered = 250
+    game.prestige_count = 0
+    game._open_prestige()
+    _expect(game.prestige_panel.visible, "Prestige button must open the Prestige Chamber before the milestone")
+    _expect(game.prestige_status_label.text.find("ASCENSION IN PROGRESS") >= 0, "Prestige Chamber must show the current era status")
+    _expect(game.prestige_reward_label.text == "+20 ZEKA COINS", "Prestige Chamber must preview the next permanent reward")
+    _expect(not game.prestige_confirm_button.disabled, "Prestige action state is refreshed from the milestone")
+    _expect(game.prestige_progress_fill.rect_size.x > 0.0, "Prestige Chamber must visualize current progress")
+    _expect(game.prestige_confirm_button.disabled, "Prestige confirmation must stay locked before the required milestone")
+    game.total_delivered = 500
+    game._refresh_prestige_panel()
+    _expect(not game.prestige_confirm_button.disabled, "Prestige confirmation must unlock at the exact milestone")
+    game._request_prestige_confirmation()
+    _expect(game.prestige_confirmation_dialog.visible, "Prestige must require a separate confirmation dialog")
+    _expect(game.prestige_count == 0, "Opening confirmation must not execute Prestige immediately")
+    game.prestige_confirmation_dialog.hide()
+    game._close_panels()
+    game.total_delivered = 0
+
 
 func _test_button_label_collisions(game):
     # Check every UI container independently. Button and Label siblings must
