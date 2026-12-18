@@ -61,8 +61,15 @@ jobs:
           cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/templates/3.6.2.stable/"
           "$GODOT_BIN" --version
 
-      - name: Validate project
-        run: godot --no-window --editor --path . --quit
+      # APK export and publishing are intentionally downstream of every health check.
+      - name: Validate scripts and main scene at runtime
+        run: bash tests/validate_godot.sh
+
+      - name: Run gameplay logic regression tests
+        run: godot --no-window --path . -s tests/gameplay_logic.gd
+
+      - name: Run cave physics stress tests
+        run: godot --no-window --path . -s tests/physics_stress.gd
 
       - name: Configure temporary Android debug keystore
         shell: bash
