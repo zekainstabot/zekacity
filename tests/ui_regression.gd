@@ -42,6 +42,7 @@ func _run():
     _test_spawner_production_rate_and_rock_cap(game)
     _test_camera_drag(game)
     _test_primary_button_actions(game)
+    _test_button_affordability_visual_states(game)
 
     game.queue_free()
     yield(self, "idle_frame")
@@ -550,3 +551,110 @@ func _test_primary_button_actions(game):
     _expect(locked_button != null and locked_button.disabled,
         "future feature button must remain disabled")
     game._close_panels()
+
+
+func _test_button_affordability_visual_states(game):
+    # Robot speed: insufficient balance -> affordable -> purchase drains balance.
+    game.robot_speed_upgrade_level = 0
+    var speed_cost = game._robot_upgrade_price(game.ROBOT_SPEED_UPGRADE_BASE_COST, 0)
+    game.currency_stone = speed_cost - 1
+    game._refresh_ui()
+    _expect(game.robot_speed_upgrade_button.disabled, "unaffordable Speed upgrade must be disabled")
+    _expect(game.robot_speed_upgrade_button.modulate.r < 0.9, "unaffordable Speed upgrade must look muted")
+    game.currency_stone = speed_cost
+    game._refresh_ui()
+    _expect(not game.robot_speed_upgrade_button.disabled, "exactly affordable Speed upgrade must be enabled")
+    _expect(game.robot_speed_upgrade_button.modulate == Color(1, 1, 1, 1),
+        "affordable Speed upgrade must restore its normal tint")
+    game.robot_speed_upgrade_button.emit_signal("pressed")
+    _expect(game.robot_speed_upgrade_level == 1, "affordable Speed click must apply exactly one upgrade")
+    _expect(game.currency_stone < speed_cost, "Speed upgrade click must deduct its price")
+    _expect(game.robot_speed_upgrade_button.disabled, "after spending below next price Speed must disable immediately")
+    _expect(game.robot_speed_upgrade_button.modulate.r < 0.9,
+        "after spending below next price Speed must immediately become muted")
+    var speed_next_cost = game._robot_upgrade_price(game.ROBOT_SPEED_UPGRADE_BASE_COST, 1)
+    game.currency_stone = speed_next_cost
+    game._refresh_ui()
+    _expect(not game.robot_speed_upgrade_button.disabled and game.robot_speed_upgrade_button.modulate == Color(1, 1, 1, 1),
+        "earning enough stones again must restore Speed button appearance")
+
+    # Robot purchase and capacity upgrade must follow both resource and cap conditions.
+    game.robots.clear()
+    game.capacity = game.STARTING_ROBOT_CAPACITY
+    game.currency_stone = game._next_robot_cost() - 1
+    game._refresh_ui()
+    _expect(game.robot_button.disabled and game.robot_button.modulate.r < 0.9,
+        "Buy Robot must be muted and disabled without enough stones")
+    game.currency_stone = game._next_robot_cost()
+    game._refresh_ui()
+    _expect(not game.robot_button.disabled and game.robot_button.modulate == Color(1, 1, 1, 1),
+        "Buy Robot must regain normal appearance at exact price")
+    game.robot_button.emit_signal("pressed")
+    _expect(game.robot_button.disabled, "Buy Robot must disable immediately when the purchase spends below the next cost")
+    _expect(game.robot_button.modulate.r < 0.9, "Buy Robot must immediately show muted appearance after spending")
+
+    game.zeka_coins = game._next_robot_capacity_upgrade_cost() - 1
+    game._refresh_ui()
+    _expect(game.robot_capacity_upgrade_button.disabled and game.robot_capacity_upgrade_button.modulate.r < 0.9,
+        "capacity upgrade must be muted without enough Zeka Coins")
+    game.zeka_coins = game._next_robot_capacity_upgrade_cost()
+    game._refresh_ui()
+    _expect(not game.robot_capacity_upgrade_button.disabled and game.robot_capacity_upgrade_button.modulate == Color(1, 1, 1, 1),
+        "capacity upgrade must restore normal tint when affordable")
+    game.robot_capacity_upgrade_button.emit_signal("pressed")
+    _expect(game.robot_capacity_upgrade_button.disabled and game.robot_capacity_upgrade_button.modulate.r < 0.9,
+        "capacity upgrade must immediately mute after its purchase consumes the balance")
+
+    # Spawner controls must reflect built-state, available robots, assigned slots and currency.
+    game.spawner_built = false
+    game.zeka_coins = 10000
+    game._refresh_ui()
+    _expect(game.spawner_upgrade_button.disabled and game.spawner_upgrade_button.modulate.r < 0.9,
+        "Spawner upgrade must remain muted until the building exists")
+    game.spawner_built = true
+    game.robots.clear()
+    game.spawner_assigned_robots = 0
+    game._refresh_ui()
+    _expect(game.spawner_robot_button.disabled and game.spawner_robot_button.modulate.r < 0.9,
+        "Assign Robot must be muted when no idle robot is available")
+    _expect(game.spawner_remove_robot_button.disabled and game.spawner_remove_robot_button.modulate.r < 0.9,
+        "Remove Robot must be muted when no robot is assigned")
+    game.robots.append({"pos": Vector2(105,455), "state":"idle", "target":-1, "carried":false,
+        "wait":0.0, "resting":false, "idle_since":0.0, "facing":-1.0})
+    game._refresh_ui()
+    _expect(not game.spawner_robot_button.disabled and game.spawner_robot_button.modulate == Color(1,1,1,1),
+        "Assign Robot must become active when an idle robot exists")
+    game.spawner_robot_button.emit_signal("pressed")
+    _expect(game.spawner_remove_robot_button.disabled == false,
+        "Remove Robot must become active immediately after assignment")
+    _expect(game.spawner_robot_button.disabled,
+        "Assign Robot must disable immediately when no idle robot remains")
+    game.spawner_remove_robot_button.emit_signal("pressed")
+    _expect(game.spawner_remove_robot_button.disabled,
+        "Remove Robot must disable immediately after removing the last assigned robot")
+
+    # Prestige: button tint and availability must track milestone changes both ways.
+    game.total_delivered = 0
+    game._refresh_ui()
+    _expect(game.prestige_button.disabled and game.prestige_button.modulate.r < 0.9,
+        "Prestige navigation must be muted before the era milestone")
+    game.total_delivered = game._level_cap_for_prestige(game.prestige_count)
+    game._refresh_ui()
+    _expect(not game.prestige_button.disabled and game.prestige_button.modulate == Color(1,1,1,1),
+        "Prestige navigation must regain normal tint at the milestone")
+
+    # Restore a neutral state for later tests.
+    game._close_panels()
+    game.currency_stone = float(game.STARTING_CURRENCY)
+    game.zeka_coins = 0
+    game.total_delivered = 0
+    game.spawner_built = false
+    game.spawner_assigned_robots = 0
+    game.spawner_upgrade_level = 0
+    game.robots.clear()
+    game.robot_speed_upgrade_level = 0
+    game.robot_rock_value_upgrade_level = 0
+    game.robot_rest_upgrade_level = 0
+    game.robot_capacity_upgrade_level = 0
+    game.capacity = game.STARTING_ROBOT_CAPACITY
+    game._refresh_ui()
