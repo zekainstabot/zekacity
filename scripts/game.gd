@@ -3,6 +3,10 @@ extends Node2D
 # ZekaCity - first playable automation prototype (Godot 3.6)
 const WORLD_W = 1440
 const WORLD_H = 1600
+# Minimum layout clearances for current and future buildings (edge-to-edge).
+const BUILDING_MIN_GAP_NORMAL = 29.0
+const BUILDING_MIN_GAP_LARGE = 37.0
+const BUILDING_MAP_EDGE_MARGIN = 35.0
 const SCREEN_W = 720
 const SCREEN_H = 1280
 const WORLD_Y_SCALE = 1.0
