@@ -1719,42 +1719,129 @@ func _draw_rock(pos, radius):
     draw_circle(pos, radius, Color(0.43, 0.42, 0.38))
     draw_circle(pos + Vector2(-2, -2), radius * 0.38, Color(0.62, 0.59, 0.52))
 
+const ROBOT_ENAMEL_COLOR = Color(0.78, 0.68, 0.49)
+const ROBOT_ENAMEL_LIGHT = Color(0.94, 0.84, 0.64)
+const ROBOT_BODY_COLOR = Color(0.48, 0.25, 0.17)
+const ROBOT_BODY_LIGHT = Color(0.69, 0.39, 0.24)
+const ROBOT_BRASS_COLOR = Color(0.72, 0.52, 0.25)
+const ROBOT_INK_COLOR = Color(0.16, 0.13, 0.11)
+
 func _draw_robot(bot):
     var p = bot["pos"]
     var facing = float(bot.get("facing", 1.0))
     if facing == 0.0:
         facing = 1.0
-    # Robots glide across the ground: body and legs remain steady.
-    var base = p
-    # Ground shadow.
-    draw_circle(base + Vector2(0, 2), 9.0, Color(0.01, 0.015, 0.015, 0.28))
-    # Fixed legs and boots; no walking cycle while moving.
-    draw_line(base + Vector2(-4, 14), base + Vector2(-5, 22), Color(0.23, 0.27, 0.27), 3.0)
-    draw_line(base + Vector2(4, 14), base + Vector2(5, 22), Color(0.23, 0.27, 0.27), 3.0)
-    draw_rect(Rect2(base.x - 9, base.y + 20, 8, 4), Color(0.17, 0.19, 0.19), true)
-    draw_rect(Rect2(base.x + 2, base.y + 20, 8, 4), Color(0.17, 0.19, 0.19), true)
-    # Compact teal utility body with protective cream panels.
-    draw_rect(Rect2(base.x - 10, base.y - 1, 20, 17), Color(0.20, 0.43, 0.46), true)
-    draw_rect(Rect2(base.x - 10, base.y - 1, 20, 17), Color(0.09, 0.16, 0.17), false, 1.5)
-    draw_rect(Rect2(base.x - 7, base.y + 2, 14, 8), Color(0.72, 0.65, 0.51), true)
-    draw_circle(base + Vector2(0, 6), 2.0, Color(0.17, 0.25, 0.25))
-    # Head, antenna and expressive digital eyes.
-    draw_circle(base + Vector2(0, -10), 10.0, Color(0.76, 0.70, 0.57))
-    draw_arc(base + Vector2(0, -10), 10.0, 0.0, TAU, 32, Color(0.24, 0.27, 0.26), 1.5, true)
-    draw_line(base + Vector2(0, -19), base + Vector2(0, -24), Color(0.32, 0.38, 0.36), 2.0)
-    draw_circle(base + Vector2(0, -25), 2.5, Color(0.91, 0.70, 0.30))
-    draw_rect(Rect2(base.x - 6, base.y - 14, 12, 6), Color(0.12, 0.20, 0.21), true)
-    draw_circle(base + Vector2(-3, -11), 1.4, Color(0.70, 0.89, 0.83))
-    draw_circle(base + Vector2(3, -11), 1.4, Color(0.70, 0.89, 0.83))
-    # One mechanical arm carries the rock visibly above the gripper.
-    var arm_start = base + Vector2(8.0 * facing, 3)
-    var arm_reach = 13.0
+    var bob = sin(float(bot.get("walk_phase", 0.0))) * 0.8
+    var base = p + Vector2(0, bob)
+
+    # A small, old-fashioned tin workshop helper: painted enamel, rounded
+    # cast-metal shapes, visible fasteners and warm brass details.
+    draw_ellipse(base + Vector2(0, 23), Vector2(15, 3.5), Color(0.02, 0.015, 0.012, 0.28))
+
+    # Boots and short articulated legs, with curved knee guards.
+    draw_colored_polygon(PoolVector2Array([
+        base + Vector2(-9, 14), base + Vector2(-3, 14),
+        base + Vector2(-4, 23), base + Vector2(-12, 23),
+        base + Vector2(-14, 21), base + Vector2(-12, 18)
+    ]), ROBOT_INK_COLOR)
+    draw_colored_polygon(PoolVector2Array([
+        base + Vector2(3, 14), base + Vector2(9, 14),
+        base + Vector2(12, 19), base + Vector2(10, 23),
+        base + Vector2(2, 23), base + Vector2(1, 20)
+    ]), ROBOT_INK_COLOR)
+    draw_line(base + Vector2(-8, 15), base + Vector2(-9, 21), ROBOT_BRASS_COLOR, 2.0)
+    draw_line(base + Vector2(7, 15), base + Vector2(9, 21), ROBOT_BRASS_COLOR, 2.0)
+    draw_colored_polygon(PoolVector2Array([
+        base + Vector2(-14, 22), base + Vector2(-3, 22),
+        base + Vector2(-2, 26), base + Vector2(-15, 26),
+        base + Vector2(-17, 24)
+    ]), Color(0.28, 0.20, 0.15))
+    draw_colored_polygon(PoolVector2Array([
+        base + Vector2(1, 22), base + Vector2(13, 22),
+        base + Vector2(16, 24), base + Vector2(14, 26),
+        base + Vector2(1, 26)
+    ]), Color(0.28, 0.20, 0.15))
+    draw_line(base + Vector2(-13, 23), base + Vector2(-4, 23), ROBOT_BRASS_COLOR, 1.2)
+    draw_line(base + Vector2(3, 23), base + Vector2(14, 23), ROBOT_BRASS_COLOR, 1.2)
+
+    # Rounded coat-like torso with curved shoulders and a flared lower edge.
+    var torso = PoolVector2Array([
+        base + Vector2(-8, -5), base + Vector2(-13, -2),
+        base + Vector2(-15, 5), base + Vector2(-12, 13),
+        base + Vector2(-8, 17), base + Vector2(8, 17),
+        base + Vector2(12, 13), base + Vector2(15, 5),
+        base + Vector2(13, -2), base + Vector2(8, -5)
+    ])
+    draw_colored_polygon(torso, ROBOT_BODY_COLOR)
+    draw_polyline(PoolVector2Array([
+        base + Vector2(-8, -4), base + Vector2(-13, 0),
+        base + Vector2(-14, 7), base + Vector2(-9, 15),
+        base + Vector2(8, 15), base + Vector2(14, 7),
+        base + Vector2(12, 0), base + Vector2(8, -4)
+    ]), ROBOT_INK_COLOR, 1.6, true)
+    draw_colored_polygon(PoolVector2Array([
+        base + Vector2(-8, -3), base + Vector2(0, -6),
+        base + Vector2(8, -3), base + Vector2(7, 11),
+        base + Vector2(0, 14), base + Vector2(-7, 11)
+    ]), ROBOT_BODY_LIGHT)
+    draw_line(base + Vector2(0, -3), base + Vector2(0, 11), Color(0.34, 0.18, 0.13), 1.4)
+    draw_colored_polygon(PoolVector2Array([
+        base + Vector2(-4, -1), base + Vector2(0, 2),
+        base + Vector2(4, -1), base + Vector2(0, 5)
+    ]), ROBOT_BRASS_COLOR)
+    for button_y in [7.0, 12.0]:
+        draw_circle(base + Vector2(0, button_y), 1.2, ROBOT_ENAMEL_LIGHT)
+
+    # Shoulder caps and little mitten hands.
+    for side in [-1, 1]:
+        draw_circle(base + Vector2(side * 13, 1), 4.0, ROBOT_BRASS_COLOR)
+        draw_circle(base + Vector2(side * 13, 1), 2.0, ROBOT_ENAMEL_COLOR)
+        draw_line(base + Vector2(side * 14, 4), base + Vector2(side * 17, 10), ROBOT_ENAMEL_COLOR, 3.0)
+        draw_circle(base + Vector2(side * 17, 11), 2.7, ROBOT_BODY_LIGHT)
+        draw_circle(base + Vector2(side * 17, 11), 1.1, ROBOT_BRASS_COLOR)
+
+    # Large rounded porcelain head with a sculpted brow and cheek plates.
+    draw_circle(base + Vector2(0, -12), 12.5, ROBOT_INK_COLOR)
+    draw_circle(base + Vector2(0, -12.5), 11.5, ROBOT_ENAMEL_COLOR)
+    draw_arc(base + Vector2(0, -12.5), 11.2, PI * 1.08, PI * 1.92, 20, ROBOT_ENAMEL_LIGHT, 2.0, true)
+    draw_colored_polygon(PoolVector2Array([
+        base + Vector2(-10, -17), base + Vector2(-7, -23),
+        base + Vector2(0, -25), base + Vector2(7, -23),
+        base + Vector2(10, -17), base + Vector2(7, -15),
+        base + Vector2(-7, -15)
+    ]), Color(0.62, 0.48, 0.31))
+    draw_line(base + Vector2(-8, -19), base + Vector2(8, -19), ROBOT_BRASS_COLOR, 2.0)
+    # Ear pieces are cast side plates, not exposed high-tech components.
+    for side in [-1, 1]:
+        draw_circle(base + Vector2(side * 11, -12), 3.8, ROBOT_INK_COLOR)
+        draw_circle(base + Vector2(side * 11, -12), 2.8, ROBOT_BRASS_COLOR)
+        draw_circle(base + Vector2(side * 11, -12), 1.3, ROBOT_ENAMEL_LIGHT)
+
+    # Face inset, soft eyes, nose and a friendly curved mouth.
+    draw_rounded_rect(base + Vector2(-7.5, -16.5), Vector2(15, 9), 3.0, Color(0.22, 0.20, 0.16))
+    draw_circle(base + Vector2(-3.2, -12.5), 1.7, Color(0.88, 0.79, 0.57))
+    draw_circle(base + Vector2(3.2, -12.5), 1.7, Color(0.88, 0.79, 0.57))
+    draw_circle(base + Vector2(-3.2, -12.8), 0.65, Color(0.12, 0.15, 0.13))
+    draw_circle(base + Vector2(3.2, -12.8), 0.65, Color(0.12, 0.15, 0.13))
+    draw_circle(base + Vector2(0, -9.2), 1.1, ROBOT_BRASS_COLOR)
+    draw_arc(base + Vector2(0, -8.7), 3.1, 0.18, PI - 0.18, 12, ROBOT_INK_COLOR, 1.0, true)
+    draw_circle(base + Vector2(-7.2, -7.5), 1.2, Color(0.83, 0.48, 0.35, 0.7))
+    draw_circle(base + Vector2(7.2, -7.5), 1.2, Color(0.83, 0.48, 0.35, 0.7))
+
+    # A simple old-fashioned winding key on the back.
+    draw_line(base + Vector2(-11, -2), base + Vector2(-17, -4), ROBOT_BRASS_COLOR, 2.0)
+    draw_circle(base + Vector2(-18, -5), 2.5, ROBOT_BRASS_COLOR)
+    draw_circle(base + Vector2(-18, -5), 1.0, ROBOT_BODY_COLOR)
+
+    # One arm presents the carried stone; its reach changes during the throw.
+    var arm_start = base + Vector2(10.0 * facing, 3)
     var throw_progress = clamp(float(bot.get("throw_anim", 0.0)) / 0.06, 0.0, 1.0)
-    if throw_progress > 0.0:
-        arm_reach = lerp(24.0, 13.0, 1.0 - throw_progress)
-    var arm_end = base + Vector2(arm_reach * facing, lerp(-12.0, -7.0, 1.0 - throw_progress))
-    draw_line(arm_start, arm_end, Color(0.72, 0.66, 0.53), 3.0)
-    draw_circle(arm_end, 2.5, Color(0.18, 0.22, 0.22))
+    var arm_reach = lerp(14.0, 24.0, throw_progress)
+    var arm_end = base + Vector2(arm_reach * facing, lerp(-1.0, -8.0, throw_progress))
+    draw_line(arm_start, arm_end, ROBOT_ENAMEL_COLOR, 4.0)
+    draw_line(arm_start, arm_end, ROBOT_BRASS_COLOR, 1.2)
+    draw_circle(arm_start, 3.0, ROBOT_BRASS_COLOR)
+    draw_circle(arm_end, 2.8, ROBOT_BODY_COLOR)
     if bot["carried"] and throw_progress <= 0.0:
-        draw_circle(base + Vector2(15.0 * facing, -18), 6.5, Color(0.43, 0.43, 0.40))
-        draw_circle(base + Vector2(13.0 * facing, -20), 2.0, Color(0.62, 0.60, 0.55))
+        draw_circle(base + Vector2(20.0 * facing, -12), 6.5, Color(0.43, 0.43, 0.40))
+        draw_circle(base + Vector2(18.0 * facing, -14), 2.0, Color(0.72, 0.69, 0.61))
