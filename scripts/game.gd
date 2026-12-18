@@ -223,27 +223,61 @@ func _make_panel(root, title_text, description):
     var panel = Panel.new()
     panel.rect_position = Vector2(390, 220)
     panel.rect_size = Vector2(500, 260)
+    var panel_style = StyleBoxFlat.new()
+    panel_style.bg_color = Color(0.105, 0.12, 0.14, 0.98)
+    panel_style.border_color = Color(0.76, 0.48, 0.25, 1.0)
+    panel_style.set_border_width_all(3)
+    panel_style.set_corner_radius_all(14)
+    panel_style.set_content_margin_all(12)
+    panel.add_stylebox_override("panel", panel_style)
     panel.visible = false
     root.add_child(panel)
     var title = Label.new()
     title.text = title_text
     title.rect_position = Vector2(26, 18)
-    title.add_color_override("font_color", Color(1.0, 0.88, 0.58))
+    title.rect_size = Vector2(440, 32)
+    title.add_color_override("font_color", Color(1.0, 0.78, 0.42))
+    title.add_constant_override("line_spacing", 3)
     panel.add_child(title)
     var desc = Label.new()
     desc.text = description
     desc.rect_position = Vector2(28, 58)
     desc.rect_size = Vector2(440, 54)
     desc.autowrap = true
-    desc.add_color_override("font_color", Color(0.9, 0.9, 0.86))
+    desc.add_color_override("font_color", Color(0.94, 0.95, 0.92))
+    desc.add_constant_override("line_spacing", 4)
     panel.add_child(desc)
     return panel
+
+func _button_style(bg, border, radius):
+    var style = StyleBoxFlat.new()
+    style.bg_color = bg
+    style.border_color = border
+    style.set_border_width_all(2)
+    style.set_corner_radius_all(radius)
+    style.set_content_margin_all(9)
+    style.shadow_color = Color(0.0, 0.0, 0.0, 0.28)
+    style.shadow_size = 3
+    style.shadow_offset = Vector2(0, 2)
+    return style
 
 func _make_button(parent, text_value, rect, method_name):
     var button = Button.new()
     button.text = text_value
     button.rect_position = rect.position
     button.rect_size = rect.size
+    button.align = Button.ALIGN_CENTER
+    button.valign = Button.VALIGN_CENTER
+    button.autowrap = true
+    button.add_stylebox_override("normal", _button_style(Color(0.25, 0.19, 0.15), Color(0.77, 0.49, 0.27), 10))
+    button.add_stylebox_override("hover", _button_style(Color(0.36, 0.25, 0.17), Color(1.0, 0.72, 0.36), 10))
+    button.add_stylebox_override("pressed", _button_style(Color(0.16, 0.13, 0.12), Color(0.93, 0.62, 0.30), 10))
+    button.add_stylebox_override("disabled", _button_style(Color(0.16, 0.17, 0.18), Color(0.30, 0.31, 0.32), 10))
+    button.add_color_override("font_color", Color(1.0, 0.96, 0.88))
+    button.add_color_override("font_color_hover", Color(1.0, 1.0, 1.0))
+    button.add_color_override("font_color_pressed", Color(1.0, 0.86, 0.65))
+    button.add_color_override("font_color_disabled", Color(0.58, 0.60, 0.61))
+    button.add_constant_override("line_spacing", 3)
     button.connect("pressed", self, method_name)
     parent.add_child(button)
     return button
