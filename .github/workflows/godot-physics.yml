@@ -1,0 +1,54 @@
+name: Godot 3.6 physics checks
+
+# New physics checks supersede older checks on the same ref.
+concurrency:
+  group: zekacity-physics-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches:
+      - rock-drop-prototype
+  pull_request:
+    branches:
+      - rock-drop-prototype
+  workflow_dispatch:
+
+jobs:
+  godot-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Godot 3.6.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT_URL="https://github.com/godotengine/godot/releases/download/3.6.2-stable/Godot_v3.6.2-stable_linux_headless.64.zip"
+          curl --fail --location --retry 3 --output /tmp/godot-3.6.2.zip "$GODOT_URL"
+          unzip -q /tmp/godot-3.6.2.zip -d /tmp/godot-3.6.2
+          GODOT_BIN="$(find /tmp/godot-3.6.2 -maxdepth 2 -type f -name 'Godot_v3.6.2-stable_linux_headless.64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          sudo install "$GODOT_BIN" /usr/local/bin/godot
+          godot --version
+
+      - name: Validate project and parse scripts
+        run: godot --no-window --editor --path . --quit
+
+      - name: Run cave physics stress test
+        run: godot --no-window --path . -s tests/physics_stress.gd
+
+      - name: Run gameplay invariant and edge-case tests
+        timeout-minutes: 4
+        run: timeout --signal=TERM --kill-after=10s 180s godot --no-window --audio-driver Dummy --path . -s tests/gameplay_invariants.gd
+
+
+      - name: Run surface physics stress test
+        timeout-minutes: 4
+        run: timeout --signal=TERM --kill-after=10s 180s godot --no-window --path . -s tests/surface_physics_stress.gd
+
+      - name: Run advanced regression suite
+        timeout-minutes: 5
+        run: timeout --signal=TERM --kill-after=10s 240s godot --no-window --audio-driver Dummy --path . -s tests/advanced_regression.gd

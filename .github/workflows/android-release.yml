@@ -1,0 +1,147 @@
+name: Build and release Android APK
+
+# Keep only the newest APK build for this branch.
+concurrency:
+  group: zekacity-android-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches:
+      - rock-drop-prototype
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK and install packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          test -d "$SDK_ROOT/cmdline-tools"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+          set -o pipefail
+          "$SDKMANAGER" "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+
+      - name: Install Godot 3.6.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/3.6.2-stable/Godot_v3.6.2-stable_linux_headless.64.zip"
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          GODOT_BIN="$(find /tmp/godot -type f -name 'Godot_v3.6.2-stable_linux_headless.64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          mkdir -p "$RUNNER_TEMP/godot-bin"
+          ln -sf "$GODOT_BIN" "$RUNNER_TEMP/godot-bin/godot"
+          echo "$RUNNER_TEMP/godot-bin" >> "$GITHUB_PATH"
+          curl --fail --location --retry 3 -o /tmp/templates.tpz "https://github.com/godotengine/godot/releases/download/3.6.2-stable/Godot_v3.6.2-stable_export_templates.tpz"
+          mkdir -p "$HOME/.local/share/godot/templates/3.6.2.stable"
+          unzip -q /tmp/templates.tpz -d /tmp/godot-templates
+          cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/templates/3.6.2.stable/"
+          "$GODOT_BIN" --version
+
+      # APK export and publishing are intentionally downstream of every health check.
+      - name: Validate scripts and main scene at runtime
+        timeout-minutes: 7
+        run: bash tests/validate_godot.sh
+
+      - name: Run UI close-button, portrait, and camera regression tests
+        timeout-minutes: 3
+        run: |
+          timeout --signal=TERM --kill-after=10s 120s godot --no-window --audio-driver Dummy --path . -s tests/ui_regression.gd
+          grep -q 'screen/orientation=1' export_presets.cfg
+
+      - name: Run gameplay logic regression tests
+        timeout-minutes: 4
+        run: timeout --signal=TERM --kill-after=10s 180s godot --no-window --path . -s tests/gameplay_logic.gd
+
+      - name: Run gameplay invariant and edge-case tests
+        timeout-minutes: 4
+        run: timeout --signal=TERM --kill-after=10s 180s godot --no-window --audio-driver Dummy --path . -s tests/gameplay_invariants.gd
+
+
+      - name: Run economy and robot lifecycle tests
+        timeout-minutes: 4
+        run: timeout --signal=TERM --kill-after=10s 180s godot --no-window --path . -s tests/transactional_gameplay.gd
+
+      - name: Run advanced prestige, robot, delivery, and physics regression tests
+        timeout-minutes: 5
+        run: timeout --signal=TERM --kill-after=10s 240s godot --no-window --audio-driver Dummy --path . -s tests/advanced_regression.gd
+
+      - name: Run cave physics stress tests
+        timeout-minutes: 4
+        run: timeout --signal=TERM --kill-after=10s 180s godot --no-window --path . -s tests/physics_stress.gd
+
+      - name: Run surface physics stress tests
+        timeout-minutes: 4
+        run: timeout --signal=TERM --kill-after=10s 180s godot --no-window --path . -s tests/surface_physics_stress.gd
+
+      - name: Configure temporary Android debug keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("export_presets.cfg")
+          content = path.read_text()
+          content = content.replace('keystore/debug=""', 'keystore/debug="' + str(Path.home() / ".android/debug.keystore") + '"')
+          content = content.replace('keystore/debug_user=""', 'keystore/debug_user="androiddebugkey"')
+          content = content.replace('keystore/debug_password=""', 'keystore/debug_password="android"')
+          path.write_text(content)
+          PY
+
+      - name: Export installable debug-signed APK
+        run: |
+          mkdir -p build
+          godot --no-window --path . --export-debug "Android" build/ZekaCity.apk
+          test -s build/ZekaCity.apk
+          file build/ZekaCity.apk
+          AAPT="$ANDROID_HOME/build-tools/33.0.2/aapt"
+          MANIFEST_DUMP="$("$AAPT" dump xmltree build/ZekaCity.apk AndroidManifest.xml)"
+          printf '%s\n' "$MANIFEST_DUMP" | grep -A2 -B2 'android:screenOrientation'
+          printf '%s\n' "$MANIFEST_DUMP" | grep -Eq 'android:screenOrientation.*(=1|0x0*1|portrait)'
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZekaCity-Android-APK
+          path: build/ZekaCity.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: zekacity-${{ github.run_id }}
+          name: ZekaCity build ${{ github.run_number }}
+          prerelease: true
+          generate_release_notes: true
+          files: build/ZekaCity.apk
