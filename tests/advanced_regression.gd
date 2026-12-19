@@ -177,7 +177,7 @@ func _test_physics_delta_fuzz():
     var game = _new_game()
     if game == null:
         return
-    game.cave_roof_points = [Vector2(72, 690), Vector2(180, 715), Vector2(300, 700), Vector2(420, 725), Vector2(504, 700)]
+    game.cave_roof_points = [Vector2(game.CAVE_START_X, 690), Vector2(110, 715), Vector2(220, 700), Vector2(330, 725), Vector2(game.CAVE_END_X, 700)]
     game.cave_rocks.clear()
     var rng = RandomNumberGenerator.new()
     rng.seed = 783421
@@ -196,7 +196,7 @@ func _test_physics_delta_fuzz():
             var v = rock["vel"]
             _expect(not is_nan(p.x) and not is_nan(p.y) and not is_inf(p.x) and not is_inf(p.y), "cave rock position remains finite")
             _expect(not is_nan(v.x) and not is_nan(v.y) and not is_inf(v.x) and not is_inf(v.y), "cave rock velocity remains finite")
-            _expect(p.x >= 72.0 + game.ROCK_RADIUS - 0.1 and p.x <= game.CAVE_END_X - game.ROCK_RADIUS + 0.1, "cave rocks remain inside side walls")
+            _expect(p.x >= game.CAVE_START_X + game.ROCK_RADIUS - 0.1 and p.x <= game.CAVE_END_X - game.ROCK_RADIUS + 0.1, "cave rocks remain inside side walls")
             _expect(p.y + game.ROCK_RADIUS <= game.CAVE_FLOOR + 0.1, "cave rocks do not pass through floor")
             _expect(abs(v.x) < 10000.0 and abs(v.y) < 10000.0, "cave velocity remains bounded")
     game.free()
