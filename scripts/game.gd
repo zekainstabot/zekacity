@@ -446,13 +446,13 @@ func _make_ui():
     worker_capacity_card.add_stylebox_override("panel", capacity_style)
     upgrade_panel.add_child(worker_capacity_card)
 
-    var capacity_heading = Label.new()
-    capacity_heading.text = "WORKERS"
-    capacity_heading.rect_position = Vector2(10, 8)
-    capacity_heading.rect_size = Vector2(202, 32)
-    capacity_heading.align = Label.ALIGN_CENTER
-    capacity_heading.add_color_override("font_color", Color(1.0, 0.82, 0.70))
-    worker_capacity_card.add_child(capacity_heading)
+    var worker_capacity_heading = Label.new()
+    worker_capacity_heading.text = "WORKERS"
+    worker_capacity_heading.rect_position = Vector2(10, 8)
+    worker_capacity_heading.rect_size = Vector2(202, 32)
+    worker_capacity_heading.align = Label.ALIGN_CENTER
+    worker_capacity_heading.add_color_override("font_color", Color(1.0, 0.82, 0.70))
+    worker_capacity_card.add_child(worker_capacity_heading)
     var capacity_detail = Label.new()
     capacity_detail.text = "Assign idle robots here\nto boost production."
     capacity_detail.rect_position = Vector2(12, 56)
