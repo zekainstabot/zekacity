@@ -237,26 +237,25 @@ func _make_ui():
     root.set_anchors_and_margins_preset(Control.PRESET_WIDE)
     ui_layer.add_child(root)
 
-    # Compact inline counters: emoji and number share the exact same font size.
-    # No TextureRect/SVG scaling can enlarge or distort these HUD symbols.
+    # Three compact resource rows: matching icon first, then Persian label and value.
     stone_counter_label = Label.new()
-    stone_counter_label.text = "🪨 0"
-    stone_counter_label.rect_position = Vector2(18, 15)
-    stone_counter_label.rect_size = Vector2(105, 28)
+    stone_counter_label.text = "🪨  سنگ: 0"
+    stone_counter_label.rect_position = Vector2(18, 10)
+    stone_counter_label.rect_size = Vector2(155, 25)
     stone_counter_label.add_color_override("font_color", Color(1.0, 0.88, 0.68))
     root.add_child(stone_counter_label)
 
     zeka_counter_label = Label.new()
-    zeka_counter_label.text = "🪙 0"
-    zeka_counter_label.rect_position = Vector2(151, 15)
-    zeka_counter_label.rect_size = Vector2(105, 28)
+    zeka_counter_label.text = "🪙  زکا: 0"
+    zeka_counter_label.rect_position = Vector2(18, 39)
+    zeka_counter_label.rect_size = Vector2(155, 25)
     zeka_counter_label.add_color_override("font_color", Color(1.0, 0.82, 0.35))
     root.add_child(zeka_counter_label)
 
     prestige_counter_label = Label.new()
-    prestige_counter_label.text = "🏆 0"
-    prestige_counter_label.rect_position = Vector2(285, 15)
-    prestige_counter_label.rect_size = Vector2(105, 28)
+    prestige_counter_label.text = "🏆  ریبرث: 0"
+    prestige_counter_label.rect_position = Vector2(18, 68)
+    prestige_counter_label.rect_size = Vector2(155, 25)
     prestige_counter_label.add_color_override("font_color", Color(0.78, 0.83, 1.0))
     root.add_child(prestige_counter_label)
 
