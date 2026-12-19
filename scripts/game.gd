@@ -289,7 +289,7 @@ func _make_ui():
     hint_label.add_color_override("font_color", Color(0.82, 0.84, 0.81))
     root.add_child(hint_label)
 
-    spawner_entry_button = _make_button(root, "⛏ Stone Spawner", Rect2(360, 126, 340, 62), "_open_build_menu")
+    spawner_entry_button = _make_button(root, "⛏ Stone Spawner", Rect2(360, 126, 340, 62), "_enter_build_mode")
 
     var bottom = Control.new()
     bottom.rect_position = Vector2(0, 1158)
