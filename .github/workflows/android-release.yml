@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - rock-drop-prototype
+      - main
   workflow_dispatch:
 
 permissions:
