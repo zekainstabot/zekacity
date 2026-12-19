@@ -142,6 +142,8 @@ var robot_capacity_upgrade_level = 0
 var prestige_count = 0
 var prestige_button
 var spawner_upgrade_info_label
+var spawner_rate_label
+var spawner_worker_label
 var spawner_upgrade_button
 var spawner_robot_button
 var spawner_remove_robot_button
@@ -381,16 +383,116 @@ func _make_ui():
     build_panel = _make_panel(root, "Build", "The Stone Spawner produces stones over time.")
     spawner_button = _make_button(build_panel, "Build Stone Spawner - 10 Stones", Rect2(28, 105, 390, 58), "_request_build_spawner")
 
-    upgrade_panel = _make_panel(root, "Stone Spawner", "Each upgrade reduces the production interval by 0.02 seconds (minimum 1 second). Each assigned robot adds a compound 20% production-speed bonus. Each level costs 35% more.")
-    upgrade_panel.rect_size = Vector2(500, 300)
+    # Stone Spawner panel follows the same warm factory-card language as the reference.
+    upgrade_panel = _make_panel(root, "Factory", "Assign workers to the Stone Spawner to increase stone production.")
+    upgrade_panel.rect_size = Vector2(500, 600)
+
+    var output_card = Panel.new()
+    output_card.rect_position = Vector2(18, 126)
+    output_card.rect_size = Vector2(222, 90)
+    var output_style = StyleBoxFlat.new()
+    output_style.bg_color = Color(0.39, 0.29, 0.24, 1.0)
+    output_style.set_corner_radius_all(18)
+    output_card.add_stylebox_override("panel", output_style)
+    upgrade_panel.add_child(output_card)
+
+    var assign_card = Panel.new()
+    assign_card.rect_position = Vector2(260, 126)
+    assign_card.rect_size = Vector2(222, 90)
+    var assign_style = StyleBoxFlat.new()
+    assign_style.bg_color = Color(0.39, 0.29, 0.24, 1.0)
+    assign_style.set_corner_radius_all(18)
+    assign_card.add_stylebox_override("panel", assign_style)
+    upgrade_panel.add_child(assign_card)
+
+    var output_heading = Label.new()
+    output_heading.text = "OUTPUT SPEED"
+    output_heading.rect_position = Vector2(10, 5)
+    output_heading.rect_size = Vector2(202, 28)
+    output_heading.align = Label.ALIGN_CENTER
+    output_heading.add_color_override("font_color", Color(1.0, 0.82, 0.70))
+    output_card.add_child(output_heading)
+    spawner_rate_label = Label.new()
+    spawner_rate_label.rect_position = Vector2(10, 34)
+    spawner_rate_label.rect_size = Vector2(202, 45)
+    spawner_rate_label.align = Label.ALIGN_CENTER
+    spawner_rate_label.valign = Label.VALIGN_CENTER
+    spawner_rate_label.add_color_override("font_color", Color(0.98, 0.94, 0.86))
+    output_card.add_child(spawner_rate_label)
+
+    var assign_heading = Label.new()
+    assign_heading.text = "ASSIGN WORKERS"
+    assign_heading.rect_position = Vector2(8, 5)
+    assign_heading.rect_size = Vector2(206, 28)
+    assign_heading.align = Label.ALIGN_CENTER
+    assign_heading.add_color_override("font_color", Color(1.0, 0.82, 0.70))
+    assign_card.add_child(assign_heading)
+    spawner_worker_label = Label.new()
+    spawner_worker_label.rect_position = Vector2(60, 38)
+    spawner_worker_label.rect_size = Vector2(102, 38)
+    spawner_worker_label.align = Label.ALIGN_CENTER
+    spawner_worker_label.valign = Label.VALIGN_CENTER
+    spawner_worker_label.add_color_override("font_color", Color(0.98, 0.94, 0.86))
+    assign_card.add_child(spawner_worker_label)
+    spawner_remove_robot_button = _make_button(assign_card, "−", Rect2(8, 35, 48, 48), "_remove_spawner_robot")
+    spawner_robot_button = _make_button(assign_card, "+", Rect2(166, 35, 48, 48), "_assign_spawner_robot")
+
+    var capacity_card = Panel.new()
+    capacity_card.rect_position = Vector2(18, 236)
+    capacity_card.rect_size = Vector2(222, 230)
+    var capacity_style = StyleBoxFlat.new()
+    capacity_style.bg_color = Color(0.39, 0.29, 0.24, 1.0)
+    capacity_style.set_corner_radius_all(18)
+    capacity_card.add_stylebox_override("panel", capacity_style)
+    upgrade_panel.add_child(capacity_card)
+
+    var capacity_heading = Label.new()
+    capacity_heading.text = "WORKERS"
+    capacity_heading.rect_position = Vector2(10, 8)
+    capacity_heading.rect_size = Vector2(202, 32)
+    capacity_heading.align = Label.ALIGN_CENTER
+    capacity_heading.add_color_override("font_color", Color(1.0, 0.82, 0.70))
+    capacity_card.add_child(capacity_heading)
+    var capacity_detail = Label.new()
+    capacity_detail.text = "Assign idle robots here\nto boost production."
+    capacity_detail.rect_position = Vector2(12, 56)
+    capacity_detail.rect_size = Vector2(198, 70)
+    capacity_detail.align = Label.ALIGN_CENTER
+    capacity_detail.valign = Label.VALIGN_CENTER
+    capacity_detail.add_color_override("font_color", Color(0.96, 0.90, 0.81))
+    capacity_card.add_child(capacity_detail)
+    var worker_limit = Label.new()
+    worker_limit.text = "MAX %d WORKERS" % SPAWNER_ROBOT_CAPACITY
+    worker_limit.rect_position = Vector2(10, 132)
+    worker_limit.rect_size = Vector2(202, 26)
+    worker_limit.align = Label.ALIGN_CENTER
+    worker_limit.add_color_override("font_color", Color(1.0, 0.82, 0.70))
+    capacity_card.add_child(worker_limit)
+
+    var speed_card = Panel.new()
+    speed_card.rect_position = Vector2(260, 236)
+    speed_card.rect_size = Vector2(222, 230)
+    var speed_style = StyleBoxFlat.new()
+    speed_style.bg_color = Color(0.39, 0.29, 0.24, 1.0)
+    speed_style.set_corner_radius_all(18)
+    speed_card.add_stylebox_override("panel", speed_style)
+    upgrade_panel.add_child(speed_card)
+
+    var speed_heading = Label.new()
+    speed_heading.text = "SPEED / LEVEL"
+    speed_heading.rect_position = Vector2(10, 8)
+    speed_heading.rect_size = Vector2(202, 32)
+    speed_heading.align = Label.ALIGN_CENTER
+    speed_heading.add_color_override("font_color", Color(1.0, 0.82, 0.70))
+    speed_card.add_child(speed_heading)
     spawner_upgrade_info_label = Label.new()
-    spawner_upgrade_info_label.rect_position = Vector2(28, 118)
-    spawner_upgrade_info_label.rect_size = Vector2(440, 48)
-    spawner_upgrade_info_label.add_color_override("font_color", Color(0.9, 0.85, 0.7))
-    upgrade_panel.add_child(spawner_upgrade_info_label)
-    spawner_upgrade_button = _make_button(upgrade_panel, "Upgrade Spawner", Rect2(28, 180, 210, 54), "_upgrade_spawner")
-    spawner_robot_button = _make_button(upgrade_panel, "+", Rect2(270, 180, 78, 54), "_assign_spawner_robot")
-    spawner_remove_robot_button = _make_button(upgrade_panel, "−", Rect2(360, 180, 78, 54), "_remove_spawner_robot")
+    spawner_upgrade_info_label.rect_position = Vector2(10, 54)
+    spawner_upgrade_info_label.rect_size = Vector2(202, 70)
+    spawner_upgrade_info_label.align = Label.ALIGN_CENTER
+    spawner_upgrade_info_label.valign = Label.VALIGN_CENTER
+    spawner_upgrade_info_label.add_color_override("font_color", Color(0.96, 0.90, 0.81))
+    speed_card.add_child(spawner_upgrade_info_label)
+    spawner_upgrade_button = _make_button(speed_card, "UPGRADE", Rect2(18, 150, 186, 62), "_upgrade_spawner")
 
     robot_upgrade_panel = _make_panel(root, "Robot Upgrades", "Upgrades are shared by all robots and are paid for with stones. Base costs and effects are configurable.")
     robot_upgrade_panel.rect_size = Vector2(500, 370)
@@ -1113,11 +1215,15 @@ func _refresh_ui():
     if is_instance_valid(robot_capacity_upgrade_button):
         robot_capacity_upgrade_button.text = "UPGRADE\n%d ZEKA COINS" % _next_robot_capacity_upgrade_cost()
         _set_button_enabled(robot_capacity_upgrade_button, zeka_coins >= _next_robot_capacity_upgrade_cost())
+    if is_instance_valid(spawner_rate_label):
+        spawner_rate_label.text = "%.2f /s" % _spawner_rate()
+    if is_instance_valid(spawner_worker_label):
+        spawner_worker_label.text = "%d / %d" % [spawner_assigned_robots, SPAWNER_ROBOT_CAPACITY]
     if is_instance_valid(spawner_upgrade_info_label):
-        spawner_upgrade_info_label.text = "Current Rate: %.2f stones/sec | Time per Stone: %.2f sec | Next Upgrade: %d Zeka Coins\nAssigned Robots: %d/%d | Compound Speed Bonus: 20%% per robot" % [_spawner_rate(), _spawner_interval(), _next_spawner_upgrade_cost(), spawner_assigned_robots, SPAWNER_ROBOT_CAPACITY]
+        spawner_upgrade_info_label.text = "Production interval\n%.2f sec  •  Level %d" % [_spawner_interval(), spawner_upgrade_level]
     if is_instance_valid(spawner_upgrade_button):
         _set_button_enabled(spawner_upgrade_button, spawner_built and zeka_coins >= _next_spawner_upgrade_cost())
-        spawner_upgrade_button.text = "Upgrade Speed - %d Zeka Coins" % _next_spawner_upgrade_cost()
+        spawner_upgrade_button.text = "UPGRADE\n%d ZEKA COINS" % _next_spawner_upgrade_cost()
     if is_instance_valid(spawner_robot_button):
         var available_robots = 0
         for bot in robots:
