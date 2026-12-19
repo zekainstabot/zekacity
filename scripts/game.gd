@@ -437,14 +437,14 @@ func _make_ui():
     spawner_remove_robot_button = _make_button(assign_card, "−", Rect2(8, 35, 48, 48), "_remove_spawner_robot")
     spawner_robot_button = _make_button(assign_card, "+", Rect2(166, 35, 48, 48), "_assign_spawner_robot")
 
-    var capacity_card = Panel.new()
-    capacity_card.rect_position = Vector2(18, 236)
-    capacity_card.rect_size = Vector2(222, 230)
+    var worker_capacity_card = Panel.new()
+    worker_capacity_card.rect_position = Vector2(18, 236)
+    worker_capacity_card.rect_size = Vector2(222, 230)
     var capacity_style = StyleBoxFlat.new()
     capacity_style.bg_color = Color(0.39, 0.29, 0.24, 1.0)
     capacity_style.set_corner_radius_all(18)
-    capacity_card.add_stylebox_override("panel", capacity_style)
-    upgrade_panel.add_child(capacity_card)
+    worker_capacity_card.add_stylebox_override("panel", capacity_style)
+    upgrade_panel.add_child(worker_capacity_card)
 
     var capacity_heading = Label.new()
     capacity_heading.text = "WORKERS"
@@ -452,7 +452,7 @@ func _make_ui():
     capacity_heading.rect_size = Vector2(202, 32)
     capacity_heading.align = Label.ALIGN_CENTER
     capacity_heading.add_color_override("font_color", Color(1.0, 0.82, 0.70))
-    capacity_card.add_child(capacity_heading)
+    worker_capacity_card.add_child(capacity_heading)
     var capacity_detail = Label.new()
     capacity_detail.text = "Assign idle robots here\nto boost production."
     capacity_detail.rect_position = Vector2(12, 56)
@@ -460,14 +460,14 @@ func _make_ui():
     capacity_detail.align = Label.ALIGN_CENTER
     capacity_detail.valign = Label.VALIGN_CENTER
     capacity_detail.add_color_override("font_color", Color(0.96, 0.90, 0.81))
-    capacity_card.add_child(capacity_detail)
+    worker_capacity_card.add_child(capacity_detail)
     var worker_limit = Label.new()
     worker_limit.text = "MAX %d WORKERS" % SPAWNER_ROBOT_CAPACITY
     worker_limit.rect_position = Vector2(10, 132)
     worker_limit.rect_size = Vector2(202, 26)
     worker_limit.align = Label.ALIGN_CENTER
     worker_limit.add_color_override("font_color", Color(1.0, 0.82, 0.70))
-    capacity_card.add_child(worker_limit)
+    worker_capacity_card.add_child(worker_limit)
 
     var speed_card = Panel.new()
     speed_card.rect_position = Vector2(260, 236)
