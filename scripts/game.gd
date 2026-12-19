@@ -792,12 +792,8 @@ func _make_button(parent, text_value, rect, method_name):
         nav_icon_label.valign = Label.VALIGN_CENTER
         nav_icon_label.rect_position = Vector2(0, 3)
         nav_icon_label.rect_size = Vector2(rect.size.x, 52)
-        nav_icon_label.add_font_override("font", DynamicFont.new())
-        var nav_icon_font = DynamicFont.new()
-        nav_icon_font.font_data = load("res://fonts/DejaVuSans.ttf") if ResourceLoader.exists("res://fonts/DejaVuSans.ttf") else null
-        nav_icon_font.size = 30
-        if nav_icon_font.font_data != null:
-            nav_icon_label.add_font_override("font", nav_icon_font)
+        nav_icon_label.add_color_override("font_color", Color(0.25, 0.19, 0.12))
+        nav_icon_label.add_constant_override("line_spacing", 0)
         nav_icon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
         button.add_child(nav_icon_label)
 
