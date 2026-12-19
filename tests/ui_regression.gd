@@ -219,6 +219,8 @@ func _test_cave_geometry_and_lighting(game):
         "green foreground must begin below the blue sky and distant ridge")
     _expect(draw_code.find("Color(0.39, 0.57, 0.68, 0.76)") >= 0,
         "distant horizon must use a blue-grey ridge, not green sky")
+    _expect(draw_code.find("Color(0.025, 0.018, 0.014, 1.0)") >= 0,
+        "cave mouth must have a distinct dark open aperture drawn above the chamber")
     var cave = game.CAVE_INTERIOR_COLOR
     var entrance_light = game.CAVE_LIGHT_COLOR
     var roof_line = game.CAVE_ROOF_LINE_COLOR
@@ -264,12 +266,12 @@ func _test_robot_cave_throw_direction(game):
     var velocity = game.ROBOT_THROW_VELOCITY
     _expect(target.x > game.CAVE_END_X - 100.0 and target.x < game.CAVE_END_X,
         "robot must travel near the closed right side of the cave")
-    _expect(target.y > game.CAVE_ROOF_Y and target.y < game.CAVE_FLOOR,
-        "robot drop point must be inside the cave chamber")
+    _expect(target.y >= game.CAVE_FLOOR - 30.0 and target.y < game.CAVE_FLOOR,
+        "robot must stand on the cave floor before throwing")
     _expect(velocity.x < 0.0 and velocity.y < 0.0,
         "robot must throw stones left and slightly upward through the cave mouth")
-    _expect(is_equal_approx(velocity.x, -600.0) and is_equal_approx(velocity.y, -173.0),
-        "robot throw must use the configured trajectory that reaches the left-edge mouth")
+    _expect(is_equal_approx(velocity.x, -600.0) and is_equal_approx(velocity.y, -323.0),
+        "robot throw must rise from the cave floor and enter the left-edge mouth")
 
 func _test_robot_vintage_visual_palette(game):
     var enamel = game.ROBOT_ENAMEL_COLOR
