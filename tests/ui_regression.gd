@@ -217,7 +217,7 @@ func _test_cave_geometry_and_lighting(game):
     var draw_code = game.get_script().source_code
     _expect(draw_code.find("Rect2(0, 410, WORLD_W, SURFACE_Y - 410.0)") >= 0,
         "green foreground must begin below the blue sky and distant ridge")
-    _expect(draw_code.find("Color(0.36, 0.51, 0.64, 0.82)") >= 0,
+    _expect(draw_code.find("Color(0.39, 0.57, 0.68, 0.76)") >= 0,
         "distant horizon must use a blue-grey ridge, not green sky")
     var cave = game.CAVE_INTERIOR_COLOR
     var entrance_light = game.CAVE_LIGHT_COLOR
