@@ -1991,55 +1991,85 @@ func _crossed_cave_gate(previous_pos, current_pos):
     return crossing_y >= CAVE_MOUTH_TOP_Y and crossing_y <= CAVE_MOUTH_BOTTOM_Y
 
 func _draw():
-    # Blue sky reaches the horizon; distant ridges use cool blue-grey, not green.
-    draw_rect(Rect2(0, 0, WORLD_W, 210), SKY_TOP_COLOR, true)
-    draw_rect(Rect2(0, 210, WORLD_W, 205), SKY_HORIZON_COLOR, true)
+    # Storybook-style outdoor world: layered blue sky, distant hills and soft clouds.
+    draw_rect(Rect2(0, 0, WORLD_W, 430), SKY_HORIZON_COLOR, true)
+    draw_rect(Rect2(0, 0, WORLD_W, 235), SKY_TOP_COLOR, true)
+    draw_rect(Rect2(0, 190, WORLD_W, 245), Color(0.61, 0.81, 0.91), true)
     draw_colored_polygon(PoolVector2Array([
-        Vector2(0, 365), Vector2(150, 326), Vector2(290, 358),
-        Vector2(455, 315), Vector2(620, 360), Vector2(790, 324),
-        Vector2(970, 356), Vector2(1135, 318), Vector2(1280, 352),
-        Vector2(WORLD_W, 330), Vector2(WORLD_W, 430), Vector2(0, 430)
-    ]), Color(0.36, 0.51, 0.64, 0.82))
-    # Sun and soft layered clouds make the upper green area read as open sky.
-    draw_circle(Vector2(1110, 105), 34.0, Color(1.0, 0.88, 0.57, 0.95))
+        Vector2(0, 365), Vector2(120, 330), Vector2(255, 360),
+        Vector2(405, 304), Vector2(570, 354), Vector2(735, 315),
+        Vector2(900, 355), Vector2(1080, 305), Vector2(1240, 350),
+        Vector2(WORLD_W, 315), Vector2(WORLD_W, 438), Vector2(0, 438)
+    ]), Color(0.39, 0.57, 0.68, 0.76))
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(0, 392), Vector2(190, 358), Vector2(370, 390),
+        Vector2(560, 345), Vector2(760, 389), Vector2(970, 350),
+        Vector2(1170, 390), Vector2(WORLD_W, 354),
+        Vector2(WORLD_W, 445), Vector2(0, 445)
+    ]), Color(0.49, 0.66, 0.69, 0.72))
+
+    # Sun glow and cloud layers; no green tint in the sky.
+    draw_circle(Vector2(1110, 105), 48.0, Color(1.0, 0.88, 0.57, 0.12))
+    draw_circle(Vector2(1110, 105), 34.0, Color(1.0, 0.88, 0.57, 0.98))
     for cloud_x in [150.0, 520.0, 900.0, 1290.0]:
         var cloud_y = 92.0 + float(int(cloud_x) % 3) * 17.0
-        draw_circle(Vector2(cloud_x, cloud_y), 19.0, SKY_CLOUD_COLOR)
-        draw_circle(Vector2(cloud_x + 19.0, cloud_y - 8.0), 24.0, SKY_CLOUD_COLOR)
-        draw_circle(Vector2(cloud_x + 43.0, cloud_y + 1.0), 17.0, SKY_CLOUD_COLOR)
-        draw_rect(Rect2(cloud_x - 2.0, cloud_y, 48.0, 15.0), SKY_CLOUD_COLOR, true)
-    # Keep the green ground below the blue sky and distant ridge.
-    draw_rect(Rect2(0, 410, WORLD_W, SURFACE_Y - 410.0), GROUND_GRASS_COLOR, true)
-    draw_rect(Rect2(0, SURFACE_Y - 13.0, WORLD_W, 13.0), GROUND_GRASS_EDGE_COLOR, true)
-    draw_line(Vector2(0, SURFACE_Y), Vector2(WORLD_W, SURFACE_Y), Color(0.12, 0.29, 0.13), 4.0)
-    for grass_x in range(8, WORLD_W, 31):
-        var grass_height = 4.0 + float((grass_x * 7) % 7)
-        draw_line(Vector2(grass_x, SURFACE_Y - 4.0), Vector2(grass_x + 2.0, SURFACE_Y - grass_height), Color(0.43, 0.62, 0.29, 0.72), 1.5)
+        draw_circle(Vector2(cloud_x + 2, cloud_y + 5), 20.0, Color(0.35, 0.55, 0.68, 0.16))
+        draw_circle(Vector2(cloud_x + 19, cloud_y - 3), 25.0, Color(0.35, 0.55, 0.68, 0.16))
+        draw_circle(Vector2(cloud_x + 43, cloud_y + 6), 18.0, Color(0.35, 0.55, 0.68, 0.16))
+        draw_circle(Vector2(cloud_x, cloud_y), 19.0, Color(0.99, 0.99, 0.96))
+        draw_circle(Vector2(cloud_x + 19, cloud_y - 8), 24.0, Color(1.0, 1.0, 0.98))
+        draw_circle(Vector2(cloud_x + 43, cloud_y + 1), 17.0, Color(0.97, 0.98, 0.96))
+        draw_rect(Rect2(cloud_x - 2, cloud_y, 48, 15), Color(0.99, 0.99, 0.96), true)
 
-    # One continuous, softly colored soil layer directly under the grass.
-    draw_rect(Rect2(0, SURFACE_Y, WORLD_W, WORLD_H - SURFACE_Y), GROUND_SOIL_COLOR, true)
-    # Very subtle horizontal soil strata give the underground layer depth.
+    # Uneven grassy topsoil with a warm, layered earth cutaway.
+    draw_rect(Rect2(0, 410, WORLD_W, SURFACE_Y - 410.0), Color(0.34, 0.55, 0.25), true)
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(0, 466), Vector2(90, 462), Vector2(180, 465),
+        Vector2(280, 459), Vector2(390, 464), Vector2(510, 460),
+        Vector2(640, 465), Vector2(770, 461), Vector2(900, 465),
+        Vector2(1030, 459), Vector2(1160, 464), Vector2(1300, 460),
+        Vector2(WORLD_W, 464), Vector2(WORLD_W, SURFACE_Y), Vector2(0, SURFACE_Y)
+    ]), Color(0.29, 0.49, 0.20))
+    draw_rect(Rect2(0, SURFACE_Y - 10.0, WORLD_W, 10.0), Color(0.48, 0.64, 0.29), true)
+    draw_line(Vector2(0, SURFACE_Y), Vector2(WORLD_W, SURFACE_Y), Color(0.16, 0.31, 0.13), 3.0)
+    for grass_x in range(8, WORLD_W, 23):
+        var grass_height = 4.0 + float((grass_x * 7) % 9)
+        draw_line(Vector2(grass_x, SURFACE_Y - 3.0), Vector2(grass_x + 2.0, SURFACE_Y - grass_height), Color(0.68, 0.78, 0.38, 0.86), 1.5)
+        if grass_x % 4 == 0:
+            draw_line(Vector2(grass_x + 4.0, SURFACE_Y - 2.0), Vector2(grass_x + 7.0, SURFACE_Y - 7.0), Color(0.19, 0.38, 0.15, 0.8), 1.2)
+
+    # Earth cross-section: layered clay, darker seams, pebbles and tiny roots.
+    draw_rect(Rect2(0, SURFACE_Y, WORLD_W, WORLD_H - SURFACE_Y), Color(0.55, 0.37, 0.24), true)
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(0, 480), Vector2(250, 487), Vector2(500, 481),
+        Vector2(760, 490), Vector2(1010, 482), Vector2(WORLD_W, 488),
+        Vector2(WORLD_W, 610), Vector2(0, 610)
+    ]), Color(0.62, 0.42, 0.27, 0.62))
     draw_polyline(PoolVector2Array([
         Vector2(0, 535), Vector2(260, 541), Vector2(520, 534),
         Vector2(790, 544), Vector2(1080, 536), Vector2(WORLD_W, 542)
-    ]), Color(0.72, 0.56, 0.40, 0.30), 4.0)
+    ]), Color(0.79, 0.59, 0.39, 0.52), 5.0)
     draw_polyline(PoolVector2Array([
         Vector2(0, 625), Vector2(300, 619), Vector2(590, 630),
         Vector2(900, 621), Vector2(1190, 629), Vector2(WORLD_W, 622)
-    ]), Color(0.37, 0.25, 0.18, 0.20), 3.0)
+    ]), Color(0.34, 0.22, 0.15, 0.30), 4.0)
     draw_polyline(PoolVector2Array([
         Vector2(0, 790), Vector2(280, 798), Vector2(570, 788),
         Vector2(860, 800), Vector2(1160, 790), Vector2(WORLD_W, 797)
-    ]), Color(0.72, 0.56, 0.40, 0.22), 4.0)
+    ]), Color(0.78, 0.57, 0.37, 0.34), 5.0)
+    for soil_x in range(35, WORLD_W, 83):
+        var fleck_y = 510 + int((soil_x * 13) % 275)
+        draw_circle(Vector2(soil_x, fleck_y), 2.4, Color(0.31, 0.20, 0.14, 0.35))
+        draw_circle(Vector2(soil_x + 13, fleck_y + 17), 1.7, Color(0.85, 0.66, 0.43, 0.42))
+        if soil_x % 3 == 0:
+            draw_line(Vector2(soil_x + 24, 480), Vector2(soil_x + 31, 496), Color(0.35, 0.25, 0.16, 0.42), 1.5)
 
-    # Small, restrained soil flecks; the layer stays visually calm.
-    for soil_x in range(55, WORLD_W, 137):
-        var fleck_y = 565 + int((soil_x * 13) % 230)
-        draw_circle(Vector2(soil_x, fleck_y), 2.0, Color(0.35, 0.24, 0.17, 0.28))
-        draw_circle(Vector2(soil_x + 13, fleck_y + 17), 1.5, Color(0.78, 0.62, 0.44, 0.30))
-
-    # Compact horizontal cave carved into solid soil.
-    # Its one-finger mouth is at the exact left edge; the chamber is attached directly behind it.
+    # Cave mouth remains at the far-left edge; the hollow chamber stays attached to it.
+    # A dark outer rim gives the cut earth thickness without moving the collision geometry.
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(0, 692), Vector2(31, 648), Vector2(CAVE_END_X + 13, 648),
+        Vector2(CAVE_END_X + 13, 833), Vector2(31, 833), Vector2(0, 768)
+    ]), Color(0.27, 0.17, 0.12))
     draw_colored_polygon(PoolVector2Array([
         Vector2(CAVE_START_X, CAVE_MOUTH_TOP_Y),
         Vector2(38, CAVE_ROOF_Y),
@@ -2047,23 +2077,60 @@ func _draw():
         Vector2(CAVE_END_X, CAVE_FLOOR),
         Vector2(38, CAVE_FLOOR),
         Vector2(CAVE_START_X, CAVE_MOUTH_BOTTOM_Y)
-    ]), CAVE_INTERIOR_COLOR)
-    # Restrained warm bounce light stays inside the hollow only.
+    ]), Color(0.19, 0.13, 0.10))
+    # Warm, softly lit chamber floor and rear wall; preserve the real cave opening.
     draw_colored_polygon(PoolVector2Array([
         Vector2(18, 716), Vector2(75, 690), Vector2(CAVE_END_X - 18, 690),
-        Vector2(CAVE_END_X - 18, 765), Vector2(75, 765),
-        Vector2(18, 744)
-    ]), CAVE_LIGHT_COLOR)
-    # Solid roof, floor and closed right wall: only the left mouth remains open.
+        Vector2(CAVE_END_X - 18, 765), Vector2(75, 765), Vector2(18, 744)
+    ]), Color(0.46, 0.32, 0.22, 0.90))
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(40, 772), Vector2(130, 780), Vector2(240, 772),
+        Vector2(340, 781), Vector2(CAVE_END_X - 3, 770),
+        Vector2(CAVE_END_X - 3, CAVE_FLOOR), Vector2(40, CAVE_FLOOR)
+    ]), Color(0.35, 0.23, 0.16, 0.82))
+
+    # Irregular rock shelves and hanging formations make the chamber feel carved, not rectangular.
+    for shelf_x in [62.0, 168.0, 286.0]:
+        draw_colored_polygon(PoolVector2Array([
+            Vector2(shelf_x, 660), Vector2(shelf_x + 24, 660),
+            Vector2(shelf_x + 20, 673), Vector2(shelf_x + 12, 680),
+            Vector2(shelf_x + 5, 672)
+        ]), Color(0.68, 0.47, 0.31))
+        draw_line(Vector2(shelf_x + 3, 662), Vector2(shelf_x + 20, 662), Color(0.86, 0.66, 0.45), 2.0)
+    for floor_x in [105.0, 260.0, 390.0]:
+        draw_colored_polygon(PoolVector2Array([
+            Vector2(floor_x - 17, 820), Vector2(floor_x - 10, 807),
+            Vector2(floor_x, 800), Vector2(floor_x + 12, 808),
+            Vector2(floor_x + 19, 820)
+        ]), Color(0.48, 0.33, 0.23))
+        draw_line(Vector2(floor_x - 9, 811), Vector2(floor_x + 7, 810), Color(0.75, 0.55, 0.37), 2.0)
+
+    # Old timber pit props: thick posts, cross-beams, braces, collars and nail heads.
+    for support_x in [92.0, 218.0, 344.0]:
+        draw_rect(Rect2(support_x - 7, 674, 14, 130), Color(0.20, 0.12, 0.08), true)
+        draw_rect(Rect2(support_x - 5, 676, 10, 126), Color(0.48, 0.29, 0.16), true)
+        draw_line(Vector2(support_x - 3, 680), Vector2(support_x - 3, 795), Color(0.72, 0.49, 0.28), 2.0)
+        draw_line(Vector2(support_x + 3, 681), Vector2(support_x + 3, 795), Color(0.29, 0.17, 0.10), 1.5)
+        draw_rect(Rect2(support_x - 11, 684, 22, 6), Color(0.23, 0.15, 0.10), true)
+        draw_rect(Rect2(support_x - 11, 784, 22, 6), Color(0.23, 0.15, 0.10), true)
+        draw_circle(Vector2(support_x, 687), 2.0, Color(0.82, 0.67, 0.43))
+        draw_circle(Vector2(support_x, 787), 2.0, Color(0.82, 0.67, 0.43))
+    draw_rect(Rect2(76, 672, 282, 13), Color(0.20, 0.12, 0.08), true)
+    draw_rect(Rect2(79, 674, 276, 8), Color(0.58, 0.36, 0.20), true)
+    draw_line(Vector2(82, 676), Vector2(351, 676), Color(0.79, 0.55, 0.32), 2.0)
+    for brace_x in [92.0, 218.0, 344.0]:
+        draw_line(Vector2(brace_x - 5, 691), Vector2(brace_x + 15, 712), Color(0.33, 0.20, 0.12), 6.0)
+        draw_line(Vector2(brace_x - 5, 690), Vector2(brace_x + 15, 711), Color(0.69, 0.43, 0.24), 3.0)
+
+    # Solid roof, floor and closed rear wall remain visually legible around the mouth.
     draw_polyline(PoolVector2Array([
         Vector2(38, CAVE_ROOF_Y), Vector2(CAVE_END_X, CAVE_ROOF_Y),
         Vector2(CAVE_END_X, CAVE_FLOOR), Vector2(38, CAVE_FLOOR)
-    ]), CAVE_ROOF_LINE_COLOR, 4.0, true)
-    draw_line(Vector2(CAVE_END_X - 2.0, CAVE_ROOF_Y), Vector2(CAVE_END_X - 2.0, CAVE_FLOOR), Color(0.20, 0.14, 0.10, 0.85), 5.0)
-    # Natural stone lips frame the small opening without closing it.
-    draw_line(Vector2(0, CAVE_MOUTH_TOP_Y), Vector2(38, CAVE_ROOF_Y), Color(0.79, 0.60, 0.40, 0.95), 5.0)
-    draw_line(Vector2(0, CAVE_MOUTH_BOTTOM_Y), Vector2(38, CAVE_FLOOR), Color(0.20, 0.14, 0.10, 0.75), 4.0)
-    draw_line(Vector2(38, CAVE_FLOOR), Vector2(CAVE_END_X, CAVE_FLOOR), Color(0.22, 0.16, 0.12), 4.0)
+    ]), Color(0.82, 0.62, 0.42, 0.95), 5.0, true)
+    draw_line(Vector2(CAVE_END_X - 2.0, CAVE_ROOF_Y), Vector2(CAVE_END_X - 2.0, CAVE_FLOOR), Color(0.16, 0.10, 0.07, 0.95), 6.0)
+    draw_line(Vector2(0, CAVE_MOUTH_TOP_Y), Vector2(38, CAVE_ROOF_Y), Color(0.86, 0.64, 0.42, 0.98), 6.0)
+    draw_line(Vector2(0, CAVE_MOUTH_BOTTOM_Y), Vector2(38, CAVE_FLOOR), Color(0.16, 0.10, 0.07, 0.95), 5.0)
+    draw_line(Vector2(38, CAVE_FLOOR), Vector2(CAVE_END_X, CAVE_FLOOR), Color(0.22, 0.14, 0.09), 4.0)
 
     # Robot workshop and the buildable stone spawner.
     _draw_building(Vector2(350, 420), "Robot Workshop", Color(0.28, 0.38, 0.43))
