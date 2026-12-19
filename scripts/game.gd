@@ -555,23 +555,24 @@ func _make_button(parent, text_value, rect, method_name):
     var is_bottom_nav = method_name in ["_open_premium_shop", "_open_upgrade", "_enter_build_mode", "_open_prestige", "_locked_button"]
     var nav_icon_label = null
     var nav_caption_label = null
+    # Keep lookup dictionaries at function scope for Godot 3.6 GDScript.
+    var nav_icons = {
+        "_open_premium_shop": "🛍️",
+        "_open_upgrade": "🤖",
+        "_enter_build_mode": "🏗️",
+        "_open_prestige": "🏆",
+        "_locked_button": "🔒"
+    }
+    var nav_captions = {
+        "_open_premium_shop": "Shop",
+        "_open_upgrade": "Robots",
+        "_enter_build_mode": "Build",
+        "_open_prestige": "Prestige",
+        "_locked_button": "Locked"
+    }
     if is_bottom_nav:
         # The emoji and caption are separate text labels so they can fill
         # most of the button height without relying on oversized SVG artwork.
-        var nav_icons = {
-            "_open_premium_shop": "🛍️",
-            "_open_upgrade": "🤖",
-            "_enter_build_mode": "🏗️",
-            "_open_prestige": "🏆",
-            "_locked_button": "🔒"
-        }
-        var nav_captions = {
-            "_open_premium_shop": "Shop",
-            "_open_upgrade": "Robots",
-            "_enter_build_mode": "Build",
-            "_open_prestige": "Prestige",
-            "_locked_button": "Locked"
-        }
         button.text = ""
 
     # Shared visual language, with clear roles for navigation, actions and closing.
