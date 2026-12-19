@@ -306,20 +306,67 @@ func _make_ui():
     bottom_navigation_buttons.append(locked)
     locked.disabled = true
 
-    shop_panel = _make_panel(root, "Buy Robots", "Robots collect stones from the ground and deliver them into the cave.")
-    shop_panel.rect_size = Vector2(500, 340)
-    robot_cost_label = Label.new()
-    robot_cost_label.rect_position = Vector2(28, 108)
-    robot_cost_label.rect_size = Vector2(430, 30)
-    robot_cost_label.add_color_override("font_color", Color(1, 0.88, 0.58))
-    shop_panel.add_child(robot_cost_label)
-    robot_button = _make_button(shop_panel, "Buy Robots", Rect2(28, 148, 210, 54), "_buy_robot")
+    # Robot Workshop panel: warm, two-card layout inspired by the supplied reference.
+    shop_panel = _make_panel(root, "Robot Workshop", "This workshop creates robots. Robots collect stones and deliver them into the cave.")
+    shop_panel.rect_size = Vector2(500, 370)
+
+    var capacity_card = Panel.new()
+    capacity_card.rect_position = Vector2(18, 132)
+    capacity_card.rect_size = Vector2(222, 205)
+    var capacity_card_style = StyleBoxFlat.new()
+    capacity_card_style.bg_color = Color(0.39, 0.29, 0.24, 1.0)
+    capacity_card_style.border_color = Color(0.55, 0.42, 0.34, 1.0)
+    capacity_card_style.set_border_width_all(2)
+    capacity_card_style.set_corner_radius_all(18)
+    capacity_card.add_stylebox_override("panel", capacity_card_style)
+    shop_panel.add_child(capacity_card)
+
+    var buy_card = Panel.new()
+    buy_card.rect_position = Vector2(260, 132)
+    buy_card.rect_size = Vector2(222, 205)
+    var buy_card_style = StyleBoxFlat.new()
+    buy_card_style.bg_color = Color(0.39, 0.29, 0.24, 1.0)
+    buy_card_style.border_color = Color(0.55, 0.42, 0.34, 1.0)
+    buy_card_style.set_border_width_all(2)
+    buy_card_style.set_corner_radius_all(18)
+    buy_card.add_stylebox_override("panel", buy_card_style)
+    shop_panel.add_child(buy_card)
+
+    var capacity_heading = Label.new()
+    capacity_heading.text = "CAPACITY"
+    capacity_heading.rect_position = Vector2(12, 12)
+    capacity_heading.rect_size = Vector2(198, 30)
+    capacity_heading.align = Label.ALIGN_CENTER
+    capacity_heading.add_color_override("font_color", Color(1.0, 0.85, 0.72))
+    capacity_heading.add_constant_override("outline_size", 2)
+    capacity_card.add_child(capacity_heading)
+
     robot_capacity_label = Label.new()
-    robot_capacity_label.rect_position = Vector2(28, 212)
-    robot_capacity_label.rect_size = Vector2(440, 28)
-    robot_capacity_label.add_color_override("font_color", Color(0.9, 0.85, 0.7))
-    shop_panel.add_child(robot_capacity_label)
-    robot_capacity_upgrade_button = _make_button(shop_panel, "Increase Capacity", Rect2(28, 244, 440, 48), "_upgrade_robot_capacity")
+    robot_capacity_label.rect_position = Vector2(10, 55)
+    robot_capacity_label.rect_size = Vector2(202, 48)
+    robot_capacity_label.align = Label.ALIGN_CENTER
+    robot_capacity_label.valign = Label.VALIGN_CENTER
+    robot_capacity_label.add_color_override("font_color", Color(0.96, 0.91, 0.82))
+    capacity_card.add_child(robot_capacity_label)
+    robot_capacity_upgrade_button = _make_button(capacity_card, "UPGRADE", Rect2(18, 125, 186, 58), "_upgrade_robot_capacity")
+
+    var buy_heading = Label.new()
+    buy_heading.text = "CREATE ROBOTS"
+    buy_heading.rect_position = Vector2(12, 12)
+    buy_heading.rect_size = Vector2(198, 30)
+    buy_heading.align = Label.ALIGN_CENTER
+    buy_heading.add_color_override("font_color", Color(1.0, 0.85, 0.72))
+    buy_heading.add_constant_override("outline_size", 2)
+    buy_card.add_child(buy_heading)
+
+    robot_cost_label = Label.new()
+    robot_cost_label.rect_position = Vector2(10, 55)
+    robot_cost_label.rect_size = Vector2(202, 48)
+    robot_cost_label.align = Label.ALIGN_CENTER
+    robot_cost_label.valign = Label.VALIGN_CENTER
+    robot_cost_label.add_color_override("font_color", Color(0.96, 0.91, 0.82))
+    buy_card.add_child(robot_cost_label)
+    robot_button = _make_button(buy_card, "BUY ROBOT", Rect2(18, 125, 186, 58), "_buy_robot")
 
     premium_shop_panel = _make_panel(root, "Premium Shop", "Choose a pack. Bigger bundles include automatic savings. Checkout will be connected later.")
     premium_shop_panel.rect_size = Vector2(500, 500)
@@ -1057,13 +1104,14 @@ func _refresh_ui():
         robot_upgrade_info_label.text = "Active Robots: %d\nTravel Time: %.2f sec | Level %d\nStone Value Upgrade — Level %d\nRest at Cave Entrance: %.2f sec | Level %d" % [robots.size(), _robot_travel_seconds(), robot_speed_upgrade_level, robot_rock_value_upgrade_level, _robot_rest_seconds(), robot_rest_upgrade_level]
     _refresh_robot_upgrade_buttons()
     if is_instance_valid(robot_cost_label):
-        robot_cost_label.text = "Next Robot Cost: %d Stones     Capacity: %d/%d" % [_next_robot_cost(), robots.size(), capacity]
+        robot_cost_label.text = "%d / %d robots\nNext: %d stones" % [robots.size(), capacity, _next_robot_cost()]
     if is_instance_valid(robot_button):
+        robot_button.text = "BUY ROBOT\n%d STONES" % _next_robot_cost()
         _set_button_enabled(robot_button, robots.size() < capacity and currency_stone >= _next_robot_cost())
     if is_instance_valid(robot_capacity_label):
-        robot_capacity_label.text = "Robot Capacity: %d | Next Upgrade: +2 for %d Zeka Coins" % [capacity, _next_robot_capacity_upgrade_cost()]
+        robot_capacity_label.text = "%d / %d robots\nNext upgrade: +%d" % [robots.size(), capacity, ROBOT_CAPACITY_UPGRADE_STEP]
     if is_instance_valid(robot_capacity_upgrade_button):
-        robot_capacity_upgrade_button.text = "Increase Capacity to %d - %d Zeka Coins" % [capacity + ROBOT_CAPACITY_UPGRADE_STEP, _next_robot_capacity_upgrade_cost()]
+        robot_capacity_upgrade_button.text = "UPGRADE\n%d ZEKA COINS" % _next_robot_capacity_upgrade_cost()
         _set_button_enabled(robot_capacity_upgrade_button, zeka_coins >= _next_robot_capacity_upgrade_cost())
     if is_instance_valid(spawner_upgrade_info_label):
         spawner_upgrade_info_label.text = "Current Rate: %.2f stones/sec | Time per Stone: %.2f sec | Next Upgrade: %d Zeka Coins\nAssigned Robots: %d/%d | Compound Speed Bonus: 20%% per robot" % [_spawner_rate(), _spawner_interval(), _next_spawner_upgrade_cost(), spawner_assigned_robots, SPAWNER_ROBOT_CAPACITY]
