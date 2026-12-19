@@ -65,12 +65,22 @@ func _test_bottom_navigation_appearance(game):
         return
     for i in range(buttons.size()):
         var button = buttons[i]
-        _expect(button.text == expected_labels[i], "bottom navigation label %d must stay intact on one line" % i)
+        var icon_label = null
+        var caption_label = null
+        for child in button.get_children():
+            if child is Label:
+                if child.text == expected_labels[i]:
+                    caption_label = child
+                elif child.text != "":
+                    icon_label = child
+        _expect(button.text == "", "bottom navigation button %d must use stacked labels" % i)
+        _expect(caption_label != null, "bottom navigation caption %s must exist" % expected_labels[i])
+        _expect(icon_label != null, "bottom navigation button %s must have its own icon label" % expected_labels[i])
+        if caption_label != null:
+            _expect(caption_label.rect_size.x >= button.rect_size.x - 12.0, "navigation caption must use nearly the full button width")
+        if icon_label != null:
+            _expect(icon_label.rect_size.y >= 40.0, "navigation icon must occupy a generous upper area")
         _expect(button.clip_text, "bottom navigation labels must never wrap")
-        _expect(button.icon != null, "bottom navigation button %s must have its dedicated icon" % expected_labels[i])
-        if button.icon != null:
-            _expect(button.icon.get_width() <= 12 and button.icon.get_height() <= 12,
-                "bottom navigation icon %s must be at most 12px" % expected_labels[i])
         var normal_style = button.get_stylebox("normal")
         _expect(normal_style is StyleBoxFlat, "bottom navigation button %s must use a custom cream style" % expected_labels[i])
         if normal_style is StyleBoxFlat:
@@ -205,7 +215,7 @@ func _test_cave_geometry_and_lighting(game):
     _expect(sky_horizon.b > sky_horizon.r and sky_horizon.b > sky_horizon.g,
         "sky near the horizon must remain blue and softly lit")
     var draw_code = game.get_script().source_code
-    _expect(draw_code.find("Vector2(0, 410)") >= 0,
+    _expect(draw_code.find("Rect2(0, 410, WORLD_W, SURFACE_Y - 410.0)") >= 0,
         "green foreground must begin below the blue sky and distant ridge")
     _expect(draw_code.find("Color(0.36, 0.51, 0.64, 0.82)") >= 0,
         "distant horizon must use a blue-grey ridge, not green sky")
@@ -256,10 +266,10 @@ func _test_robot_cave_throw_direction(game):
         "robot must travel near the closed right side of the cave")
     _expect(target.y > game.CAVE_ROOF_Y and target.y < game.CAVE_FLOOR,
         "robot drop point must be inside the cave chamber")
-    _expect(velocity.x < 0.0 and velocity.y > 0.0,
-        "robot must throw stones left and downward")
-    _expect(is_equal_approx(velocity.x, -100.0) and is_equal_approx(velocity.y, 250.0),
-        "robot throw must use the configured left-down trajectory")
+    _expect(velocity.x < 0.0 and velocity.y < 0.0,
+        "robot must throw stones left and slightly upward through the cave mouth")
+    _expect(is_equal_approx(velocity.x, -600.0) and is_equal_approx(velocity.y, -173.0),
+        "robot throw must use the configured trajectory that reaches the left-edge mouth")
 
 func _test_robot_vintage_visual_palette(game):
     var enamel = game.ROBOT_ENAMEL_COLOR
@@ -467,7 +477,7 @@ func _test_panel_navigation(game):
     var bottom_nav = game.build_button.get_parent()
     var shop_nav_button = null
     for nav_child in bottom_nav.get_children():
-        if nav_child is Button and nav_child.text == "Shop":
+        if nav_child is Button and nav_child == game.bottom_navigation_buttons[0]:
             shop_nav_button = nav_child
             break
     _expect(shop_nav_button != null, "Shop navigation button must exist")
@@ -592,11 +602,7 @@ func _test_primary_button_actions(game):
 
     # Locked controls must remain inert and disabled.
     var bottom = game.build_button.get_parent()
-    var locked_button = null
-    for child in bottom.get_children():
-        if child is Button and child.text.find("Locked") >= 0:
-            locked_button = child
-            break
+    var locked_button = game.bottom_navigation_buttons[4] if game.bottom_navigation_buttons.size() == 5 else null
     _expect(locked_button != null and locked_button.disabled,
         "future feature button must remain disabled")
     game._close_panels()
