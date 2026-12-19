@@ -1087,7 +1087,7 @@ func _refresh_ui():
         else:
             spawner_button.text = "Build Stone Spawner - %d Stones" % SPAWNER_BUILD_COST
     if is_instance_valid(prestige_button):
-        prestige_button.text = "Prestige"
+        prestige_button.text = ""
     if is_instance_valid(prestige_panel) and prestige_panel.visible:
         _refresh_prestige_panel()
     if is_instance_valid(spawner_site_button):
