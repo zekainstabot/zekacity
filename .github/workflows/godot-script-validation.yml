@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - rock-drop-prototype
+      - main
   pull_request:
     branches:
       - rock-drop-prototype
+      - main
   workflow_dispatch:
 
 concurrency:
