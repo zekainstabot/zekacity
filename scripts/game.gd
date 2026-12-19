@@ -28,8 +28,8 @@ const CAVE_MOUTH_TOP_Y = 700.0
 const CAVE_MOUTH_BOTTOM_Y = 760.0
 const GRAVITY = 820.0
 const ROCK_RADIUS = 9.0
-const ROBOT_CAVE_DROP_TARGET = Vector2(CAVE_END_X - 70.0, 710.0)
-const ROBOT_THROW_VELOCITY = Vector2(-600.0, -173.0)
+const ROBOT_CAVE_DROP_TARGET = Vector2(CAVE_END_X - 70.0, CAVE_FLOOR - 26.0)
+const ROBOT_THROW_VELOCITY = Vector2(-600.0, -323.0)
 const STARTING_CURRENCY = 20
 const STARTING_GROUND_ROCKS = 15
 const SPAWNER_BUILD_COST = 10
@@ -2121,6 +2121,22 @@ func _draw():
     for brace_x in [92.0, 218.0, 344.0]:
         draw_line(Vector2(brace_x - 5, 691), Vector2(brace_x + 15, 712), Color(0.33, 0.20, 0.12), 6.0)
         draw_line(Vector2(brace_x - 5, 690), Vector2(brace_x + 15, 711), Color(0.69, 0.43, 0.24), 3.0)
+
+    # A clearly readable arched entrance cut into the far-left earth edge.
+    # Draw this dark opening over the chamber lighting and timber so it cannot be filled in.
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(0, 687), Vector2(18, 682), Vector2(39, 691),
+        Vector2(57, 709), Vector2(64, 730), Vector2(57, 751),
+        Vector2(39, 769), Vector2(18, 778), Vector2(0, 773)
+    ]), Color(0.13, 0.085, 0.06, 1.0))
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(0, 701), Vector2(13, 698), Vector2(27, 704),
+        Vector2(39, 717), Vector2(43, 730), Vector2(39, 743),
+        Vector2(27, 756), Vector2(13, 762), Vector2(0, 759)
+    ]), Color(0.025, 0.018, 0.014, 1.0))
+    draw_line(Vector2(0, 690), Vector2(18, 686), Color(0.82, 0.60, 0.39), 4.0)
+    draw_line(Vector2(18, 686), Vector2(39, 695), Color(0.82, 0.60, 0.39), 4.0)
+    draw_line(Vector2(39, 765), Vector2(18, 774), Color(0.20, 0.12, 0.08), 5.0)
 
     # Solid roof, floor and closed rear wall remain visually legible around the mouth.
     draw_polyline(PoolVector2Array([
