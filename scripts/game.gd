@@ -706,11 +706,11 @@ func _make_button(parent, text_value, rect, method_name):
     var nav_caption_label = null
     # Keep lookup dictionaries at function scope for Godot 3.6 GDScript.
     var nav_icons = {
-        "_open_premium_shop": "🛍️",
-        "_open_upgrade": "🤖",
-        "_enter_build_mode": "🏗️",
-        "_open_prestige": "🏆",
-        "_locked_button": "🔒"
+        "_open_premium_shop": "▤",
+        "_open_upgrade": "⚙",
+        "_enter_build_mode": "⚒",
+        "_open_prestige": "★",
+        "_locked_button": "▣"
     }
     var nav_captions = {
         "_open_premium_shop": "Shop",
@@ -790,10 +790,14 @@ func _make_button(parent, text_value, rect, method_name):
         nav_icon_label.text = nav_icons[method_name]
         nav_icon_label.align = Label.ALIGN_CENTER
         nav_icon_label.valign = Label.VALIGN_CENTER
-        nav_icon_label.rect_position = Vector2(0, 7)
-        nav_icon_label.rect_size = Vector2(rect.size.x, 48)
-        nav_icon_label.rect_scale = Vector2(1.65, 1.0)
-        nav_icon_label.rect_position.x = -rect.size.x * 0.325
+        nav_icon_label.rect_position = Vector2(0, 3)
+        nav_icon_label.rect_size = Vector2(rect.size.x, 52)
+        nav_icon_label.add_font_override("font", DynamicFont.new())
+        var nav_icon_font = DynamicFont.new()
+        nav_icon_font.font_data = load("res://fonts/DejaVuSans.ttf") if ResourceLoader.exists("res://fonts/DejaVuSans.ttf") else null
+        nav_icon_font.size = 30
+        if nav_icon_font.font_data != null:
+            nav_icon_label.add_font_override("font", nav_icon_font)
         nav_icon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
         button.add_child(nav_icon_label)
 
