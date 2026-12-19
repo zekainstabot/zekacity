@@ -56,11 +56,11 @@ func _run():
     _expect(game._level_cap_for_prestige(1) == 1200, "second prestige level cap")
     _expect(game._next_prestige_zeka_reward() == 24, "second prestige reward rounds up")
 
-    # Cave entrance is a straight horizontal gate and only accepts crossings inside its span.
-    _expect(game._crossed_cave_gate(Vector2(240, 680), Vector2(250, 700)), "valid downward gate crossing")
-    _expect(not game._crossed_cave_gate(Vector2(340, 680), Vector2(350, 700)), "crossing outside gate span")
-    _expect(not game._crossed_cave_gate(Vector2(240, 700), Vector2(250, 680)), "reverse gate crossing")
-    _expect(not game._crossed_cave_gate(Vector2(240, 690), Vector2(250, 690)), "parallel movement must not cross gate")
+    # Cave entrance is a vertical gate at the far-left world edge.
+    _expect(game._crossed_cave_gate(Vector2(12, 730), Vector2(-4, 730)), "valid leftward crossing through cave mouth")
+    _expect(not game._crossed_cave_gate(Vector2(12, 680), Vector2(-4, 680)), "crossing above cave mouth span")
+    _expect(not game._crossed_cave_gate(Vector2(-4, 730), Vector2(12, 730)), "reverse gate crossing")
+    _expect(not game._crossed_cave_gate(Vector2(12, 730), Vector2(12, 731)), "parallel movement must not cross gate")
 
     # Cave ceiling interpolation must stay grounded in the authored polyline.
     game.cave_roof_points = [Vector2(72, 690), Vector2(172, 710)]
