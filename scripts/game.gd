@@ -24,12 +24,12 @@ const CAVE_START_X = 0.0
 const CAVE_END_X = 430.0
 const CAVE_ROOF_Y = 660.0
 const CAVE_FLOOR = 820.0
-const CAVE_MOUTH_TOP_Y = 700.0
-const CAVE_MOUTH_BOTTOM_Y = 760.0
+const CAVE_MOUTH_TOP_Y = SURFACE_Y
+const CAVE_MOUTH_BOTTOM_Y = SURFACE_Y + 60.0
 const GRAVITY = 820.0
 const ROCK_RADIUS = 9.0
 const ROBOT_CAVE_DROP_TARGET = Vector2(CAVE_END_X - 70.0, CAVE_FLOOR - 26.0)
-const ROBOT_THROW_VELOCITY = Vector2(-600.0, -323.0)
+const ROBOT_THROW_VELOCITY = Vector2(-600.0, -700.0)
 const STARTING_CURRENCY = 20
 const STARTING_GROUND_ROCKS = 15
 const SPAWNER_BUILD_COST = 10
@@ -2139,30 +2139,25 @@ func _draw():
         draw_line(Vector2(brace_x - 5, 691), Vector2(brace_x + 15, 712), Color(0.33, 0.20, 0.12), 6.0)
         draw_line(Vector2(brace_x - 5, 690), Vector2(brace_x + 15, 711), Color(0.69, 0.43, 0.24), 3.0)
 
-    # A clearly readable arched entrance cut into the far-left earth edge.
-    # Draw this dark opening over the chamber lighting and timber so it cannot be filled in.
+    # Surface-level cave entrance: the opening starts exactly at the grass line.
+    # A sloping access tunnel visibly connects it to the underground chamber.
     draw_colored_polygon(PoolVector2Array([
-        Vector2(0, 687), Vector2(18, 682), Vector2(39, 691),
-        Vector2(57, 709), Vector2(64, 730), Vector2(57, 751),
-        Vector2(39, 769), Vector2(18, 778), Vector2(0, 773)
+        Vector2(0, SURFACE_Y - 4), Vector2(22, SURFACE_Y - 7),
+        Vector2(48, 510), Vector2(96, 565), Vector2(145, 620),
+        Vector2(176, 660), Vector2(145, 682), Vector2(112, 642),
+        Vector2(64, 587), Vector2(20, 535), Vector2(0, SURFACE_Y + 60)
     ]), Color(0.13, 0.085, 0.06, 1.0))
-    # The dark passage continues into the chamber instead of reading as a
-    # round black hole painted on the left edge.
     draw_colored_polygon(PoolVector2Array([
-        Vector2(0, 701), Vector2(14, 698), Vector2(29, 702),
-        Vector2(45, 712), Vector2(62, 720), Vector2(132, 720),
-        Vector2(132, 740), Vector2(62, 740), Vector2(45, 748),
-        Vector2(29, 758), Vector2(14, 762), Vector2(0, 759)
+        Vector2(0, SURFACE_Y + 2), Vector2(18, SURFACE_Y + 1),
+        Vector2(40, 516), Vector2(86, 570), Vector2(132, 623),
+        Vector2(160, 660), Vector2(140, 673), Vector2(116, 638),
+        Vector2(70, 584), Vector2(24, 531), Vector2(0, SURFACE_Y + 52)
     ]), Color(0.025, 0.018, 0.014, 1.0))
-    draw_colored_polygon(PoolVector2Array([
-        Vector2(46, 716), Vector2(72, 723), Vector2(118, 723),
-        Vector2(118, 737), Vector2(72, 737), Vector2(46, 744)
-    ]), Color(0.10, 0.065, 0.045, 0.92))
-    draw_line(Vector2(0, 690), Vector2(18, 686), Color(0.82, 0.60, 0.39), 4.0)
-    draw_line(Vector2(18, 686), Vector2(39, 695), Color(0.82, 0.60, 0.39), 4.0)
-    draw_line(Vector2(39, 765), Vector2(18, 774), Color(0.20, 0.12, 0.08), 5.0)
-    draw_line(Vector2(48, 714), Vector2(126, 714), Color(0.61, 0.42, 0.28, 0.55), 2.0)
-    draw_line(Vector2(48, 746), Vector2(126, 746), Color(0.12, 0.08, 0.06, 0.75), 2.0)
+    draw_line(Vector2(0, SURFACE_Y - 4), Vector2(22, SURFACE_Y - 7), Color(0.82, 0.60, 0.39), 4.0)
+    draw_line(Vector2(22, SURFACE_Y - 7), Vector2(48, 510), Color(0.82, 0.60, 0.39), 4.0)
+    draw_line(Vector2(0, SURFACE_Y + 60), Vector2(20, 535), Color(0.20, 0.12, 0.08), 5.0)
+    draw_line(Vector2(48, 510), Vector2(126, 600), Color(0.61, 0.42, 0.28, 0.55), 2.0)
+    draw_line(Vector2(64, 587), Vector2(132, 660), Color(0.12, 0.08, 0.06, 0.75), 2.0)
 
     # Solid roof, floor and closed rear wall remain visually legible around the mouth.
     draw_polyline(PoolVector2Array([
