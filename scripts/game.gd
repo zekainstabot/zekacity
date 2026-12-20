@@ -28,8 +28,8 @@ const CAVE_MOUTH_TOP_Y = SURFACE_Y
 const CAVE_MOUTH_BOTTOM_Y = SURFACE_Y + 60.0
 const GRAVITY = 820.0
 const ROCK_RADIUS = 9.0
-const ROBOT_CAVE_DROP_TARGET = Vector2(CAVE_END_X - 70.0, SURFACE_Y - 25.0)
-const ROBOT_THROW_VELOCITY = Vector2(-600.0, -110.0)
+const ROBOT_CAVE_DROP_TARGET = Vector2(132.0, SURFACE_Y - 25.0)
+const ROBOT_THROW_VELOCITY = Vector2(-240.0, -40.0)
 const STARTING_CURRENCY = 20
 const STARTING_GROUND_ROCKS = 15
 const SPAWNER_BUILD_COST = 10
@@ -2139,25 +2139,50 @@ func _draw():
         draw_line(Vector2(brace_x - 5, 691), Vector2(brace_x + 15, 712), Color(0.33, 0.20, 0.12), 6.0)
         draw_line(Vector2(brace_x - 5, 690), Vector2(brace_x + 15, 711), Color(0.69, 0.43, 0.24), 3.0)
 
-    # Surface-level cave entrance: the opening starts exactly at the grass line.
-    # A sloping access tunnel visibly connects it to the underground chamber.
+    # Natural cave mouth: uneven soil breaks into a rounded, descending rock passage.
+    # The opening is flush with the grass line; the dark throat curves into the chamber.
     draw_colored_polygon(PoolVector2Array([
-        Vector2(0, SURFACE_Y - 4), Vector2(22, SURFACE_Y - 7),
-        Vector2(48, 510), Vector2(96, 565), Vector2(145, 620),
-        Vector2(176, 660), Vector2(145, 682), Vector2(112, 642),
-        Vector2(64, 587), Vector2(20, 535), Vector2(0, SURFACE_Y + 60)
-    ]), Color(0.13, 0.085, 0.06, 1.0))
+        Vector2(0, 466), Vector2(18, 464), Vector2(34, 472),
+        Vector2(48, 489), Vector2(65, 512), Vector2(88, 538),
+        Vector2(113, 565), Vector2(139, 595), Vector2(166, 628),
+        Vector2(184, 651), Vector2(177, 670), Vector2(153, 680),
+        Vector2(128, 657), Vector2(103, 628), Vector2(78, 599),
+        Vector2(54, 571), Vector2(31, 545), Vector2(12, 526),
+        Vector2(0, 522)
+    ]), Color(0.25, 0.16, 0.11, 1.0))
     draw_colored_polygon(PoolVector2Array([
-        Vector2(0, SURFACE_Y + 2), Vector2(18, SURFACE_Y + 1),
-        Vector2(40, 516), Vector2(86, 570), Vector2(132, 623),
-        Vector2(160, 660), Vector2(140, 673), Vector2(116, 638),
-        Vector2(70, 584), Vector2(24, 531), Vector2(0, SURFACE_Y + 52)
-    ]), Color(0.025, 0.018, 0.014, 1.0))
-    draw_line(Vector2(0, SURFACE_Y - 4), Vector2(22, SURFACE_Y - 7), Color(0.82, 0.60, 0.39), 4.0)
-    draw_line(Vector2(22, SURFACE_Y - 7), Vector2(48, 510), Color(0.82, 0.60, 0.39), 4.0)
-    draw_line(Vector2(0, SURFACE_Y + 60), Vector2(20, 535), Color(0.20, 0.12, 0.08), 5.0)
-    draw_line(Vector2(48, 510), Vector2(126, 600), Color(0.61, 0.42, 0.28, 0.55), 2.0)
-    draw_line(Vector2(64, 587), Vector2(132, 660), Color(0.12, 0.08, 0.06, 0.75), 2.0)
+        Vector2(0, 478), Vector2(15, 477), Vector2(29, 486),
+        Vector2(43, 504), Vector2(60, 526), Vector2(82, 551),
+        Vector2(106, 578), Vector2(130, 606), Vector2(155, 635),
+        Vector2(174, 657), Vector2(160, 668), Vector2(140, 650),
+        Vector2(116, 622), Vector2(92, 594), Vector2(68, 567),
+        Vector2(46, 542), Vector2(27, 520), Vector2(10, 505),
+        Vector2(0, 500)
+    ]), Color(0.035, 0.024, 0.018, 1.0))
+    # Broken rock lips, exposed roots and scattered stones soften the cut edge.
+    draw_polyline(PoolVector2Array([
+        Vector2(0, 466), Vector2(18, 464), Vector2(34, 472),
+        Vector2(48, 489), Vector2(65, 512)
+    ]), Color(0.78, 0.59, 0.39), 4.0, true)
+    draw_polyline(PoolVector2Array([
+        Vector2(0, 522), Vector2(12, 526), Vector2(31, 545),
+        Vector2(54, 571), Vector2(78, 599)
+    ]), Color(0.16, 0.10, 0.07), 5.0, true)
+    draw_line(Vector2(15, 473), Vector2(28, 482), Color(0.91, 0.72, 0.48), 2.0)
+    draw_line(Vector2(34, 490), Vector2(45, 505), Color(0.54, 0.36, 0.23), 2.0)
+    draw_line(Vector2(22, 532), Vector2(36, 544), Color(0.36, 0.23, 0.15), 2.0)
+    draw_line(Vector2(55, 574), Vector2(68, 585), Color(0.72, 0.49, 0.31, 0.75), 2.0)
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(5, 460), Vector2(18, 455), Vector2(31, 463),
+        Vector2(26, 475), Vector2(12, 474)
+    ]), Color(0.48, 0.34, 0.23))
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(2, 531), Vector2(17, 535), Vector2(23, 547),
+        Vector2(10, 551), Vector2(0, 544)
+    ]), Color(0.40, 0.27, 0.18))
+    draw_circle(Vector2(43, 514), 4.0, Color(0.48, 0.35, 0.25))
+    draw_circle(Vector2(72, 550), 3.0, Color(0.57, 0.40, 0.27))
+    draw_circle(Vector2(112, 600), 4.0, Color(0.39, 0.26, 0.18))
 
     # Solid roof, floor and closed rear wall remain visually legible around the mouth.
     draw_polyline(PoolVector2Array([
