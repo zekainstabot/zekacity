@@ -60,7 +60,7 @@ func _run():
 
 func _test_bottom_navigation_appearance(game):
     var expected_labels = ["Shop", "Robots", "Build", "Prestige", "Locked"]
-    var expected_icons = ["S", "R", "+", "P", "!"]
+    var expected_icons = ["🛒", "🤖", "🏗️", "🏆", "🔒"]
     var buttons = game.bottom_navigation_buttons
     _expect(buttons.size() == 5, "bottom navigation must contain exactly five buttons")
     if buttons.size() != 5:
