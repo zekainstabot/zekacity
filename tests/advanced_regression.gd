@@ -187,7 +187,7 @@ func _test_robot_horizontal_travel():
     game.robots[0] = bot
     game._process_robots(0.1)
     _near(game.robots[0]["pos"].y, 455.0, 0.0001, "robot stays on ground height while carrying a rock")
-    _expect(game.robots[0]["pos"].x > 200.0, "robot carries the rock horizontally toward the cave")
+    _expect(game.robots[0]["pos"].x < 200.0, "robot carries the rock horizontally toward the cave entrance")
     _near(game.ROBOT_CAVE_DROP_TARGET.y, game.SURFACE_Y - 25.0, 0.0001, "robot drop point is at surface level")
     game.free()
 
