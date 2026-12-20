@@ -2100,6 +2100,13 @@ func _draw():
         Vector2(0, 772)
     ]), Color(0.055, 0.037, 0.027, 1.0))
 
+    # Deep shadow at the surface lip makes the entrance read as an open aperture.
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(0, 469), Vector2(12, 470), Vector2(23, 480),
+        Vector2(31, 494), Vector2(23, 503), Vector2(12, 495),
+        Vector2(0, 489)
+    ]), Color(0.025, 0.018, 0.014, 1.0))
+
     # The passage bends down from the grass line, then opens into the chamber.
     draw_colored_polygon(PoolVector2Array([
         Vector2(0, 466), Vector2(17, 465), Vector2(33, 476),
