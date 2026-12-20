@@ -60,31 +60,35 @@ func _run():
 
 func _test_bottom_navigation_appearance(game):
     var expected_labels = ["Shop", "Robots", "Build", "Prestige", "Locked"]
-    var expected_icons = ["🛒", "🤖", "🏗️", "🏆", "🔒"]
+    var expected_icon_paths = [
+        "res://assets/icons/shop.svg",
+        "res://assets/icons/robots.svg",
+        "res://assets/icons/build.svg",
+        "res://assets/icons/prestige.svg",
+        "res://assets/icons/locked.svg"
+    ]
     var buttons = game.bottom_navigation_buttons
     _expect(buttons.size() == 5, "bottom navigation must contain exactly five buttons")
     if buttons.size() != 5:
         return
     for i in range(buttons.size()):
         var button = buttons[i]
-        var icon_label = null
+        var icon_texture = null
         var caption_label = null
         for child in button.get_children():
-            if child is Label:
-                if child.text == expected_labels[i]:
-                    caption_label = child
-                elif child.text != "":
-                    icon_label = child
+            if child is TextureRect:
+                icon_texture = child
+            elif child is Label and child.text == expected_labels[i]:
+                caption_label = child
         _expect(button.text == "", "bottom navigation button %d must use stacked labels" % i)
         _expect(caption_label != null, "bottom navigation caption %s must exist" % expected_labels[i])
-        _expect(icon_label != null, "bottom navigation button %s must have its own icon label" % expected_labels[i])
-        if icon_label != null:
-            _expect(icon_label.text == expected_icons[i],
-                "bottom navigation button %s must use a supported, visible icon marker" % expected_labels[i])
+        _expect(icon_texture != null, "bottom navigation button %s must have a dedicated image icon" % expected_labels[i])
+        if icon_texture != null:
+            _expect(icon_texture.texture != null, "bottom navigation icon resource must load: %s" % expected_icon_paths[i])
+            _expect(icon_texture.rect_size.x >= 28.0 and icon_texture.rect_size.y >= 28.0,
+                "bottom navigation icon must have a visible 28px display area")
         if caption_label != null:
             _expect(caption_label.rect_size.x >= button.rect_size.x - 12.0, "navigation caption must use nearly the full button width")
-        if icon_label != null:
-            _expect(icon_label.rect_size.y >= 40.0, "navigation icon must occupy a generous upper area")
         _expect(button.clip_text, "bottom navigation labels must never wrap")
         var normal_style = button.get_stylebox("normal")
         _expect(normal_style is StyleBoxFlat, "bottom navigation button %s must use a custom cream style" % expected_labels[i])
