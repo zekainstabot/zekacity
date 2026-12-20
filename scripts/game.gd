@@ -2146,14 +2146,23 @@ func _draw():
         Vector2(57, 709), Vector2(64, 730), Vector2(57, 751),
         Vector2(39, 769), Vector2(18, 778), Vector2(0, 773)
     ]), Color(0.13, 0.085, 0.06, 1.0))
+    # The dark passage continues into the chamber instead of reading as a
+    # round black hole painted on the left edge.
     draw_colored_polygon(PoolVector2Array([
-        Vector2(0, 701), Vector2(13, 698), Vector2(27, 704),
-        Vector2(39, 717), Vector2(43, 730), Vector2(39, 743),
-        Vector2(27, 756), Vector2(13, 762), Vector2(0, 759)
+        Vector2(0, 701), Vector2(14, 698), Vector2(29, 702),
+        Vector2(45, 712), Vector2(62, 720), Vector2(132, 720),
+        Vector2(132, 740), Vector2(62, 740), Vector2(45, 748),
+        Vector2(29, 758), Vector2(14, 762), Vector2(0, 759)
     ]), Color(0.025, 0.018, 0.014, 1.0))
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(46, 716), Vector2(72, 723), Vector2(118, 723),
+        Vector2(118, 737), Vector2(72, 737), Vector2(46, 744)
+    ]), Color(0.10, 0.065, 0.045, 0.92))
     draw_line(Vector2(0, 690), Vector2(18, 686), Color(0.82, 0.60, 0.39), 4.0)
     draw_line(Vector2(18, 686), Vector2(39, 695), Color(0.82, 0.60, 0.39), 4.0)
     draw_line(Vector2(39, 765), Vector2(18, 774), Color(0.20, 0.12, 0.08), 5.0)
+    draw_line(Vector2(48, 714), Vector2(126, 714), Color(0.61, 0.42, 0.28, 0.55), 2.0)
+    draw_line(Vector2(48, 746), Vector2(126, 746), Color(0.12, 0.08, 0.06, 0.75), 2.0)
 
     # Solid roof, floor and closed rear wall remain visually legible around the mouth.
     draw_polyline(PoolVector2Array([
