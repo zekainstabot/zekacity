@@ -291,9 +291,6 @@ func _make_ui():
     hint_label.rect_position = Vector2(20, 96)
     hint_label.rect_size = Vector2(680, 25)
     hint_label.add_color_override("font_color", Color(1.0, 0.96, 0.86))
-    hint_label.add_color_override("font_color_shadow", Color(0.08, 0.07, 0.05))
-    hint_label.add_constant_override("shadow_offset_x", 1)
-    hint_label.add_constant_override("shadow_offset_y", 1)
     root.add_child(hint_label)
 
     spawner_entry_button = _make_button(root, "⛏ Stone Spawner", Rect2(360, 126, 340, 62), "_enter_build_mode")
@@ -580,8 +577,6 @@ func _make_shop_offer_card(parent, card_text, rect, accent_color):
     var normal = _button_style(Color(0.085, 0.105, 0.125, 1.0), accent_color.darkened(0.25), 14, false, true)
     normal.set_border_width_all(2)
     normal.border_color = accent_color
-    normal.shadow_size = 7
-    normal.shadow_offset = Vector2(0, 3)
     var hover = _button_style(Color(0.15, 0.17, 0.18, 1.0), accent_color.lightened(0.22), 14, false, true)
     hover.set_border_width_all(2)
     var pressed = _button_style(Color(0.055, 0.07, 0.085, 1.0), accent_color, 14, true, true)
@@ -676,9 +671,6 @@ func _button_style(bg, border, radius, pressed_state = false, accent = false):
     style.content_margin_right = 12
     style.content_margin_top = 9 if not pressed_state else 11
     style.content_margin_bottom = 12 if not pressed_state else 10
-    style.shadow_color = Color(0.0, 0.0, 0.0, 0.34)
-    style.shadow_size = 5 if not pressed_state else 1
-    style.shadow_offset = Vector2(0, 3 if not pressed_state else 0)
     if accent:
         style.border_width_left = 2
         style.border_width_right = 2
@@ -2197,8 +2189,7 @@ func _draw():
 
 func _draw_building(center, label_text, tint):
     var is_workshop = label_text == "Robot Workshop"
-    # Soft shadow and raised concrete foundation.
-    draw_rect(Rect2(center.x - 91, center.y + 35, 182, 8), Color(0.01, 0.015, 0.018, 0.24), true)
+    # Flat foundation without a cast shadow.
     draw_rect(Rect2(center.x - 82, center.y + 22, 164, 18), Color(0.16, 0.18, 0.18), true)
     draw_rect(Rect2(center.x - 82, center.y + 22, 164, 5), Color(0.43, 0.44, 0.40), true)
     draw_rect(Rect2(center.x - 82, center.y + 28, 152, 8), Color(0.09, 0.11, 0.12), true)
@@ -2331,7 +2322,6 @@ func _spawner_outlet_position():
 
 
 func _draw_rock(pos, radius):
-    draw_circle(pos + Vector2(2, 3), radius + 1.0, Color(0.01, 0.01, 0.01, 0.5))
     draw_circle(pos, radius, Color(0.43, 0.42, 0.38))
     draw_circle(pos + Vector2(-2, -2), radius * 0.38, Color(0.62, 0.59, 0.52))
 
@@ -2356,11 +2346,6 @@ func _draw_robot(bot):
 
     # A small, old-fashioned tin workshop helper: painted enamel, rounded
     # cast-metal shapes, visible fasteners and warm brass details.
-    var shadow_points = PoolVector2Array()
-    for shadow_i in range(20):
-        var shadow_angle = TAU * float(shadow_i) / 20.0
-        shadow_points.append(base + Vector2(cos(shadow_angle) * 15.0, 23.0 + sin(shadow_angle) * 3.5))
-    draw_colored_polygon(shadow_points, Color(0.02, 0.015, 0.012, 0.28))
 
     # Boots and short articulated legs, with curved knee guards.
     draw_colored_polygon(PoolVector2Array([
