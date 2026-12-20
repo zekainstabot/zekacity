@@ -156,7 +156,7 @@ func _test_delivery_exactly_once():
     if game == null:
         return
     game.flying_rocks = [{
-        "pos": Vector2(12.0, 730.0),
+        "pos": Vector2(12.0, 510.0),
         "vel": Vector2(-1000.0, 0.0),
         "radius": game.ROCK_RADIUS,
         "accepted": false,
