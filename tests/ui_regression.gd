@@ -45,6 +45,7 @@ func _run():
     _test_primary_button_actions(game)
     _test_button_affordability_visual_states(game)
     _test_bottom_navigation_appearance(game)
+    _test_resource_hud_labels(game)
 
     game.queue_free()
     yield(self, "idle_frame")
