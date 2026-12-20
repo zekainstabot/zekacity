@@ -237,23 +237,23 @@ func _make_ui():
     root.set_anchors_and_margins_preset(Control.PRESET_WIDE)
     ui_layer.add_child(root)
 
-    # Three compact resource rows: matching icon first, then Persian label and value.
+    # Three compact resource rows with font-safe, readable icon initials.
     stone_counter_label = Label.new()
-    stone_counter_label.text = "🪨  سنگ: 0"
+    stone_counter_label.text = "S  STONE: 0"
     stone_counter_label.rect_position = Vector2(18, 10)
     stone_counter_label.rect_size = Vector2(155, 25)
     stone_counter_label.add_color_override("font_color", Color(1.0, 0.88, 0.68))
     root.add_child(stone_counter_label)
 
     zeka_counter_label = Label.new()
-    zeka_counter_label.text = "🪙  زکا: 0"
+    zeka_counter_label.text = "Z  ZEKA: 0"
     zeka_counter_label.rect_position = Vector2(18, 39)
     zeka_counter_label.rect_size = Vector2(155, 25)
     zeka_counter_label.add_color_override("font_color", Color(1.0, 0.82, 0.35))
     root.add_child(zeka_counter_label)
 
     prestige_counter_label = Label.new()
-    prestige_counter_label.text = "🏆  ریبرث: 0"
+    prestige_counter_label.text = "P  PRESTIGE: 0"
     prestige_counter_label.rect_position = Vector2(18, 68)
     prestige_counter_label.rect_size = Vector2(155, 25)
     prestige_counter_label.add_color_override("font_color", Color(0.78, 0.83, 1.0))
@@ -285,9 +285,12 @@ func _make_ui():
     level_bar_background.add_child(level_label)
 
     hint_label = Label.new()
-    hint_label.rect_position = Vector2(20, 91)
-    hint_label.rect_size = Vector2(680, 27)
-    hint_label.add_color_override("font_color", Color(0.82, 0.84, 0.81))
+    hint_label.rect_position = Vector2(20, 96)
+    hint_label.rect_size = Vector2(680, 25)
+    hint_label.add_color_override("font_color", Color(1.0, 0.96, 0.86))
+    hint_label.add_color_override("font_color_shadow", Color(0.08, 0.07, 0.05))
+    hint_label.add_constant_override("shadow_offset_x", 1)
+    hint_label.add_constant_override("shadow_offset_y", 1)
     root.add_child(hint_label)
 
     spawner_entry_button = _make_button(root, "⛏ Stone Spawner", Rect2(360, 126, 340, 62), "_enter_build_mode")
@@ -705,11 +708,11 @@ func _make_button(parent, text_value, rect, method_name):
     var nav_caption_label = null
     # Keep lookup dictionaries at function scope for Godot 3.6 GDScript.
     var nav_icons = {
-        "_open_premium_shop": "▤",
-        "_open_upgrade": "⚙",
-        "_enter_build_mode": "⚒",
-        "_open_prestige": "★",
-        "_locked_button": "▣"
+        "_open_premium_shop": "S",
+        "_open_upgrade": "R",
+        "_enter_build_mode": "+",
+        "_open_prestige": "P",
+        "_locked_button": "!"
     }
     var nav_captions = {
         "_open_premium_shop": "Shop",
@@ -789,9 +792,10 @@ func _make_button(parent, text_value, rect, method_name):
         nav_icon_label.text = nav_icons[method_name]
         nav_icon_label.align = Label.ALIGN_CENTER
         nav_icon_label.valign = Label.VALIGN_CENTER
-        nav_icon_label.rect_position = Vector2(0, 3)
-        nav_icon_label.rect_size = Vector2(rect.size.x, 52)
-        nav_icon_label.add_color_override("font_color", Color(0.25, 0.19, 0.12))
+        nav_icon_label.rect_position = Vector2(0, 5)
+        nav_icon_label.rect_size = Vector2(rect.size.x, 48)
+        nav_icon_label.add_color_override("font_color", Color(0.18, 0.13, 0.08))
+        nav_icon_label.add_constant_override("outline_size", 2)
         nav_icon_label.add_constant_override("line_spacing", 0)
         nav_icon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
         button.add_child(nav_icon_label)
@@ -1185,10 +1189,10 @@ func _refresh_robot_upgrade_buttons():
 func _refresh_ui():
     if not is_instance_valid(stone_counter_label) or not is_instance_valid(zeka_counter_label):
         return
-    stone_counter_label.text = "🪨 %d" % int(floor(currency_stone))
-    zeka_counter_label.text = "🪙 %d" % zeka_coins
+    stone_counter_label.text = "S  STONE: %d" % int(floor(currency_stone))
+    zeka_counter_label.text = "Z  ZEKA: %d" % zeka_coins
     if is_instance_valid(prestige_counter_label):
-        prestige_counter_label.text = "🏆 %d" % prestige_count
+        prestige_counter_label.text = "P  PRESTIGE: %d" % prestige_count
     var current_level = prestige_count + 1
     var level_cap = _level_cap_for_prestige(prestige_count)
     var level_progress = clamp(float(total_delivered) / float(level_cap), 0.0, 1.0)
