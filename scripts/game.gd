@@ -711,11 +711,11 @@ func _make_button(parent, text_value, rect, method_name):
     var nav_caption_label = null
     # Keep lookup dictionaries at function scope for Godot 3.6 GDScript.
     var nav_icons = {
-        "_open_premium_shop": "S",
-        "_open_upgrade": "R",
-        "_enter_build_mode": "+",
-        "_open_prestige": "P",
-        "_locked_button": "!"
+        "_open_premium_shop": "🛒",
+        "_open_upgrade": "🤖",
+        "_enter_build_mode": "🏗️",
+        "_open_prestige": "🏆",
+        "_locked_button": "🔒"
     }
     var nav_captions = {
         "_open_premium_shop": "Shop",
@@ -725,8 +725,7 @@ func _make_button(parent, text_value, rect, method_name):
         "_locked_button": "Locked"
     }
     if is_bottom_nav:
-        # Use a compact badge behind a plain Latin marker: unlike emoji or
-        # uncommon Unicode symbols, these render reliably with the Android font.
+        # Give every navigation action its own recognizable pictogram.
         button.text = ""
 
     # Shared visual language, with clear roles for navigation, actions and closing.
