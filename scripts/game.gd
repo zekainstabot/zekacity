@@ -845,7 +845,7 @@ func _enter_build_mode():
     build_mode = true
     if is_instance_valid(spawner_site_button):
         spawner_site_button.visible = not spawner_built
-    hint_label.text = "Build mode: select the marked construction site on the world."
+    hint_label.text = ""
     _refresh_ui()
 
 func _request_build_spawner():
