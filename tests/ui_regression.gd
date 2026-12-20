@@ -59,6 +59,7 @@ func _run():
 
 func _test_bottom_navigation_appearance(game):
     var expected_labels = ["Shop", "Robots", "Build", "Prestige", "Locked"]
+    var expected_icons = ["S", "R", "+", "P", "!"]
     var buttons = game.bottom_navigation_buttons
     _expect(buttons.size() == 5, "bottom navigation must contain exactly five buttons")
     if buttons.size() != 5:
@@ -76,6 +77,9 @@ func _test_bottom_navigation_appearance(game):
         _expect(button.text == "", "bottom navigation button %d must use stacked labels" % i)
         _expect(caption_label != null, "bottom navigation caption %s must exist" % expected_labels[i])
         _expect(icon_label != null, "bottom navigation button %s must have its own icon label" % expected_labels[i])
+        if icon_label != null:
+            _expect(icon_label.text == expected_icons[i],
+                "bottom navigation button %s must use a supported, visible icon marker" % expected_labels[i])
         if caption_label != null:
             _expect(caption_label.rect_size.x >= button.rect_size.x - 12.0, "navigation caption must use nearly the full button width")
         if icon_label != null:
@@ -87,6 +91,22 @@ func _test_bottom_navigation_appearance(game):
             _expect(normal_style.bg_color.r > 0.78 and normal_style.bg_color.g > 0.70 and normal_style.bg_color.b > 0.55,
                 "bottom navigation button %s must use a cream background" % expected_labels[i])
     _expect(buttons[4].disabled, "the fifth bottom navigation button must remain locked")
+
+func _test_resource_hud_labels(game):
+    game.currency_stone = 123.0
+    game.zeka_coins = 45
+    game.prestige_count = 2
+    game._refresh_ui()
+    _expect(game.stone_counter_label.text == "S  STONE: 123",
+        "stone HUD must retain its label and visible icon marker after refresh")
+    _expect(game.zeka_counter_label.text == "Z  ZEKA: 45",
+        "Zeka HUD must retain its label and visible icon marker after refresh")
+    _expect(game.prestige_counter_label.text == "P  PRESTIGE: 2",
+        "Prestige HUD must retain its label and visible icon marker after refresh")
+    game.currency_stone = float(game.STARTING_CURRENCY)
+    game.zeka_coins = 0
+    game.prestige_count = 0
+    game._refresh_ui()
 
 func _test_panel_close_buttons(game):
     var panel_names = [
