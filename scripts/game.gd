@@ -2146,8 +2146,8 @@ func _draw():
         Vector2(113, 565), Vector2(139, 595), Vector2(166, 628),
         Vector2(184, 651), Vector2(177, 670), Vector2(153, 680),
         Vector2(128, 657), Vector2(103, 628), Vector2(78, 599),
-        Vector2(54, 571), Vector2(31, 545), Vector2(12, 526),
-        Vector2(0, 522)
+        Vector2(54, 571), Vector2(31, 550), Vector2(12, 544),
+        Vector2(0, 544)
     ]), Color(0.25, 0.16, 0.11, 1.0))
     draw_colored_polygon(PoolVector2Array([
         Vector2(0, 478), Vector2(15, 477), Vector2(29, 486),
@@ -2155,9 +2155,9 @@ func _draw():
         Vector2(106, 578), Vector2(130, 606), Vector2(155, 635),
         Vector2(174, 657), Vector2(160, 668), Vector2(140, 650),
         Vector2(116, 622), Vector2(92, 594), Vector2(68, 567),
-        Vector2(46, 542), Vector2(27, 520), Vector2(10, 505),
-        Vector2(0, 500)
-    ]), Color(0.035, 0.024, 0.018, 1.0))
+        Vector2(46, 548), Vector2(27, 542), Vector2(10, 540),
+        Vector2(0, 540)
+    ]), Color(0.025, 0.018, 0.014, 1.0))
     # Broken rock lips, exposed roots and scattered stones soften the cut edge.
     draw_polyline(PoolVector2Array([
         Vector2(0, 466), Vector2(18, 464), Vector2(34, 472),
