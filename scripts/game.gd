@@ -167,13 +167,14 @@ func _ready():
     # Physical ceiling follows the same uneven rock contour as the visible cave.
     # This prevents cave stones from passing through the soil above the tunnel.
     cave_roof_points = [
-        Vector2(0, 674), Vector2(7, 690), Vector2(17, 722),
-        Vector2(30, 750), Vector2(44, 774), Vector2(60, 794),
-        Vector2(78, 807), Vector2(98, 819), Vector2(120, 814),
-        Vector2(145, 823), Vector2(171, 817), Vector2(199, 824),
-        Vector2(228, 816), Vector2(257, 824), Vector2(286, 815),
-        Vector2(315, 822), Vector2(344, 815), Vector2(372, 822),
-        Vector2(400, 816), Vector2(CAVE_END_X, 820)
+        Vector2(0, 478), Vector2(9, 478), Vector2(18, 486),
+        Vector2(27, 501), Vector2(39, 519), Vector2(53, 538),
+        Vector2(69, 558), Vector2(86, 578), Vector2(104, 598),
+        Vector2(123, 617), Vector2(143, 635), Vector2(163, 650),
+        Vector2(183, 663), Vector2(203, 667), Vector2(224, 660),
+        Vector2(247, 653), Vector2(270, 650), Vector2(294, 654),
+        Vector2(319, 650), Vector2(345, 655), Vector2(373, 651),
+        Vector2(402, 657), Vector2(CAVE_END_X, 654)
     ]
     _make_starting_rocks()
     _make_ui()
