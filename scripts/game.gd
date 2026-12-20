@@ -243,6 +243,7 @@ func _make_ui():
     stone_counter_label.rect_position = Vector2(18, 10)
     stone_counter_label.rect_size = Vector2(155, 25)
     stone_counter_label.add_color_override("font_color", Color(1.0, 0.88, 0.68))
+    stone_counter_label.add_constant_override("outline_size", 2)
     root.add_child(stone_counter_label)
 
     zeka_counter_label = Label.new()
@@ -250,6 +251,7 @@ func _make_ui():
     zeka_counter_label.rect_position = Vector2(18, 39)
     zeka_counter_label.rect_size = Vector2(155, 25)
     zeka_counter_label.add_color_override("font_color", Color(1.0, 0.82, 0.35))
+    zeka_counter_label.add_constant_override("outline_size", 2)
     root.add_child(zeka_counter_label)
 
     prestige_counter_label = Label.new()
@@ -257,6 +259,7 @@ func _make_ui():
     prestige_counter_label.rect_position = Vector2(18, 68)
     prestige_counter_label.rect_size = Vector2(155, 25)
     prestige_counter_label.add_color_override("font_color", Color(0.78, 0.83, 1.0))
+    prestige_counter_label.add_constant_override("outline_size", 2)
     root.add_child(prestige_counter_label)
 
     # Centered level progress bar at the top of the portrait HUD.
@@ -722,8 +725,8 @@ func _make_button(parent, text_value, rect, method_name):
         "_locked_button": "Locked"
     }
     if is_bottom_nav:
-        # The emoji and caption are separate text labels so they can fill
-        # most of the button height without relying on oversized SVG artwork.
+        # Use a compact badge behind a plain Latin marker: unlike emoji or
+        # uncommon Unicode symbols, these render reliably with the Android font.
         button.text = ""
 
     # Shared visual language, with clear roles for navigation, actions and closing.
@@ -788,6 +791,17 @@ func _make_button(parent, text_value, rect, method_name):
     button.connect("pressed", self, method_name)
     parent.add_child(button)
     if is_bottom_nav:
+        var nav_icon_badge = Panel.new()
+        nav_icon_badge.rect_position = Vector2((rect.size.x - 42.0) / 2.0, 7.0)
+        nav_icon_badge.rect_size = Vector2(42.0, 42.0)
+        var badge_style = StyleBoxFlat.new()
+        badge_style.bg_color = Color(0.39, 0.30, 0.20, 1.0)
+        badge_style.border_color = Color(0.72, 0.56, 0.34, 1.0)
+        badge_style.set_border_width_all(2)
+        badge_style.set_corner_radius_all(13)
+        nav_icon_badge.add_stylebox_override("panel", badge_style)
+        button.add_child(nav_icon_badge)
+
         nav_icon_label = Label.new()
         nav_icon_label.text = nav_icons[method_name]
         nav_icon_label.align = Label.ALIGN_CENTER
