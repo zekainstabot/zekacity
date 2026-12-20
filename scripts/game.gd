@@ -164,9 +164,16 @@ func _ready():
     # Native portrait world: no non-uniform scaling; gravity remains downward.
     scale = Vector2.ONE
     position.x = -camera_x
+    # Physical ceiling follows the same uneven rock contour as the visible cave.
+    # This prevents cave stones from passing through the soil above the tunnel.
     cave_roof_points = [
-        Vector2(CAVE_START_X, CAVE_ROOF_Y),
-        Vector2(CAVE_END_X, CAVE_ROOF_Y)
+        Vector2(0, 674), Vector2(7, 690), Vector2(17, 722),
+        Vector2(30, 750), Vector2(44, 774), Vector2(60, 794),
+        Vector2(78, 807), Vector2(98, 819), Vector2(120, 814),
+        Vector2(145, 823), Vector2(171, 817), Vector2(199, 824),
+        Vector2(228, 816), Vector2(257, 824), Vector2(286, 815),
+        Vector2(315, 822), Vector2(344, 815), Vector2(372, 822),
+        Vector2(400, 816), Vector2(CAVE_END_X, 820)
     ]
     _make_starting_rocks()
     _make_ui()
