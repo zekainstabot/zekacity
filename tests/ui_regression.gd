@@ -272,18 +272,21 @@ func _test_cave_geometry_and_lighting(game):
         "cave mouth must remain about one finger high")
     _expect(game.CAVE_FLOOR - game.CAVE_ROOF_Y == 160.0,
         "cave chamber must remain about two to three finger heights")
-    _expect(game.CAVE_MOUTH_TOP_Y >= game.CAVE_ROOF_Y and game.CAVE_MOUTH_BOTTOM_Y <= game.CAVE_FLOOR,
-        "narrow mouth must connect directly to the cave chamber")
+    _expect(is_equal_approx(game.CAVE_MOUTH_TOP_Y, game.SURFACE_Y) and is_equal_approx(game.CAVE_MOUTH_BOTTOM_Y, game.SURFACE_Y + 60.0),
+        "cave mouth must open exactly at the ground surface")
+    var cave_source = game.get_script().source_code
+    _expect(cave_source.find("Vector2(48, 510)") >= 0 and cave_source.find("Vector2(176, 660)") >= 0,
+        "sloped entrance tunnel must visually connect the surface mouth to the underground chamber")
     _expect(game.ROBOT_CAVE_DROP_TARGET.x > 0.0 and game.ROBOT_CAVE_DROP_TARGET.x < game.CAVE_END_X,
         "robot must throw from inside the cave chamber")
-    # Only a left-to-right world crossing through the small vertical mouth is accepted.
-    _expect(game._crossed_cave_gate(Vector2(12, 730), Vector2(-8, 730)),
+    # Only a right-to-left world crossing through the small vertical mouth is accepted.
+    _expect(game._crossed_cave_gate(Vector2(12, 510), Vector2(-8, 510)),
         "stone crossing the left-edge mouth within its height must be accepted")
-    _expect(not game._crossed_cave_gate(Vector2(12, 680), Vector2(-8, 680)),
+    _expect(not game._crossed_cave_gate(Vector2(12, 460), Vector2(-8, 460)),
         "stone crossing above the mouth must be rejected")
-    _expect(not game._crossed_cave_gate(Vector2(12, 780), Vector2(-8, 780)),
+    _expect(not game._crossed_cave_gate(Vector2(12, 560), Vector2(-8, 560)),
         "stone crossing below the mouth must be rejected")
-    _expect(not game._crossed_cave_gate(Vector2(12, 730), Vector2(4, 730)),
+    _expect(not game._crossed_cave_gate(Vector2(12, 510), Vector2(4, 510)),
         "stone moving away from the mouth must be rejected")
 
 func _test_robot_cave_throw_direction(game):
@@ -315,7 +318,7 @@ func _test_rock_delivery_reward_popup(game):
     game.currency_stone = 10.0
     game.total_delivered = 0
     game.reward_popups.clear()
-    var start = Vector2(3.0, 730.0)
+    var start = Vector2(3.0, 510.0)
     game.flying_rocks = [{
         "pos": start,
         "vel": Vector2(-100.0, 0.0),
