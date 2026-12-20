@@ -267,6 +267,12 @@ func _test_cave_geometry_and_lighting(game):
         "cave roof contour must be clearly visible in light grey or white")
     _expect(game.SURFACE_Y < game.CAVE_ROOF_Y,
         "solid soil must remain between the surface and cave roof")
+    _expect(game.cave_roof_points.size() >= 20,
+        "cave soil collision must use the detailed physical roof contour")
+    _expect(game._cave_roof_y(0.0) < game._cave_roof_y(198.0),
+        "sloped entrance soil must physically block objects along the visible roof")
+    _expect(game._cave_roof_y(198.0) > game._cave_roof_y(430.0),
+        "underground chamber ceiling collision must follow the uneven rock profile")
     var robot_body = game.ROBOT_BODY_COLOR
     var soil_color = game.GROUND_SOIL_COLOR
     _expect(abs(robot_body.r - soil_color.r) + abs(robot_body.g - soil_color.g) + abs(robot_body.b - soil_color.b) > 0.35,
