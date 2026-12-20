@@ -699,15 +699,15 @@ func _make_button(parent, text_value, rect, method_name):
     # Navigation labels are kept on one line and paired with small, dedicated icons.
     button.clip_text = true
     var is_bottom_nav = method_name in ["_open_premium_shop", "_open_upgrade", "_enter_build_mode", "_open_prestige", "_locked_button"]
-    var nav_icon_label = null
+    var nav_icon_texture = null
     var nav_caption_label = null
     # Keep lookup dictionaries at function scope for Godot 3.6 GDScript.
-    var nav_icons = {
-        "_open_premium_shop": "🛒",
-        "_open_upgrade": "🤖",
-        "_enter_build_mode": "🏗️",
-        "_open_prestige": "🏆",
-        "_locked_button": "🔒"
+    var nav_icon_paths = {
+        "_open_premium_shop": "res://assets/icons/shop.svg",
+        "_open_upgrade": "res://assets/icons/robots.svg",
+        "_enter_build_mode": "res://assets/icons/build.svg",
+        "_open_prestige": "res://assets/icons/prestige.svg",
+        "_locked_button": "res://assets/icons/locked.svg"
     }
     var nav_captions = {
         "_open_premium_shop": "Shop",
@@ -793,17 +793,15 @@ func _make_button(parent, text_value, rect, method_name):
         nav_icon_badge.add_stylebox_override("panel", badge_style)
         button.add_child(nav_icon_badge)
 
-        nav_icon_label = Label.new()
-        nav_icon_label.text = nav_icons[method_name]
-        nav_icon_label.align = Label.ALIGN_CENTER
-        nav_icon_label.valign = Label.VALIGN_CENTER
-        nav_icon_label.rect_position = Vector2(0, 5)
-        nav_icon_label.rect_size = Vector2(rect.size.x, 48)
-        nav_icon_label.add_color_override("font_color", Color(0.18, 0.13, 0.08))
-        nav_icon_label.add_constant_override("outline_size", 2)
-        nav_icon_label.add_constant_override("line_spacing", 0)
-        nav_icon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-        button.add_child(nav_icon_label)
+        # Dedicated SVG icons render consistently on Android without emoji fonts.
+        nav_icon_texture = TextureRect.new()
+        nav_icon_texture.texture = load(nav_icon_paths[method_name])
+        nav_icon_texture.rect_position = Vector2((rect.size.x - 30.0) / 2.0, 13.0)
+        nav_icon_texture.rect_size = Vector2(30.0, 30.0)
+        nav_icon_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+        nav_icon_texture.expand = true
+        nav_icon_texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        button.add_child(nav_icon_texture)
 
         nav_caption_label = Label.new()
         nav_caption_label.text = nav_captions[method_name]
