@@ -2073,96 +2073,96 @@ func _draw():
         if soil_x % 3 == 0:
             draw_line(Vector2(soil_x + 24, 480), Vector2(soil_x + 31, 496), Color(0.35, 0.25, 0.16, 0.42), 1.5)
 
-    # Organic cave cutaway: one continuous, irregular cavity from the surface mouth
-    # into a naturally widened underground chamber. Keep the physics envelope unchanged.
-    draw_colored_polygon(PoolVector2Array([
-        Vector2(0, 688), Vector2(22, 659), Vector2(54, 645),
-        Vector2(104, 642), Vector2(156, 649), Vector2(214, 641),
-        Vector2(278, 650), Vector2(340, 642), Vector2(430, 654),
-        Vector2(430, 833), Vector2(344, 824), Vector2(286, 833),
-        Vector2(220, 824), Vector2(152, 834), Vector2(91, 824),
-        Vector2(35, 833), Vector2(0, 780)
-    ]), Color(0.25, 0.16, 0.11, 1.0))
-    draw_colored_polygon(PoolVector2Array([
-        Vector2(0, 699), Vector2(30, 674), Vector2(67, 662),
-        Vector2(112, 663), Vector2(158, 672), Vector2(207, 661),
-        Vector2(260, 669), Vector2(317, 660), Vector2(390, 668),
-        Vector2(430, 665), Vector2(430, 817), Vector2(372, 810),
-        Vector2(320, 817), Vector2(263, 807), Vector2(206, 818),
-        Vector2(149, 808), Vector2(91, 819), Vector2(42, 809),
-        Vector2(0, 772)
-    ]), Color(0.055, 0.037, 0.027, 1.0))
+    # Natural cave opening carved from the surface into one continuous chamber.
+    # The silhouette is deliberately asymmetrical: a broken grass lip, a sloping
+    # passage, then a wider irregular cavern. Visual only; collision bounds stay fixed.
+    var cave_outline = PoolVector2Array([
+        Vector2(0, 462), Vector2(10, 463), Vector2(20, 468),
+        Vector2(29, 479), Vector2(37, 494), Vector2(48, 510),
+        Vector2(61, 529), Vector2(76, 548), Vector2(92, 568),
+        Vector2(109, 588), Vector2(127, 608), Vector2(146, 626),
+        Vector2(164, 642), Vector2(181, 653), Vector2(198, 658),
+        Vector2(218, 653), Vector2(239, 645), Vector2(263, 641),
+        Vector2(287, 646), Vector2(311, 641), Vector2(338, 647),
+        Vector2(365, 642), Vector2(393, 650), Vector2(430, 646),
+        Vector2(430, 834), Vector2(397, 827), Vector2(369, 833),
+        Vector2(341, 825), Vector2(312, 832), Vector2(282, 825),
+        Vector2(253, 834), Vector2(224, 826), Vector2(196, 835),
+        Vector2(169, 827), Vector2(144, 833), Vector2(119, 824),
+        Vector2(96, 831), Vector2(74, 819), Vector2(54, 807),
+        Vector2(37, 787), Vector2(22, 763), Vector2(10, 735),
+        Vector2(0, 713)
+    ])
+    draw_colored_polygon(cave_outline, Color(0.25, 0.16, 0.11, 1.0))
 
-    # Deep shadow at the surface lip makes the entrance read as an open aperture.
+    # Deep interior is inset from the broken rock edge, not a second rectangular tunnel.
     draw_colored_polygon(PoolVector2Array([
-        Vector2(0, 469), Vector2(12, 470), Vector2(23, 480),
-        Vector2(31, 494), Vector2(23, 503), Vector2(12, 495),
-        Vector2(0, 489)
-    ]), Color(0.025, 0.018, 0.014, 1.0))
+        Vector2(0, 478), Vector2(9, 478), Vector2(18, 486),
+        Vector2(27, 501), Vector2(39, 519), Vector2(53, 538),
+        Vector2(69, 558), Vector2(86, 578), Vector2(104, 598),
+        Vector2(123, 617), Vector2(143, 635), Vector2(163, 650),
+        Vector2(183, 663), Vector2(203, 667), Vector2(224, 660),
+        Vector2(247, 653), Vector2(270, 650), Vector2(294, 654),
+        Vector2(319, 650), Vector2(345, 655), Vector2(373, 651),
+        Vector2(402, 657), Vector2(430, 654), Vector2(430, 820),
+        Vector2(400, 816), Vector2(372, 822), Vector2(344, 815),
+        Vector2(315, 822), Vector2(286, 815), Vector2(257, 824),
+        Vector2(228, 816), Vector2(199, 824), Vector2(171, 817),
+        Vector2(145, 823), Vector2(120, 814), Vector2(98, 819),
+        Vector2(78, 807), Vector2(60, 794), Vector2(44, 774),
+        Vector2(30, 750), Vector2(17, 722), Vector2(7, 690),
+        Vector2(0, 674)
+    ]), Color(0.035, 0.024, 0.018, 1.0))
 
-    # The passage bends down from the grass line, then opens into the chamber.
-    draw_colored_polygon(PoolVector2Array([
-        Vector2(0, 466), Vector2(17, 465), Vector2(33, 476),
-        Vector2(48, 497), Vector2(66, 523), Vector2(88, 550),
-        Vector2(112, 578), Vector2(137, 607), Vector2(164, 635),
-        Vector2(191, 659), Vector2(211, 677), Vector2(198, 696),
-        Vector2(173, 688), Vector2(148, 666), Vector2(123, 639),
-        Vector2(98, 610), Vector2(74, 581), Vector2(51, 554),
-        Vector2(30, 530), Vector2(13, 520), Vector2(0, 523)
-    ]), Color(0.31, 0.20, 0.13, 1.0))
-    draw_colored_polygon(PoolVector2Array([
-        Vector2(0, 479), Vector2(14, 479), Vector2(27, 490),
-        Vector2(42, 511), Vector2(60, 536), Vector2(82, 563),
-        Vector2(106, 590), Vector2(131, 619), Vector2(157, 646),
-        Vector2(184, 671), Vector2(201, 681), Vector2(185, 686),
-        Vector2(164, 668), Vector2(139, 643), Vector2(115, 615),
-        Vector2(91, 587), Vector2(68, 559), Vector2(46, 534),
-        Vector2(27, 512), Vector2(11, 503), Vector2(0, 505)
-    ]), Color(0.012, 0.009, 0.007, 1.0))
-
-    # Broken strata and exposed stone around the lip; avoid a clean outlined tunnel.
+    # Exposed, broken rock around the mouth; the opening begins exactly at ground level.
     draw_polyline(PoolVector2Array([
-        Vector2(0, 466), Vector2(17, 465), Vector2(33, 476),
-        Vector2(48, 497), Vector2(66, 523), Vector2(88, 550)
-    ]), Color(0.76, 0.56, 0.36, 0.9), 3.0, true)
+        Vector2(0, 462), Vector2(10, 463), Vector2(20, 468),
+        Vector2(29, 479), Vector2(37, 494), Vector2(48, 510),
+        Vector2(61, 529), Vector2(76, 548)
+    ]), Color(0.72, 0.53, 0.34, 0.95), 3.0, true)
     draw_polyline(PoolVector2Array([
-        Vector2(0, 523), Vector2(13, 520), Vector2(30, 530),
-        Vector2(51, 554), Vector2(74, 581), Vector2(98, 610)
-    ]), Color(0.17, 0.11, 0.075, 0.95), 4.0, true)
-    draw_line(Vector2(19, 474), Vector2(31, 486), Color(0.91, 0.72, 0.48, 0.75), 2.0)
-    draw_line(Vector2(41, 510), Vector2(53, 525), Color(0.52, 0.34, 0.22, 0.9), 2.0)
-    draw_line(Vector2(70, 566), Vector2(84, 579), Color(0.65, 0.44, 0.28, 0.75), 2.0)
+        Vector2(0, 523), Vector2(12, 520), Vector2(25, 528),
+        Vector2(42, 546), Vector2(60, 568), Vector2(80, 591)
+    ]), Color(0.19, 0.12, 0.08, 0.95), 4.0, true)
 
-    # Uneven ceiling shelves, mineral seams and small floor mounds give the chamber scale.
-    for seam in [
-        PoolVector2Array([Vector2(70, 666), Vector2(105, 659), Vector2(143, 669), Vector2(169, 665)]),
-        PoolVector2Array([Vector2(220, 663), Vector2(253, 656), Vector2(286, 665), Vector2(319, 660)]),
-        PoolVector2Array([Vector2(345, 669), Vector2(378, 662), Vector2(411, 670)])
+    # Natural fractures and strata follow the rock instead of forming a neat frame.
+    draw_polyline(PoolVector2Array([
+        Vector2(16, 480), Vector2(25, 489), Vector2(30, 501)
+    ]), Color(0.88, 0.68, 0.45, 0.78), 2.0, true)
+    draw_polyline(PoolVector2Array([
+        Vector2(43, 518), Vector2(52, 531), Vector2(63, 540)
+    ]), Color(0.48, 0.31, 0.20, 0.85), 2.0, true)
+    draw_polyline(PoolVector2Array([
+        Vector2(72, 565), Vector2(84, 579), Vector2(97, 588)
+    ]), Color(0.62, 0.42, 0.27, 0.72), 2.0, true)
+    draw_polyline(PoolVector2Array([
+        Vector2(226, 674), Vector2(253, 667), Vector2(281, 671),
+        Vector2(308, 664), Vector2(337, 671), Vector2(365, 665),
+        Vector2(394, 672)
+    ]), Color(0.25, 0.17, 0.12, 0.9), 2.5, true)
+    draw_polyline(PoolVector2Array([
+        Vector2(52, 790), Vector2(81, 801), Vector2(109, 798),
+        Vector2(139, 807), Vector2(168, 800)
+    ]), Color(0.34, 0.23, 0.16, 0.8), 2.0, true)
+
+    # A few naturally tapered ceiling formations and loose floor stones.
+    for stalactite in [
+        [276.0, 654.0, 17.0], [352.0, 657.0, 11.0], [405.0, 656.0, 14.0]
     ]:
-        draw_polyline(seam, Color(0.34, 0.23, 0.16, 0.9), 3.0, true)
-    for stalactite_x in [88.0, 183.0, 292.0, 382.0]:
-        var tip_y = 680.0 + fmod(stalactite_x * 0.37, 13.0)
+        var sx = stalactite[0]
+        var sy = stalactite[1]
+        var drop = stalactite[2]
         draw_colored_polygon(PoolVector2Array([
-            Vector2(stalactite_x - 8, 664), Vector2(stalactite_x + 7, 664),
-            Vector2(stalactite_x + 4, tip_y - 4), Vector2(stalactite_x, tip_y),
-            Vector2(stalactite_x - 4, tip_y - 5)
-        ]), Color(0.22, 0.15, 0.11, 1.0))
-    for mound_x in [58.0, 151.0, 255.0, 365.0]:
-        draw_colored_polygon(PoolVector2Array([
-            Vector2(mound_x - 19, 817), Vector2(mound_x - 10, 806),
-            Vector2(mound_x + 1, 800), Vector2(mound_x + 13, 808),
-            Vector2(mound_x + 22, 819)
-        ]), Color(0.30, 0.20, 0.14, 1.0))
-    for pebble_x in [48.0, 126.0, 228.0, 337.0, 405.0]:
-        draw_circle(Vector2(pebble_x, 793.0 + fmod(pebble_x, 15.0)), 2.5, Color(0.53, 0.37, 0.25, 0.85))
+            Vector2(sx - 7, sy), Vector2(sx - 2, sy + 3),
+            Vector2(sx + 1, sy + drop), Vector2(sx + 5, sy + 4),
+            Vector2(sx + 8, sy)
+        ]), Color(0.18, 0.12, 0.085, 1.0))
+    for pebble in [
+        Vector2(58, 786), Vector2(119, 805), Vector2(228, 804),
+        Vector2(333, 800), Vector2(405, 808)
+    ]:
+        draw_circle(pebble, 2.5, Color(0.53, 0.37, 0.25, 0.85))
 
-    # Subtle mineral highlights; no timber supports or rectangular mine framing.
-    draw_polyline(PoolVector2Array([
-        Vector2(45, 675), Vector2(89, 669), Vector2(130, 676)
-    ]), Color(0.55, 0.39, 0.27, 0.45), 2.0, true)
-    draw_polyline(PoolVector2Array([
-        Vector2(238, 672), Vector2(275, 666), Vector2(306, 674)
-    ]), Color(0.55, 0.39, 0.27, 0.4), 2.0, true)
     draw_line(Vector2(38, CAVE_FLOOR), Vector2(CAVE_END_X, CAVE_FLOOR), Color(0.23, 0.15, 0.10, 0.7), 3.0)
 
     # Robot workshop and the buildable stone spawner.
