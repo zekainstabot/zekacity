@@ -28,8 +28,8 @@ const CAVE_MOUTH_TOP_Y = SURFACE_Y
 const CAVE_MOUTH_BOTTOM_Y = SURFACE_Y + 60.0
 const GRAVITY = 820.0
 const ROCK_RADIUS = 9.0
-const ROBOT_CAVE_DROP_TARGET = Vector2(CAVE_END_X - 70.0, CAVE_FLOOR - 26.0)
-const ROBOT_THROW_VELOCITY = Vector2(-600.0, -700.0)
+const ROBOT_CAVE_DROP_TARGET = Vector2(CAVE_END_X - 70.0, SURFACE_Y - 25.0)
+const ROBOT_THROW_VELOCITY = Vector2(-600.0, -110.0)
 const STARTING_CURRENCY = 20
 const STARTING_GROUND_ROCKS = 15
 const SPAWNER_BUILD_COST = 10
@@ -1550,13 +1550,13 @@ func _process_robots(delta):
             else:
                 var target_pos = ground_rocks[target_index]["pos"]
                 var previous_bot_pos = bot["pos"]
-                bot["pos"] = _move_toward(bot["pos"], target_pos + Vector2(0, 4), _robot_move_speed() * delta)
+                bot["pos"] = _move_toward(bot["pos"], Vector2(target_pos.x, bot["pos"].y), _robot_move_speed() * delta)
                 var walked_distance = bot["pos"].distance_to(previous_bot_pos)
                 bot["walk_phase"] = float(bot.get("walk_phase", 0.0)) + walked_distance * 0.22
                 if abs(target_pos.x - bot["pos"].x) > 1.0:
                     bot["facing"] = sign(target_pos.x - bot["pos"].x)
                 _push_surface_rocks_from_robot(bot, delta, target_index, previous_bot_pos)
-                if bot["pos"].distance_to(target_pos) < 14.0:
+                if abs(bot["pos"].x - target_pos.x) < 14.0 and abs(bot["pos"].y - target_pos.y) <= ROCK_RADIUS + 14.0:
                     ground_rocks.remove(target_index)
                     _adjust_targets_after_removal(target_index)
                     bot["carried"] = true
@@ -1567,11 +1567,11 @@ func _process_robots(delta):
         elif bot["state"] == "to_shaft":
             var shaft_target = ROBOT_CAVE_DROP_TARGET
             var previous_bot_pos = bot["pos"]
-            bot["pos"] = _move_toward(bot["pos"], shaft_target, _robot_move_speed() * delta)
+            bot["pos"] = _move_toward(bot["pos"], Vector2(shaft_target.x, bot["pos"].y), _robot_move_speed() * delta)
             bot["walk_phase"] = float(bot.get("walk_phase", 0.0)) + bot["pos"].distance_to(previous_bot_pos) * 0.22
             if abs(shaft_target.x - bot["pos"].x) > 1.0:
                 bot["facing"] = sign(shaft_target.x - bot["pos"].x)
-            if bot["pos"].distance_to(shaft_target) < 18.0:
+            if abs(bot["pos"].x - shaft_target.x) < 18.0:
                 bot["state"] = "throw"
                 bot["wait"] = 0.35
         elif bot["state"] == "throw":
