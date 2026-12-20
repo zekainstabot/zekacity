@@ -783,8 +783,8 @@ func _make_button(parent, text_value, rect, method_name):
     parent.add_child(button)
     if is_bottom_nav:
         var nav_icon_badge = Panel.new()
-        nav_icon_badge.rect_position = Vector2((rect.size.x - 42.0) / 2.0, 7.0)
-        nav_icon_badge.rect_size = Vector2(42.0, 42.0)
+        nav_icon_badge.rect_position = Vector2((rect.size.x - 36.0) / 2.0, 4.0)
+        nav_icon_badge.rect_size = Vector2(36.0, 36.0)
         var badge_style = StyleBoxFlat.new()
         badge_style.bg_color = Color(0.39, 0.30, 0.20, 1.0)
         badge_style.border_color = Color(0.72, 0.56, 0.34, 1.0)
@@ -796,8 +796,8 @@ func _make_button(parent, text_value, rect, method_name):
         # Dedicated SVG icons render consistently on Android without emoji fonts.
         nav_icon_texture = TextureRect.new()
         nav_icon_texture.texture = load(nav_icon_paths[method_name])
-        nav_icon_texture.rect_position = Vector2((rect.size.x - 30.0) / 2.0, 13.0)
-        nav_icon_texture.rect_size = Vector2(30.0, 30.0)
+        nav_icon_texture.rect_position = Vector2((rect.size.x - 24.0) / 2.0, 10.0)
+        nav_icon_texture.rect_size = Vector2(24.0, 24.0)
         nav_icon_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
         nav_icon_texture.expand = true
         nav_icon_texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -807,8 +807,11 @@ func _make_button(parent, text_value, rect, method_name):
         nav_caption_label.text = nav_captions[method_name]
         nav_caption_label.align = Label.ALIGN_CENTER
         nav_caption_label.valign = Label.VALIGN_CENTER
-        nav_caption_label.rect_position = Vector2(4, 57)
-        nav_caption_label.rect_size = Vector2(rect.size.x - 8, 25)
+        # Keep a generous, fixed gap between the icon badge and caption.
+        nav_caption_label.rect_position = Vector2(4, 56)
+        nav_caption_label.rect_size = Vector2(rect.size.x - 8, 30)
+        nav_caption_label.add_constant_override("font_size", 14)
+        nav_caption_label.clip_text = true
         nav_caption_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
         nav_caption_label.add_color_override("font_color", Color(0.25, 0.19, 0.12))
         button.add_child(nav_caption_label)
