@@ -85,10 +85,15 @@ func _test_bottom_navigation_appearance(game):
         _expect(icon_texture != null, "bottom navigation button %s must have a dedicated image icon" % expected_labels[i])
         if icon_texture != null:
             _expect(icon_texture.texture != null, "bottom navigation icon resource must load: %s" % expected_icon_paths[i])
-            _expect(icon_texture.rect_size.x >= 28.0 and icon_texture.rect_size.y >= 28.0,
-                "bottom navigation icon must have a visible 28px display area")
+            _expect(icon_texture.rect_size.x == 24.0 and icon_texture.rect_size.y == 24.0,
+                "bottom navigation icon must use a compact 24px display area")
         if caption_label != null:
             _expect(caption_label.rect_size.x >= button.rect_size.x - 12.0, "navigation caption must use nearly the full button width")
+            if icon_texture != null:
+                _expect(icon_texture.rect_position.y + icon_texture.rect_size.y < caption_label.rect_position.y,
+                    "navigation icon and caption must have a clear vertical gap")
+            _expect(caption_label.rect_position.y >= 54.0 and caption_label.rect_size.y >= 28.0,
+                "navigation caption must stay in its own lower text area")
         _expect(button.clip_text, "bottom navigation labels must never wrap")
         var normal_style = button.get_stylebox("normal")
         _expect(normal_style is StyleBoxFlat, "bottom navigation button %s must use a custom cream style" % expected_labels[i])
