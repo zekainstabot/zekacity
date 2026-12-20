@@ -51,6 +51,7 @@ func _run():
     _test_prestige_boundaries()
     _test_robot_reservation_invariants()
     _test_robot_horizontal_travel()
+    _test_robot_throw_enters_cave_mouth()
     _test_delivery_exactly_once()
     _test_physics_delta_fuzz()
     if failures > 0:
@@ -188,6 +189,25 @@ func _test_robot_horizontal_travel():
     _near(game.robots[0]["pos"].y, 455.0, 0.0001, "robot stays on ground height while carrying a rock")
     _expect(game.robots[0]["pos"].x > 200.0, "robot carries the rock horizontally toward the cave")
     _near(game.ROBOT_CAVE_DROP_TARGET.y, game.SURFACE_Y - 25.0, 0.0001, "robot drop point is at surface level")
+    game.free()
+
+func _test_robot_throw_enters_cave_mouth():
+    var game = _new_game()
+    if game == null:
+        return
+    var launch = game.ROBOT_CAVE_DROP_TARGET + Vector2(-24.0, -12.0)
+    var previous = launch
+    var velocity = game.ROBOT_THROW_VELOCITY
+    var entered = false
+    for step in range(100):
+        velocity.y += game.GRAVITY * 0.01
+        var current = previous + velocity * 0.01
+        if game._crossed_cave_gate(previous, current):
+            entered = true
+            break
+        previous = current
+    _expect(entered, "robot's throw trajectory enters the surface-level cave opening")
+    _near(game.ROBOT_CAVE_DROP_TARGET.x, 132.0, 0.0001, "robot throws from a short distance beside the cave")
     game.free()
 
 func _test_delivery_exactly_once():
