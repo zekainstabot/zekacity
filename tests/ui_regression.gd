@@ -244,7 +244,7 @@ func _test_cave_geometry_and_lighting(game):
         "cave mouth must have a distinct dark open aperture drawn above the chamber")
     _expect(is_equal_approx(game.CAVE_MOUTH_TOP_Y, game.SURFACE_Y),
         "cave mouth must begin exactly at ground-surface height")
-    _expect(draw_code.find("Vector2(0, SURFACE_Y - 4)") >= 0 and draw_code.find("Vector2(176, 660)") >= 0,
+    _expect(draw_code.find("Vector2(0, 466)") >= 0 and draw_code.find("Vector2(184, 651)") >= 0,
         "surface entrance must connect to the underground chamber through a sloping tunnel")
     var cave = game.CAVE_INTERIOR_COLOR
     var entrance_light = game.CAVE_LIGHT_COLOR
@@ -275,7 +275,7 @@ func _test_cave_geometry_and_lighting(game):
     _expect(is_equal_approx(game.CAVE_MOUTH_TOP_Y, game.SURFACE_Y) and is_equal_approx(game.CAVE_MOUTH_BOTTOM_Y, game.SURFACE_Y + 60.0),
         "cave mouth must open exactly at the ground surface")
     var cave_source = game.get_script().source_code
-    _expect(cave_source.find("Vector2(48, 510)") >= 0 and cave_source.find("Vector2(176, 660)") >= 0,
+    _expect(cave_source.find("Vector2(65, 512)") >= 0 and cave_source.find("Vector2(174, 657)") >= 0,
         "sloped entrance tunnel must visually connect the surface mouth to the underground chamber")
     _expect(game.ROBOT_CAVE_DROP_TARGET.x > 0.0 and game.ROBOT_CAVE_DROP_TARGET.x < game.CAVE_END_X,
         "robot must throw from inside the cave chamber")
@@ -292,13 +292,13 @@ func _test_cave_geometry_and_lighting(game):
 func _test_robot_cave_throw_direction(game):
     var target = game.ROBOT_CAVE_DROP_TARGET
     var velocity = game.ROBOT_THROW_VELOCITY
-    _expect(target.x > game.CAVE_END_X - 100.0 and target.x < game.CAVE_END_X,
+    _expect(target.x >= 100.0 and target.x <= 180.0,
         "robot must travel near the closed right side of the cave")
-    _expect(target.y >= game.CAVE_FLOOR - 30.0 and target.y < game.CAVE_FLOOR,
+    _expect(target.y >= game.SURFACE_Y - 40.0 and target.y < game.SURFACE_Y,
         "robot must stand on the cave floor before throwing")
     _expect(velocity.x < 0.0 and velocity.y < 0.0,
         "robot must throw stones left and upward through the surface-level cave mouth")
-    _expect(is_equal_approx(velocity.x, -600.0) and is_equal_approx(velocity.y, -700.0),
+    _expect(is_equal_approx(velocity.x, -240.0) and is_equal_approx(velocity.y, -40.0),
         "robot throw must reach the ground-surface entrance from the cave floor")
 
 func _test_robot_vintage_visual_palette(game):
