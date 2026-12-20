@@ -242,6 +242,8 @@ func _test_cave_geometry_and_lighting(game):
         "distant horizon must use a blue-grey ridge, not green sky")
     _expect(draw_code.find("Color(0.025, 0.018, 0.014, 1.0)") >= 0,
         "cave mouth must have a distinct dark open aperture drawn above the chamber")
+    _expect(draw_code.find("Vector2(132, 720)") >= 0 and draw_code.find("Vector2(132, 740)") >= 0,
+        "cave entrance must continue horizontally into the hollow chamber, not appear as a round hole")
     var cave = game.CAVE_INTERIOR_COLOR
     var entrance_light = game.CAVE_LIGHT_COLOR
     var roof_line = game.CAVE_ROOF_LINE_COLOR
