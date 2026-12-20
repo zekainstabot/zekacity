@@ -50,6 +50,7 @@ func _new_game():
 func _run():
     _test_prestige_boundaries()
     _test_robot_reservation_invariants()
+    _test_robot_horizontal_travel()
     _test_delivery_exactly_once()
     _test_physics_delta_fuzz()
     if failures > 0:
@@ -149,6 +150,44 @@ func _test_robot_reservation_invariants():
     for bot in game.robots:
         if bot["state"] == "to_rock":
             _expect(bot["target"] >= 0 and bot["target"] < game.ground_rocks.size(), "target index remains in range after removal adjustment")
+    game.free()
+
+func _test_robot_horizontal_travel():
+    var game = _new_game()
+    if game == null:
+        return
+    game.ground_rocks = [{
+        "pos": Vector2(400.0, 455.0),
+        "radius": game.ROCK_RADIUS,
+        "vel": Vector2.ZERO,
+        "rotation": 0.0,
+        "reserved_by": 0
+    }]
+    game.robots = [{
+        "pos": Vector2(100.0, 455.0),
+        "state": "to_rock",
+        "target": 0,
+        "wait": 0.0,
+        "resting": false,
+        "carried": false,
+        "throw_anim": 0.0,
+        "walk_phase": 0.0,
+        "facing": 1.0,
+        "idle_since": 0.0
+    }]
+    game._process_robots(0.1)
+    _near(game.robots[0]["pos"].y, 455.0, 0.0001, "robot stays on ground height while approaching a rock")
+    _expect(game.robots[0]["pos"].x > 100.0, "robot moves horizontally toward a rock")
+    var bot = game.robots[0]
+    bot["state"] = "to_shaft"
+    bot["pos"] = Vector2(200.0, 455.0)
+    bot["carried"] = true
+    bot["wait"] = 0.0
+    game.robots[0] = bot
+    game._process_robots(0.1)
+    _near(game.robots[0]["pos"].y, 455.0, 0.0001, "robot stays on ground height while carrying a rock")
+    _expect(game.robots[0]["pos"].x > 200.0, "robot carries the rock horizontally toward the cave")
+    _near(game.ROBOT_CAVE_DROP_TARGET.y, game.SURFACE_Y - 25.0, 0.0001, "robot drop point is at surface level")
     game.free()
 
 func _test_delivery_exactly_once():
