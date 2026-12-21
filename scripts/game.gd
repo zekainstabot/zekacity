@@ -804,25 +804,30 @@ func _make_button(parent, text_value, rect, method_name):
         # Dedicated SVG icons render consistently on Android without emoji fonts.
         nav_icon_texture = TextureRect.new()
         nav_icon_texture.texture = load(nav_icon_paths[method_name])
-        nav_icon_texture.rect_position = Vector2((rect.size.x - 24.0) / 2.0, 10.0)
-        nav_icon_texture.rect_size = Vector2(24.0, 24.0)
         nav_icon_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
         nav_icon_texture.expand = true
         nav_icon_texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
         button.add_child(nav_icon_texture)
+        # Apply geometry after parenting so Button/theme layout cannot override it.
+        nav_icon_texture.set_anchors_and_margins_preset(Control.PRESET_TOP_LEFT)
+        nav_icon_texture.rect_position = Vector2((rect.size.x - 24.0) / 2.0, 10.0)
+        nav_icon_texture.rect_size = Vector2(24.0, 24.0)
+        nav_icon_texture.rect_min_size = Vector2(24.0, 24.0)
 
         nav_caption_label = Label.new()
         nav_caption_label.text = nav_captions[method_name]
         nav_caption_label.align = Label.ALIGN_CENTER
         nav_caption_label.valign = Label.VALIGN_CENTER
         # Keep a generous, fixed gap between the icon badge and caption.
-        nav_caption_label.rect_position = Vector2(4, 56)
-        nav_caption_label.rect_size = Vector2(rect.size.x - 8, 30)
         nav_caption_label.add_constant_override("font_size", 14)
         nav_caption_label.clip_text = true
         nav_caption_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
         nav_caption_label.add_color_override("font_color", Color(0.25, 0.19, 0.12))
         button.add_child(nav_caption_label)
+        nav_caption_label.set_anchors_and_margins_preset(Control.PRESET_TOP_LEFT)
+        nav_caption_label.rect_position = Vector2(4, 56)
+        nav_caption_label.rect_size = Vector2(rect.size.x - 8, 30)
+        nav_caption_label.rect_min_size = Vector2(rect.size.x - 8, 30)
     return button
 func _close_panels():
     if is_instance_valid(premium_shop_panel):
