@@ -1686,7 +1686,7 @@ func _process_flying_rocks(delta):
             total_delivered += 1
             var earned_value = _robot_rock_value()
             currency_stone += earned_value
-            hint_label.text = "Stone delivered into the cave; +%.2f stones earned." % earned_value
+            hint_label.text = ""
             _spawn_reward_popup(rock["pos"], earned_value)
             # After crossing the gate, this rock joins the shared cave physics simulation.
             var cave_entry_position = rock["pos"]
