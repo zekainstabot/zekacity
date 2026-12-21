@@ -439,17 +439,18 @@ func _test_spawner_ground_button_confirmation(game):
         "ground button must clearly display the construction price")
     _expect(site_button.rect_size.x < 150.0 and site_button.rect_size.y < 65.0,
         "ground construction button must not be a large rectangular building placeholder")
-    _expect(game.spawner_build_confirmation != null,
-        "spawner construction must have a confirmation dialog")
     var starting_currency = game.currency_stone
+    game.spawner_built = false
     game._request_build_spawner()
-    _expect(game.spawner_build_confirmation.visible,
-        "tapping the ground build button must ask for confirmation")
-    _expect(not game.spawner_built,
-        "spawner must not be built immediately when its site button is pressed")
-    _expect(is_equal_approx(game.currency_stone, starting_currency),
-        "spawner price must not be deducted before confirmation")
-    game.spawner_build_confirmation.hide()
+    _expect(game.spawner_built,
+        "one tap on the ground BUILD button must construct the Stone Spawner")
+    _expect(is_equal_approx(game.currency_stone, starting_currency - game.SPAWNER_BUILD_COST),
+        "one-tap construction must deduct exactly 10 stones")
+    _expect(not game.spawner_site_button.visible,
+        "ground build button must disappear after construction")
+    game.spawner_built = false
+    game.currency_stone = starting_currency
+    game._refresh_ui()
 
 
 func _test_camera_drag(game):
@@ -614,14 +615,11 @@ func _test_primary_button_actions(game):
             "Premium offer must clearly report that checkout is not active")
     game._close_panels()
 
-    # Build confirmation must be cancellable and the confirmed action must
-    # consume exactly the agreed construction price.
+    # One tap on the Build action must construct the Spawner and charge 10 stones.
     game.currency_stone = 100.0
     game.spawner_built = false
     game.spawner_button.emit_signal("pressed")
-    _expect(game.spawner_build_confirmation.visible, "Build action must open its confirmation dialog")
-    game.spawner_build_confirmation.emit_signal("confirmed")
-    _expect(game.spawner_built, "confirming Build must construct the Stone Spawner")
+    _expect(game.spawner_built, "Build button must construct the Stone Spawner immediately")
     _expect(is_equal_approx(game.currency_stone, 90.0), "building the Spawner must deduct exactly 10 stones")
 
     # Exercise the Spawner's upgrade and robot assignment/removal controls.
