@@ -1993,8 +1993,9 @@ func _process_cave_rocks(delta):
                 bounded_rock["pos"].x = CAVE_END_X - ROCK_RADIUS
                 if bounded_rock["vel"].x > 0.0:
                     bounded_rock["vel"].x = -bounded_rock["vel"].x * CAVE_ROCK_RESTITUTION
-            if bounded_rock["pos"].y + ROCK_RADIUS > CAVE_FLOOR:
-                bounded_rock["pos"].y = CAVE_FLOOR - ROCK_RADIUS
+            var bounded_floor_y = _cave_floor_y(clamp(bounded_rock["pos"].x, CAVE_START_X, CAVE_END_X))
+            if bounded_rock["pos"].y + ROCK_RADIUS > bounded_floor_y:
+                bounded_rock["pos"].y = bounded_floor_y - ROCK_RADIUS
                 if bounded_rock["vel"].y > 0.0:
                     bounded_rock["vel"].y = -bounded_rock["vel"].y * CAVE_ROCK_RESTITUTION
             cave_rocks[rock_index] = bounded_rock
