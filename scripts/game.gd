@@ -24,8 +24,8 @@ const CAVE_START_X = 0.0
 const CAVE_END_X = 430.0
 const CAVE_ROOF_Y = 660.0
 const CAVE_FLOOR = 820.0
-const CAVE_MOUTH_TOP_Y = SURFACE_Y
-const CAVE_MOUTH_BOTTOM_Y = SURFACE_Y + 60.0
+const CAVE_MOUTH_TOP_Y = 478.0
+const CAVE_MOUTH_BOTTOM_Y = 674.0
 const GRAVITY = 820.0
 const ROCK_RADIUS = 9.0
 const ROBOT_CAVE_DROP_TARGET = Vector2(132.0, SURFACE_Y - 25.0)
@@ -156,6 +156,7 @@ var spawner_site_button
 var spawner_build_confirmation
 var last_delta = 0.0
 var cave_roof_points = []
+var cave_floor_points = []
 var camera_x = 0.0
 var camera_dragging = false
 var touch_start_position = Vector2.ZERO
@@ -180,6 +181,15 @@ func _ready():
         Vector2(247, 653), Vector2(270, 650), Vector2(294, 654),
         Vector2(319, 650), Vector2(345, 655), Vector2(373, 651),
         Vector2(402, 657), Vector2(CAVE_END_X, 654)
+    ]
+    cave_floor_points = [
+        Vector2(0, 674), Vector2(7, 690), Vector2(17, 722),
+        Vector2(30, 750), Vector2(44, 774), Vector2(60, 794),
+        Vector2(78, 807), Vector2(98, 819), Vector2(120, 814),
+        Vector2(145, 823), Vector2(171, 817), Vector2(199, 824),
+        Vector2(228, 816), Vector2(257, 824), Vector2(286, 815),
+        Vector2(315, 822), Vector2(344, 815), Vector2(372, 822),
+        Vector2(400, 816), Vector2(CAVE_END_X, 820)
     ]
     save_loaded = _load_game()
     if not save_loaded:
@@ -1896,9 +1906,11 @@ func _process_cave_rocks(delta):
                     var roof_tangent = Vector2(roof_inward.y, -roof_inward.x)
                     rock["vel"] -= roof_tangent * rock["vel"].dot(roof_tangent) * (1.0 - CAVE_ROCK_FRICTION) * 0.35
 
-            # Flat cave floor: damp vertical impact and strongly resist sliding.
-            if rock["pos"].y + ROCK_RADIUS > CAVE_FLOOR:
-                rock["pos"].y = CAVE_FLOOR - ROCK_RADIUS
+            # Follow the visible lower rock wall from the mouth into the chamber.
+            var floor_x = clamp(rock["pos"].x, CAVE_START_X, CAVE_END_X)
+            var floor_y = _cave_floor_y(floor_x)
+            if rock["pos"].y + ROCK_RADIUS > floor_y:
+                rock["pos"].y = floor_y - ROCK_RADIUS
                 if abs(rock["vel"].y) > 22.0:
                     rock["vel"].y = -rock["vel"].y * CAVE_ROCK_RESTITUTION
                 else:
@@ -1991,6 +2003,15 @@ func _process_cave_rocks(delta):
         var rock = cave_rocks[i]
         rock["vel"].x *= pow(CAVE_ROCK_FRICTION, delta * 8.0)
         cave_rocks[i] = rock
+
+func _cave_floor_y(x):
+    for i in range(cave_floor_points.size() - 1):
+        var a = cave_floor_points[i]
+        var b = cave_floor_points[i + 1]
+        if x >= a.x and x <= b.x:
+            var t = (x - a.x) / max(b.x - a.x, 0.001)
+            return lerp(a.y, b.y, t)
+    return CAVE_FLOOR
 
 func _cave_roof_y(x):
     # Match the visible cave ceiling polyline and interpolate between its control points.
@@ -2152,7 +2173,8 @@ func _crossed_cave_gate(previous_pos, current_pos):
         return false
     var t = clamp((CAVE_START_X - previous_pos.x) / dx, 0.0, 1.0)
     var crossing_y = lerp(previous_pos.y, current_pos.y, t)
-    return crossing_y >= CAVE_MOUTH_TOP_Y and crossing_y <= CAVE_MOUTH_BOTTOM_Y
+    # The accepted gate is the actual dark aperture visible at the left edge.
+    return crossing_y >= CAVE_MOUTH_TOP_Y and crossing_y <= _cave_floor_y(0.0)
 
 func _draw():
     # Storybook-style outdoor world: layered blue sky, distant hills and soft clouds.
