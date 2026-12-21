@@ -31,6 +31,9 @@ const ROCK_RADIUS = 9.0
 const ROBOT_CAVE_DROP_TARGET = Vector2(132.0, SURFACE_Y - 25.0)
 const ROBOT_THROW_VELOCITY = Vector2(-240.0, -40.0)
 const STARTING_CURRENCY = 20
+const SAVE_FILE_PATH = "user://zekacity_save.json"
+const SAVE_VERSION = 1
+const AUTOSAVE_INTERVAL = 3.0
 const STARTING_GROUND_ROCKS = 15
 const SPAWNER_BUILD_COST = 10
 const SPAWNER_ROBOT_CAPACITY = 5
@@ -158,6 +161,8 @@ var camera_dragging = false
 var touch_start_position = Vector2.ZERO
 var camera_last_x = 0.0
 var bottom_navigation_buttons = []
+var autosave_elapsed = 0.0
+var save_loaded = false
 
 func _ready():
     randomize()
@@ -176,7 +181,9 @@ func _ready():
         Vector2(319, 650), Vector2(345, 655), Vector2(373, 651),
         Vector2(402, 657), Vector2(CAVE_END_X, 654)
     ]
-    _make_starting_rocks()
+    save_loaded = _load_game()
+    if not save_loaded:
+        _make_starting_rocks()
     _make_ui()
     _setup_spawner_site_button()
     _setup_bulldozer_audio()
@@ -1329,6 +1336,10 @@ func _any_panel_open():
     return shop_panel.visible or premium_shop_panel.visible or build_panel.visible or upgrade_panel.visible or prestige_panel.visible or robot_upgrade_panel.visible
 
 func _process(delta):
+    autosave_elapsed += delta
+    if autosave_elapsed >= AUTOSAVE_INTERVAL:
+        autosave_elapsed = 0.0
+        _save_game()
     var step = min(delta, 0.04)
     _process_spawner(step)
     _process_spawner_rocks(step)
@@ -1342,6 +1353,127 @@ func _process(delta):
     _update_bulldozer_audio()
     _refresh_ui()
     update()
+
+func _notification(what):
+    if what == NOTIFICATION_WM_FOCUS_OUT or what == NOTIFICATION_PREDELETE:
+        _save_game()
+
+func _exit_tree():
+    _save_game()
+
+func _encode_save_value(value):
+    if typeof(value) == TYPE_VECTOR2:
+        return {"__zekacity_type": "Vector2", "x": value.x, "y": value.y}
+    if typeof(value) == TYPE_ARRAY:
+        var encoded_array = []
+        for item in value:
+            encoded_array.append(_encode_save_value(item))
+        return encoded_array
+    if typeof(value) == TYPE_DICTIONARY:
+        var encoded_dictionary = {}
+        for key in value.keys():
+            encoded_dictionary[str(key)] = _encode_save_value(value[key])
+        return encoded_dictionary
+    return value
+
+func _decode_save_value(value):
+    if typeof(value) == TYPE_ARRAY:
+        var decoded_array = []
+        for item in value:
+            decoded_array.append(_decode_save_value(item))
+        return decoded_array
+    if typeof(value) == TYPE_DICTIONARY:
+        if value.get("__zekacity_type", "") == "Vector2":
+            return Vector2(float(value.get("x", 0.0)), float(value.get("y", 0.0)))
+        var decoded_dictionary = {}
+        for key in value.keys():
+            decoded_dictionary[key] = _decode_save_value(value[key])
+        return decoded_dictionary
+    return value
+
+func _save_game():
+    var data = {
+        "version": SAVE_VERSION,
+        "currency_stone": currency_stone,
+        "zeka_coins": zeka_coins,
+        "ground_rocks": ground_rocks,
+        "flying_rocks": flying_rocks,
+        "spawner_falling_rocks": spawner_falling_rocks,
+        "cave_rocks": cave_rocks,
+        "robots": robots,
+        "bulldozer_active": bulldozer_active,
+        "bulldozer_x": bulldozer_x,
+        "bulldozer_timer": bulldozer_timer,
+        "spawner_built": spawner_built,
+        "spawner_position": spawner_position,
+        "spawner_timer": spawner_timer,
+        "spawner_upgrade_level": spawner_upgrade_level,
+        "spawner_assigned_robots": spawner_assigned_robots,
+        "total_delivered": total_delivered,
+        "capacity": capacity,
+        "robot_speed_upgrade_level": robot_speed_upgrade_level,
+        "robot_rock_value_upgrade_level": robot_rock_value_upgrade_level,
+        "robot_rest_upgrade_level": robot_rest_upgrade_level,
+        "robot_capacity_upgrade_level": robot_capacity_upgrade_level,
+        "prestige_count": prestige_count
+    }
+    var file = File.new()
+    var error = file.open(SAVE_FILE_PATH, File.WRITE)
+    if error != OK:
+        push_warning("ZekaCity autosave could not open save file: %s" % error)
+        return false
+    file.store_string(JSON.print(_encode_save_value(data)))
+    file.close()
+    return true
+
+func _load_game():
+    var file = File.new()
+    if not file.file_exists(SAVE_FILE_PATH):
+        return false
+    if file.open(SAVE_FILE_PATH, File.READ) != OK:
+        return false
+    var parsed = JSON.parse(file.get_as_text())
+    file.close()
+    if parsed.error != OK or typeof(parsed.result) != TYPE_DICTIONARY:
+        push_warning("ZekaCity save is invalid; starting a new game.")
+        return false
+    var data = parsed.result
+    if int(data.get("version", 0)) != SAVE_VERSION:
+        push_warning("ZekaCity save version is unsupported; starting a new game.")
+        return false
+    data = _decode_save_value(data)
+    currency_stone = float(data.get("currency_stone", STARTING_CURRENCY))
+    zeka_coins = int(data.get("zeka_coins", 0))
+    ground_rocks = data.get("ground_rocks", [])
+    flying_rocks = data.get("flying_rocks", [])
+    spawner_falling_rocks = data.get("spawner_falling_rocks", [])
+    cave_rocks = data.get("cave_rocks", [])
+    robots = data.get("robots", [])
+    bulldozer_active = bool(data.get("bulldozer_active", false))
+    bulldozer_x = float(data.get("bulldozer_x", 38.0))
+    bulldozer_timer = float(data.get("bulldozer_timer", BULLDOZER_INTERVAL_SECONDS))
+    spawner_built = bool(data.get("spawner_built", false))
+    spawner_position = data.get("spawner_position", Vector2(570.0, 420.0))
+    spawner_timer = float(data.get("spawner_timer", 0.0))
+    spawner_upgrade_level = int(data.get("spawner_upgrade_level", 0))
+    spawner_assigned_robots = int(data.get("spawner_assigned_robots", 0))
+    total_delivered = int(data.get("total_delivered", 0))
+    capacity = int(data.get("capacity", STARTING_ROBOT_CAPACITY))
+    robot_speed_upgrade_level = int(data.get("robot_speed_upgrade_level", 0))
+    robot_rock_value_upgrade_level = int(data.get("robot_rock_value_upgrade_level", 0))
+    robot_rest_upgrade_level = int(data.get("robot_rest_upgrade_level", 0))
+    robot_capacity_upgrade_level = int(data.get("robot_capacity_upgrade_level", 0))
+    prestige_count = int(data.get("prestige_count", 0))
+    for i in range(ground_rocks.size()):
+        ground_rocks[i]["reserved_by"] = -1
+    for i in range(robots.size()):
+        var bot = robots[i]
+        if bot.get("state", "") == "to_rock":
+            var target_index = int(bot.get("target", -1))
+            if target_index >= 0 and target_index < ground_rocks.size():
+                ground_rocks[target_index]["reserved_by"] = i
+        robots[i] = bot
+    return true
 
 func _setup_bulldozer_audio():
     var generator = AudioStreamGenerator.new()
