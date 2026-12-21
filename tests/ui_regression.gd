@@ -290,8 +290,10 @@ func _test_cave_geometry_and_lighting(game):
     _expect(is_equal_approx(game.CAVE_MOUTH_TOP_Y, game.SURFACE_Y) and is_equal_approx(game.CAVE_MOUTH_BOTTOM_Y, game.SURFACE_Y + 60.0),
         "cave mouth must open exactly at the ground surface")
     var cave_source = game.get_script().source_code
-    _expect(cave_source.find("Vector2(61, 529)") >= 0 and cave_source.find("Vector2(198, 658)") >= 0,
-        "sloped entrance tunnel must visually connect the surface mouth to the underground chamber")
+    _expect(cave_source.find("Vector2(9, 510)") >= 0 and cave_source.find("Vector2(198, 658)") >= 0,
+        "steep entrance shaft must curve naturally into the underground chamber")
+    _expect(game._cave_roof_y(12.0) > game._cave_roof_y(0.0) + 25.0,
+        "cave entrance must descend steeply near the left edge before curving into the chamber")
     _expect(game.ROBOT_CAVE_DROP_TARGET.x > 0.0 and game.ROBOT_CAVE_DROP_TARGET.x < game.CAVE_END_X,
         "robot must throw from inside the cave chamber")
     # Only a right-to-left world crossing through the small vertical mouth is accepted.
