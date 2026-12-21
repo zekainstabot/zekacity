@@ -46,9 +46,14 @@ func _run():
     _test_button_affordability_visual_states(game)
     _test_bottom_navigation_appearance(game)
     _test_resource_hud_labels(game)
+    _test_save_restore(game)
 
     game.queue_free()
     yield(self, "idle_frame")
+    var save_file = File.new()
+    if save_file.file_exists(game.SAVE_FILE_PATH):
+        var save_dir = Directory.new()
+        save_dir.remove(game.SAVE_FILE_PATH)
 
     if failures > 0:
         push_error("UI_REGRESSION_TESTS_FAILED count=%d" % failures)
@@ -101,6 +106,54 @@ func _test_bottom_navigation_appearance(game):
             _expect(normal_style.bg_color.r > 0.78 and normal_style.bg_color.g > 0.70 and normal_style.bg_color.b > 0.55,
                 "bottom navigation button %s must use a cream background" % expected_labels[i])
     _expect(buttons[4].disabled, "the fifth bottom navigation button must remain locked")
+
+func _test_save_restore(game):
+    game.currency_stone = 987.5
+    game.zeka_coins = 64
+    game.spawner_built = true
+    game.spawner_upgrade_level = 3
+    game.robot_speed_upgrade_level = 4
+    game.robot_rock_value_upgrade_level = 5
+    game.robot_rest_upgrade_level = 6
+    game.robot_capacity_upgrade_level = 2
+    game.capacity = 9
+    game.total_delivered = 4321
+    game.prestige_count = 2
+    game.spawner_position = Vector2(612.0, 418.0)
+    game.robots = [{
+        "pos": Vector2(123.0, 456.0),
+        "state": "idle",
+        "target": -1,
+        "carried": false,
+        "wait": 1.25,
+        "resting": true,
+        "facing": -1.0
+    }]
+    game.ground_rocks = [{
+        "pos": Vector2(222.0, 333.0),
+        "vel": Vector2(4.0, -2.0),
+        "radius": 9.0,
+        "reserved_by": -1
+    }]
+    _expect(game._save_game(), "autosave must write the local save file")
+    game.currency_stone = 1.0
+    game.zeka_coins = 0
+    game.spawner_built = false
+    game.robots.clear()
+    game.ground_rocks.clear()
+    _expect(game._load_game(), "saved game must load successfully")
+    _expect(is_equal_approx(game.currency_stone, 987.5), "save must restore stone currency")
+    _expect(game.zeka_coins == 64, "save must restore Zeka Coins")
+    _expect(game.spawner_built and game.spawner_upgrade_level == 3, "save must restore the Spawner and its upgrades")
+    _expect(game.robot_speed_upgrade_level == 4 and game.robot_rock_value_upgrade_level == 5 and game.robot_rest_upgrade_level == 6,
+        "save must restore all shared robot upgrades")
+    _expect(game.robot_capacity_upgrade_level == 2 and game.capacity == 9, "save must restore robot capacity progression")
+    _expect(game.total_delivered == 4321 and game.prestige_count == 2, "save must restore delivery and Prestige progress")
+    _expect(game.spawner_position == Vector2(612.0, 418.0), "save must restore the building position")
+    _expect(game.robots.size() == 1 and game.robots[0]["pos"] == Vector2(123.0, 456.0),
+        "save must restore robot state and Vector2 position")
+    _expect(game.ground_rocks.size() == 1 and game.ground_rocks[0]["pos"] == Vector2(222.0, 333.0),
+        "save must restore loose rocks and Vector2 position")
 
 func _test_resource_hud_labels(game):
     game.currency_stone = 123.0
