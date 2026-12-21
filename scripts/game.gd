@@ -874,8 +874,9 @@ func _request_build_spawner():
     if currency_stone < SPAWNER_BUILD_COST:
         hint_label.text = "You need %d more stones to build the Stone Spawner." % (SPAWNER_BUILD_COST - currency_stone)
         return
-    spawner_build_confirmation.dialog_text = "Build the Stone Spawner here for %d stones?" % SPAWNER_BUILD_COST
-    spawner_build_confirmation.popup_centered(Vector2(420, 190))
+    # A single tap on BUILD should construct the building and charge its
+    # displayed price immediately; avoid a second confirmation step on mobile.
+    _build_spawner()
 
 func _open_upgrade():
     _close_panels()
