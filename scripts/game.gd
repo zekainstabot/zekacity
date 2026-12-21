@@ -161,6 +161,10 @@ var camera_dragging = false
 var touch_start_position = Vector2.ZERO
 var camera_last_x = 0.0
 var bottom_navigation_buttons = []
+const SAVE_PATH = "user://zeka_city_save.json"
+const AUTOSAVE_INTERVAL = 5.0
+var autosave_timer = AUTOSAVE_INTERVAL
+var save_loaded = false
 var autosave_elapsed = 0.0
 var save_loaded = false
 
@@ -183,12 +187,121 @@ func _ready():
     ]
     save_loaded = _load_game()
     if not save_loaded:
+        save_loaded = _load_game_state()
+    if not save_loaded:
         _make_starting_rocks()
     _make_ui()
     _setup_spawner_site_button()
     _setup_bulldozer_audio()
     set_process(true)
     set_process_input(true)
+    _refresh_ui()
+
+func _notification(what):
+    if what == NOTIFICATION_WM_FOCUS_OUT or what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_WM_QUIT_REQUEST:
+        _save_game_state()
+
+func _exit_tree():
+    _save_game_state()
+
+func _encode_save_value(value):
+    if typeof(value) == TYPE_VECTOR2:
+        return {"__zeka_type": "Vector2", "x": value.x, "y": value.y}
+    if typeof(value) == TYPE_ARRAY:
+        var encoded_array = []
+        for item in value:
+            encoded_array.append(_encode_save_value(item))
+        return encoded_array
+    if typeof(value) == TYPE_DICTIONARY:
+        var encoded_dictionary = {}
+        for key in value.keys():
+            encoded_dictionary[str(key)] = _encode_save_value(value[key])
+        return encoded_dictionary
+    return value
+
+func _decode_save_value(value):
+    if typeof(value) == TYPE_DICTIONARY:
+        if value.get("__zeka_type", "") == "Vector2":
+            return Vector2(float(value.get("x", 0.0)), float(value.get("y", 0.0)))
+        var decoded_dictionary = {}
+        for key in value.keys():
+            decoded_dictionary[key] = _decode_save_value(value[key])
+        return decoded_dictionary
+    if typeof(value) == TYPE_ARRAY:
+        var decoded_array = []
+        for item in value:
+            decoded_array.append(_decode_save_value(item))
+        return decoded_array
+    return value
+
+func _save_game_state(path = SAVE_PATH):
+    var state = {
+        "version": 1,
+        "currency_stone": currency_stone,
+        "zeka_coins": zeka_coins,
+        "ground_rocks": ground_rocks,
+        "flying_rocks": flying_rocks,
+        "spawner_falling_rocks": spawner_falling_rocks,
+        "cave_rocks": cave_rocks,
+        "robots": robots,
+        "spawner_built": spawner_built,
+        "spawner_position": spawner_position,
+        "spawner_timer": spawner_timer,
+        "spawner_upgrade_level": spawner_upgrade_level,
+        "spawner_assigned_robots": spawner_assigned_robots,
+        "total_delivered": total_delivered,
+        "capacity": capacity,
+        "robot_speed_upgrade_level": robot_speed_upgrade_level,
+        "robot_rock_value_upgrade_level": robot_rock_value_upgrade_level,
+        "robot_rest_upgrade_level": robot_rest_upgrade_level,
+        "robot_capacity_upgrade_level": robot_capacity_upgrade_level,
+        "prestige_count": prestige_count,
+        "bulldozer_active": bulldozer_active,
+        "bulldozer_x": bulldozer_x,
+        "bulldozer_timer": bulldozer_timer,
+        "bulldozer_animation_time": bulldozer_animation_time,
+        "camera_x": camera_x
+    }
+    var file = File.new()
+    var error = file.open(path, File.WRITE)
+    if error != OK:
+        push_warning("ZekaCity autosave could not open save file: %s" % path)
+        return false
+    file.store_string(JSON.print(_encode_save_value(state)))
+    file.close()
+    autosave_timer = AUTOSAVE_INTERVAL
+    return true
+
+func _load_game_state(path = SAVE_PATH):
+    var file = File.new()
+    if not file.file_exists(path):
+        return false
+    if file.open(path, File.READ) != OK:
+        return false
+    var parsed = JSON.parse(file.get_as_text())
+    file.close()
+    if parsed.error != OK or typeof(parsed.result) != TYPE_DICTIONARY:
+        push_warning("ZekaCity save file is invalid; starting a new game.")
+        return false
+    var state = parsed.result
+    if int(state.get("version", 0)) != 1:
+        push_warning("ZekaCity save version is not supported; starting a new game.")
+        return false
+    var fields = ["currency_stone", "zeka_coins", "ground_rocks", "flying_rocks", "spawner_falling_rocks", "cave_rocks", "robots", "spawner_built", "spawner_position", "spawner_timer", "spawner_upgrade_level", "spawner_assigned_robots", "total_delivered", "capacity", "robot_speed_upgrade_level", "robot_rock_value_upgrade_level", "robot_rest_upgrade_level", "robot_capacity_upgrade_level", "prestige_count", "bulldozer_active", "bulldozer_x", "bulldozer_timer", "bulldozer_animation_time", "camera_x"]
+    for field in fields:
+        if state.has(field):
+            set(field, _decode_save_value(state[field]))
+    build_mode = false
+    held_button = ""
+    camera_dragging = false
+    var now = OS.get_ticks_msec() / 1000.0
+    for i in range(robots.size()):
+        var bot = robots[i]
+        bot["idle_since"] = now
+        robots[i] = bot
+    position.x = -camera_x
+    autosave_timer = AUTOSAVE_INTERVAL
+    return true
 
 func _setup_spawner_site_button():
     spawner_site_button = Button.new()
@@ -1351,6 +1464,9 @@ func _process(delta):
     _process_cave_rocks(step)
     _process_bulldozer(step)
     _update_bulldozer_audio()
+    autosave_timer -= step
+    if autosave_timer <= 0.0:
+        _save_game_state()
     _refresh_ui()
     update()
 
