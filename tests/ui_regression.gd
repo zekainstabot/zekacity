@@ -52,9 +52,9 @@ func _run():
     game.queue_free()
     yield(self, "idle_frame")
     var save_file = File.new()
-    if save_file.file_exists(game.SAVE_FILE_PATH):
+    if save_file.file_exists("user://zekacity_save.json"):
         var save_dir = Directory.new()
-        save_dir.remove(game.SAVE_FILE_PATH)
+        save_dir.remove("user://zekacity_save.json")
 
     if failures > 0:
         push_error("UI_REGRESSION_TESTS_FAILED count=%d" % failures)
