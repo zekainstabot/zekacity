@@ -46,6 +46,7 @@ func _run():
     _test_button_affordability_visual_states(game)
     _test_bottom_navigation_appearance(game)
     _test_resource_hud_labels(game)
+    _test_autosave_round_trip(game)
     _test_save_restore(game)
 
     game.queue_free()
@@ -811,3 +812,29 @@ func _test_button_affordability_visual_states(game):
     game.robot_capacity_upgrade_level = 0
     game.capacity = game.STARTING_ROBOT_CAPACITY
     game._refresh_ui()
+
+func _test_autosave_round_trip(game):
+    var test_path = "user://zeka_autosave_regression.json"
+    game.currency_stone = 321.5
+    game.zeka_coins = 77
+    game.spawner_built = true
+    game.spawner_position = Vector2(612.0, 418.0)
+    game.robots = [{"pos": Vector2(123.0, 456.0), "state": "to_shaft", "target": -1, "carried": true, "wait": 0.25, "resting": false, "idle_since": 0.0, "facing": -1.0}]
+    game.ground_rocks = [{"pos": Vector2(321.0, 465.0), "radius": game.ROCK_RADIUS, "vel": Vector2(2.0, -3.0), "reserved_by": -1}]
+    _expect(game._save_game_state(test_path), "autosave must write a local save file")
+    game.currency_stone = 1.0
+    game.zeka_coins = 0
+    game.spawner_built = false
+    game.robots.clear()
+    game.ground_rocks.clear()
+    _expect(game._load_game_state(test_path), "autosave must load a valid saved game")
+    _expect(is_equal_approx(game.currency_stone, 321.5) and game.zeka_coins == 77,
+        "autosave must restore both currencies")
+    _expect(game.spawner_built and game.spawner_position == Vector2(612.0, 418.0),
+        "autosave must restore the built spawner and its position")
+    _expect(game.robots.size() == 1 and game.robots[0]["pos"] == Vector2(123.0, 456.0),
+        "autosave must preserve robot state and Vector2 position")
+    _expect(game.ground_rocks.size() == 1 and game.ground_rocks[0]["vel"] == Vector2(2.0, -3.0),
+        "autosave must preserve loose-rock physics state")
+    var directory = Directory.new()
+    directory.remove(test_path)
