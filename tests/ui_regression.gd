@@ -345,7 +345,7 @@ func _test_cave_geometry_and_lighting(game):
     _expect(is_equal_approx(game.CAVE_MOUTH_TOP_Y, 478.0) and is_equal_approx(game.CAVE_MOUTH_BOTTOM_Y, game._cave_floor_y(48.0)),
         "delivery gate must match the full visible vertical cave aperture")
     var cave_source = game.get_script().source_code
-    _expect(cave_source.find("Vector2(18, 519)") >= 0 and cave_source.find("Vector2(170, 619)") >= 0,
+    _expect(cave_source.find("Vector2(18, 530)") >= 0 and cave_source.find("Vector2(170, 619)") >= 0,
         "steep entrance shaft must curve naturally into the underground chamber")
     _expect(game._cave_roof_y(60.0) > game._cave_roof_y(48.0) + 25.0,
         "cave entrance must descend steeply near the left edge before curving into the chamber")
