@@ -201,7 +201,7 @@ func _ready():
 
 func _setup_spawner_site_button():
     spawner_site_button = Button.new()
-    spawner_site_button.text = "BUILD\n%d STONES" % SPAWNER_BUILD_COST
+    spawner_site_button.text = "🔨\n%d 🪨" % SPAWNER_BUILD_COST
     spawner_site_button.rect_position = spawner_position + Vector2(-66.0, -26.0)
     spawner_site_button.rect_size = Vector2(132.0, 52.0)
     spawner_site_button.align = Button.ALIGN_CENTER
@@ -229,7 +229,8 @@ func _setup_spawner_site_button():
     spawner_site_button.add_stylebox_override("focus", normal_style)
     add_child(spawner_site_button)
     spawner_site_button.connect("pressed", self, "_request_build_spawner")
-    spawner_site_button.visible = false
+    spawner_site_button.visible = true
+    spawner_site_button.disabled = false
     spawner_build_confirmation = ConfirmationDialog.new()
     spawner_build_confirmation.window_title = "Confirm Construction"
     spawner_build_confirmation.dialog_text = "Build the Stone Spawner here for %d stones?" % SPAWNER_BUILD_COST
@@ -318,6 +319,7 @@ func _make_ui():
     root.add_child(hint_label)
 
     spawner_entry_button = _make_button(root, "⛏ Stone Spawner", Rect2(360, 126, 340, 62), "_enter_build_mode")
+    spawner_entry_button.visible = false
 
     var bottom = Control.new()
     bottom.rect_position = Vector2(0, 1158)
@@ -876,15 +878,19 @@ func _open_robot_shop():
     _refresh_ui()
 
 func _enter_build_mode():
-    # There is one predefined construction site, so the main BUILD button
-    # performs the construction directly instead of requiring a second tap.
+    # Build is a placement mode. Individual site buttons handle construction.
     _close_panels()
-    build_mode = false
-    if is_instance_valid(spawner_site_button):
-        spawner_site_button.visible = false
-    _request_build_spawner()
+    build_mode = not build_mode
+    if build_mode:
+        hint_label.text = "Build mode: tap a construction site to build."
+    else:
+        hint_label.text = "Build mode closed."
+    _refresh_ui()
 
 func _request_build_spawner():
+    if not build_mode:
+        hint_label.text = "Select Build at the bottom before constructing."
+        return
     if spawner_built:
         hint_label.text = "The Stone Spawner has already been built at its designated location."
         return
@@ -894,8 +900,7 @@ func _request_build_spawner():
     if currency_stone < SPAWNER_BUILD_COST:
         hint_label.text = "You need %d more stones to build the Stone Spawner." % (SPAWNER_BUILD_COST - currency_stone)
         return
-    # A single tap on BUILD should construct the building and charge its
-    # displayed price immediately; avoid a second confirmation step on mobile.
+    # The site button constructs immediately after affordability is checked.
     _build_spawner()
 
 func _open_upgrade():
@@ -1087,6 +1092,9 @@ func _upgrade_robot_capacity():
     _refresh_ui()
 
 func _build_spawner():
+    if not build_mode:
+        hint_label.text = "Select Build at the bottom before constructing."
+        return
     if spawner_built:
         hint_label.text = "The Stone Spawner has already been built."
         return
