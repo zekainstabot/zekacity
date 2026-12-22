@@ -2255,9 +2255,9 @@ func _draw():
     # The silhouette is deliberately asymmetrical: a broken grass lip, a sloping
     # passage, then a wider irregular cavern. Visual only; collision bounds stay fixed.
     var cave_outline = PoolVector2Array([
-        Vector2(0, 478), Vector2(5, 478), Vector2(11, 488),
-        Vector2(18, 507), Vector2(28, 529), Vector2(42, 550),
-        Vector2(60, 570), Vector2(82, 588), Vector2(108, 602),
+        Vector2(0, 478), Vector2(5, 480), Vector2(11, 496),
+        Vector2(18, 519), Vector2(28, 542), Vector2(42, 562),
+        Vector2(60, 578), Vector2(82, 592), Vector2(108, 604),
         Vector2(138, 612), Vector2(170, 619), Vector2(205, 622),
         Vector2(240, 620), Vector2(270, 614), Vector2(300, 610),
         Vector2(330, 613), Vector2(360, 609), Vector2(395, 614),
