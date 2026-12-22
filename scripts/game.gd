@@ -1288,7 +1288,15 @@ func _refresh_ui():
     if is_instance_valid(prestige_panel) and prestige_panel.visible:
         _refresh_prestige_panel()
     if is_instance_valid(spawner_site_button):
-        _set_button_enabled(spawner_site_button, not spawner_built and prestige_count >= SPAWNER_prestige_REQUIREMENT and currency_stone >= SPAWNER_BUILD_COST)
+        # Keep the site tappable so an insufficient balance can show a clear hint.
+        # It is visually active only while Build mode is selected and affordable.
+        var can_construct_spawner = build_mode and not spawner_built and prestige_count >= SPAWNER_prestige_REQUIREMENT and currency_stone >= SPAWNER_BUILD_COST
+        spawner_site_button.disabled = false
+        spawner_site_button.modulate = Color(1.0, 1.0, 1.0, 1.0) if can_construct_spawner else Color(0.52, 0.54, 0.56, 1.0)
+        spawner_site_button.text = "🔨\\n%d 🪨" % SPAWNER_BUILD_COST
+        spawner_site_button.visible = not spawner_built
+    if is_instance_valid(build_button):
+        build_button.modulate = Color(1.0, 0.86, 0.56, 1.0) if build_mode else Color(1.0, 1.0, 1.0, 1.0)
     if is_instance_valid(spawner_entry_button):
         # The building is represented only by its fixed map location, not a duplicate top button.
         spawner_entry_button.visible = false
