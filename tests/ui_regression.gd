@@ -596,15 +596,21 @@ func _test_panel_navigation(game):
     _expect(game.shop_panel.visible, "robot workshop world tap must open Buy Robots panel")
     game._close_panels()
 
+    game.currency_stone = 20.0
+    game.spawner_built = false
+    var build_balance_before = game.currency_stone
     game.build_button.emit_signal("pressed")
-    _expect(game.build_mode, "Build navigation must enter world construction mode")
     _expect(not game.build_panel.visible, "Build navigation must not open a Build panel")
-    _expect(game.spawner_site_button.visible,
-        "Build mode must reveal the designated construction site on the world")
+    _expect(game.spawner_built, "one tap on the main BUILD button must construct the predefined Stone Spawner")
+    _expect(is_equal_approx(game.currency_stone, build_balance_before - game.SPAWNER_BUILD_COST),
+        "main BUILD action must deduct exactly the displayed 10-stone cost")
+    _expect(not game.spawner_site_button.visible,
+        "the construction-site button must disappear after direct construction")
     _expect(not game.shop_panel.visible and not game.premium_shop_panel.visible,
-        "entering Build mode must leave the main world visible")
-    game.build_mode = false
-    game.spawner_site_button.visible = false
+        "Build action must leave the main world visible")
+    game.spawner_built = false
+    game.currency_stone = build_balance_before
+    game._refresh_ui()
 
     game.total_delivered = game._level_cap_for_prestige(game.prestige_count)
     game._refresh_ui()
