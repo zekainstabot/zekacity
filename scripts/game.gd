@@ -174,7 +174,7 @@ func _ready():
     # This prevents cave stones from passing through the soil above the tunnel.
     cave_roof_points = [
         Vector2(48, 478), Vector2(52, 481), Vector2(58, 491),
-        Vector2(66, 508), Vector2(77, 528), Vector2(91, 548),
+        Vector2(60, 512), Vector2(66, 530), Vector2(77, 544), Vector2(91, 548),
         Vector2(110, 568), Vector2(132, 586), Vector2(157, 600),
         Vector2(185, 610), Vector2(215, 616), Vector2(245, 619),
         Vector2(275, 615), Vector2(305, 610), Vector2(335, 613),
@@ -2259,8 +2259,8 @@ func _draw():
     # The silhouette is deliberately asymmetrical: a broken grass lip, a sloping
     # passage, then a wider irregular cavern. Visual only; collision bounds stay fixed.
     var cave_outline = PoolVector2Array([
-        Vector2(0, 478), Vector2(5, 480), Vector2(11, 496),
-        Vector2(18, 519), Vector2(28, 542), Vector2(42, 562),
+        Vector2(0, 478), Vector2(5, 480), Vector2(12, 512),
+        Vector2(18, 530), Vector2(28, 548), Vector2(42, 566),
         Vector2(60, 578), Vector2(82, 592), Vector2(108, 604),
         Vector2(138, 612), Vector2(170, 619), Vector2(205, 622),
         Vector2(240, 620), Vector2(270, 614), Vector2(300, 610),
