@@ -114,9 +114,11 @@ func _test_spawner_worker_lifecycle():
     game._assign_spawner_robot()
     _expect(game.spawner_assigned_robots == 0, "worker cannot be assigned before spawner construction")
 
+    game.build_mode = true
     game._build_spawner()
-    _expect(game.spawner_built, "spawner construction succeeds with enough stone")
+    _expect(game.spawner_built, "spawner construction succeeds with enough stone while Build mode is selected")
     var balance_after_build = game.currency_stone
+    game.build_mode = true
     game._build_spawner()
     _near(game.currency_stone, balance_after_build, 0.0001, "duplicate spawner construction is not charged")
     game.zeka_coins = 1000
