@@ -334,8 +334,8 @@ func _test_cave_geometry_and_lighting(game):
         "robot body must have clear color contrast against the soil")
     _expect(game.CAVE_ROOF_Y < game.CAVE_FLOOR and game.CAVE_FLOOR < game.WORLD_H,
         "cave floor must remain inside the underground world")
-    _expect(game.CAVE_START_X == 0.0,
-        "cave mouth must begin exactly at the left edge of the game world")
+    _expect(game.CAVE_START_X == 48.0,
+        "cave mouth must keep a visible 48px gap from the phone edge")
     _expect(game.CAVE_END_X == 478.0,
         "cave chamber must extend about six finger widths")
     _expect(game.CAVE_MOUTH_BOTTOM_Y - game.CAVE_MOUTH_TOP_Y == 196.0,
