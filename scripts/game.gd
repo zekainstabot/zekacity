@@ -2175,7 +2175,7 @@ func _crossed_cave_gate(previous_pos, current_pos):
     var t = clamp((CAVE_START_X - previous_pos.x) / dx, 0.0, 1.0)
     var crossing_y = lerp(previous_pos.y, current_pos.y, t)
     # The accepted gate is the actual dark aperture visible at the left edge.
-    return crossing_y >= CAVE_MOUTH_TOP_Y and crossing_y <= _cave_floor_y(0.0)
+    return crossing_y >= CAVE_MOUTH_TOP_Y and crossing_y <= _cave_floor_y(CAVE_START_X)
 
 func _draw():
     # Storybook-style outdoor world: layered blue sky, distant hills and soft clouds.
