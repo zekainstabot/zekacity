@@ -125,7 +125,7 @@ func _run():
 
     # A rock crossing the horizontal cave gate is delivered exactly once and paid.
     game.flying_rocks = [{
-        "pos": Vector2(12, 510),
+        "pos": Vector2(60.0, 510.0),
         "vel": Vector2(-1000, 0),
         "radius": game.ROCK_RADIUS,
         "accepted": false,
