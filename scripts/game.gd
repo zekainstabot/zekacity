@@ -874,13 +874,13 @@ func _open_robot_shop():
     _refresh_ui()
 
 func _enter_build_mode():
-    # Build is a world interaction mode, not a menu or panel.
+    # There is one predefined construction site, so the main BUILD button
+    # performs the construction directly instead of requiring a second tap.
     _close_panels()
-    build_mode = true
+    build_mode = false
     if is_instance_valid(spawner_site_button):
-        spawner_site_button.visible = not spawner_built
-    hint_label.text = ""
-    _refresh_ui()
+        spawner_site_button.visible = false
+    _request_build_spawner()
 
 func _request_build_spawner():
     if spawner_built:
