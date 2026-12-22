@@ -492,15 +492,29 @@ func _test_spawner_ground_button_confirmation(game):
         "stone spawner site must use a real ground button")
     if site_button == null or not is_instance_valid(site_button):
         return
-    _expect(site_button.text.begins_with("BUILD") and site_button.text.find("%d STONES" % game.SPAWNER_BUILD_COST) >= 0,
-        "ground button must clearly display the construction price")
+    _expect(site_button.text.find("🔨") >= 0 and site_button.text.find("%d 🪨" % game.SPAWNER_BUILD_COST) >= 0,
+        "ground button must display the hammer icon and 10-stone construction price")
     _expect(site_button.rect_size.x < 150.0 and site_button.rect_size.y < 65.0,
         "ground construction button must not be a large rectangular building placeholder")
     var starting_currency = game.currency_stone
     game.spawner_built = false
+    game.build_mode = false
+    game._request_build_spawner()
+    _expect(not game.spawner_built,
+        "construction site must not work while Build mode is off")
+    game.build_mode = true
+    game.currency_stone = game.SPAWNER_BUILD_COST - 1
+    game._refresh_ui()
+    _expect(site_button.modulate == Color(0.52, 0.54, 0.56, 1.0),
+        "construction site must be gray when the player cannot afford it")
+    game._request_build_spawner()
+    _expect(not game.spawner_built and game.hint_label.text.find("need") >= 0,
+        "insufficient stones must show a clear warning and block construction")
+    game.currency_stone = starting_currency
+    game._refresh_ui()
     game._request_build_spawner()
     _expect(game.spawner_built,
-        "one tap on the ground BUILD button must construct the Stone Spawner")
+        "tapping the ground construction button in Build mode with enough stones must build the Spawner")
     _expect(is_equal_approx(game.currency_stone, starting_currency - game.SPAWNER_BUILD_COST),
         "one-tap construction must deduct exactly 10 stones")
     _expect(not game.spawner_site_button.visible,
@@ -598,14 +612,20 @@ func _test_panel_navigation(game):
 
     game.currency_stone = 20.0
     game.spawner_built = false
+    game.build_mode = false
     var build_balance_before = game.currency_stone
     game.build_button.emit_signal("pressed")
     _expect(not game.build_panel.visible, "Build navigation must not open a Build panel")
-    _expect(game.spawner_built, "one tap on the main BUILD button must construct the predefined Stone Spawner")
+    _expect(game.build_mode, "main BUILD button must enter construction placement mode")
+    _expect(not game.spawner_built, "selecting Build alone must not construct the Spawner")
+    _expect(is_equal_approx(game.currency_stone, build_balance_before),
+        "selecting Build alone must not deduct stones")
+    game.spawner_site_button.emit_signal("pressed")
+    _expect(game.spawner_built, "tapping the construction site in Build mode must construct the Spawner")
     _expect(is_equal_approx(game.currency_stone, build_balance_before - game.SPAWNER_BUILD_COST),
-        "main BUILD action must deduct exactly the displayed 10-stone cost")
+        "construction site must deduct exactly the displayed 10-stone cost")
     _expect(not game.spawner_site_button.visible,
-        "the construction-site button must disappear after direct construction")
+        "the construction-site button must disappear after construction")
     _expect(not game.shop_panel.visible and not game.premium_shop_panel.visible,
         "Build action must leave the main world visible")
     game.spawner_built = false
@@ -678,11 +698,14 @@ func _test_primary_button_actions(game):
             "Premium offer must clearly report that checkout is not active")
     game._close_panels()
 
-    # One tap on the Build action must construct the Spawner and charge 10 stones.
+    # Build selects placement mode; the construction-site button performs construction.
     game.currency_stone = 100.0
     game.spawner_built = false
-    game.spawner_button.emit_signal("pressed")
-    _expect(game.spawner_built, "Build button must construct the Stone Spawner immediately")
+    game.build_mode = false
+    game.build_button.emit_signal("pressed")
+    _expect(game.build_mode and not game.spawner_built, "Build button must only select construction mode")
+    game.spawner_site_button.emit_signal("pressed")
+    _expect(game.spawner_built, "construction-site button must build the Stone Spawner in Build mode")
     _expect(is_equal_approx(game.currency_stone, 90.0), "building the Spawner must deduct exactly 10 stones")
 
     # Exercise the Spawner's upgrade and robot assignment/removal controls.
