@@ -392,7 +392,7 @@ func _test_rock_delivery_reward_popup(game):
     game.currency_stone = 10.0
     game.total_delivered = 0
     game.reward_popups.clear()
-    var start = Vector2(3.0, 510.0)
+    var start = Vector2(53.0, 510.0)
     game.flying_rocks = [{
         "pos": start,
         "vel": Vector2(-100.0, 0.0),
