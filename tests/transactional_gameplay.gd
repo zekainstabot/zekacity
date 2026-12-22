@@ -74,6 +74,7 @@ func _run():
     # Spawner construction, worker assignment cap, rate and worker return.
     game.currency_stone = 100.0
     game.spawner_built = false
+    game.build_mode = true
     game._build_spawner()
     _expect(game.spawner_built, "spawner can be built once")
     _near(game.currency_stone, 90.0, 0.0001, "spawner construction debit")
