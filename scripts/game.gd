@@ -1348,6 +1348,13 @@ func _input(event):
 
 func _handle_world_tap(screen_position):
     var world_point = Vector2(screen_position.x + camera_x, screen_position.y)
+    # World-space construction controls are handled explicitly for touch devices.
+    # This avoids relying on Control GUI hit-testing for a Button parented to Node2D.
+    var spawner_site_rect = Rect2(spawner_position + Vector2(-66.0, -26.0), Vector2(132.0, 52.0))
+    if not spawner_built and spawner_site_rect.has_point(world_point):
+        _request_build_spawner()
+        get_tree().set_input_as_handled()
+        return
     var robot_house_rect = Rect2(275.0, 365.0, 150.0, 110.0)
     if robot_house_rect.has_point(world_point):
         _open_robot_shop()
