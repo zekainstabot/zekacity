@@ -20,15 +20,15 @@ const GROUND_SOIL_COLOR = Color(0.55, 0.39, 0.27)
 const CAVE_INTERIOR_COLOR = Color(0.34, 0.25, 0.18)
 const CAVE_LIGHT_COLOR = Color(0.77, 0.59, 0.39, 0.20)
 const CAVE_ROOF_LINE_COLOR = Color(0.78, 0.80, 0.82, 0.98)
-const CAVE_START_X = 0.0
-const CAVE_END_X = 430.0
+const CAVE_START_X = 48.0
+const CAVE_END_X = 478.0
 const CAVE_ROOF_Y = 660.0
 const CAVE_FLOOR = 820.0
 const CAVE_MOUTH_TOP_Y = 478.0
 const CAVE_MOUTH_BOTTOM_Y = 674.0
 const GRAVITY = 820.0
 const ROCK_RADIUS = 9.0
-const ROBOT_CAVE_DROP_TARGET = Vector2(132.0, SURFACE_Y - 25.0)
+const ROBOT_CAVE_DROP_TARGET = Vector2(180.0, SURFACE_Y - 25.0)
 const ROBOT_THROW_VELOCITY = Vector2(-240.0, -40.0)
 const STARTING_CURRENCY = 20
 const SAVE_FILE_PATH = "user://zekacity_save.json"
@@ -89,7 +89,7 @@ var cave_rocks = []
 var reward_popups = []
 var robots = []
 var bulldozer_active = false
-var bulldozer_x = 38.0
+var bulldozer_x = 86.0
 var bulldozer_timer = BULLDOZER_INTERVAL_SECONDS
 var bulldozer_animation_time = 0.0
 var bulldozer_audio_player
@@ -173,23 +173,23 @@ func _ready():
     # Physical ceiling follows the same uneven rock contour as the visible cave.
     # This prevents cave stones from passing through the soil above the tunnel.
     cave_roof_points = [
-        Vector2(0, 478), Vector2(4, 484), Vector2(8, 496),
-        Vector2(12, 513), Vector2(18, 534), Vector2(27, 557),
-        Vector2(40, 580), Vector2(56, 602), Vector2(76, 622),
-        Vector2(99, 640), Vector2(125, 653), Vector2(153, 662),
-        Vector2(181, 666), Vector2(203, 667), Vector2(224, 660),
-        Vector2(247, 653), Vector2(270, 650), Vector2(294, 654),
-        Vector2(319, 650), Vector2(345, 655), Vector2(373, 651),
-        Vector2(402, 657), Vector2(CAVE_END_X, 654)
+        Vector2(48, 478), Vector2(52, 484), Vector2(56, 496),
+        Vector2(60, 513), Vector2(66, 534), Vector2(75, 557),
+        Vector2(88, 580), Vector2(104, 602), Vector2(124, 622),
+        Vector2(147, 640), Vector2(173, 653), Vector2(201, 662),
+        Vector2(229, 666), Vector2(251, 667), Vector2(272, 660),
+        Vector2(295, 653), Vector2(318, 650), Vector2(342, 654),
+        Vector2(367, 650), Vector2(393, 655), Vector2(421, 651),
+        Vector2(450, 657), Vector2(CAVE_END_X, 654)
     ]
     cave_floor_points = [
-        Vector2(0, 674), Vector2(7, 690), Vector2(17, 722),
-        Vector2(30, 750), Vector2(44, 774), Vector2(60, 794),
-        Vector2(78, 807), Vector2(98, 819), Vector2(120, 814),
-        Vector2(145, 823), Vector2(171, 817), Vector2(199, 824),
-        Vector2(228, 816), Vector2(257, 824), Vector2(286, 815),
-        Vector2(315, 822), Vector2(344, 815), Vector2(372, 822),
-        Vector2(400, 816), Vector2(CAVE_END_X, 820)
+        Vector2(48, 674), Vector2(55, 690), Vector2(65, 722),
+        Vector2(78, 750), Vector2(92, 774), Vector2(108, 794),
+        Vector2(126, 807), Vector2(146, 819), Vector2(168, 814),
+        Vector2(193, 823), Vector2(219, 817), Vector2(247, 824),
+        Vector2(276, 816), Vector2(305, 824), Vector2(334, 815),
+        Vector2(363, 822), Vector2(392, 815), Vector2(420, 822),
+        Vector2(448, 816), Vector2(CAVE_END_X, 820)
     ]
     save_loaded = _load_game()
     if not save_loaded:
@@ -2166,7 +2166,7 @@ func _draw_bulldozer():
     # No headlamp: the cave itself is naturally bright.
 
 func _crossed_cave_gate(previous_pos, current_pos):
-    # The narrow cave mouth is a vertical opening exactly on the world's left edge.
+    # The cave mouth is inset from the world edge; the same offset is used by collision and entry logic.
     if previous_pos.x <= CAVE_START_X or current_pos.x > CAVE_START_X:
         return false
     var dx = current_pos.x - previous_pos.x
@@ -2251,6 +2251,8 @@ func _draw():
         if soil_x % 3 == 0:
             draw_line(Vector2(soil_x + 24, 480), Vector2(soil_x + 31, 496), Color(0.35, 0.25, 0.16, 0.42), 1.5)
 
+    # Keep the entire cave artwork inset from the phone's left edge by CAVE_START_X.
+    draw_set_transform(Vector2(CAVE_START_X, 0.0), 0.0, Vector2.ONE)
     # Natural cave opening carved from the surface into one continuous chamber.
     # The silhouette is deliberately asymmetrical: a broken grass lip, a sloping
     # passage, then a wider irregular cavern. Visual only; collision bounds stay fixed.
@@ -2342,6 +2344,7 @@ func _draw():
         draw_circle(pebble, 2.5, Color(0.53, 0.37, 0.25, 0.85))
 
     draw_line(Vector2(38, CAVE_FLOOR), Vector2(CAVE_END_X, CAVE_FLOOR), Color(0.23, 0.15, 0.10, 0.7), 3.0)
+    draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
     # Robot workshop and the buildable stone spawner.
     _draw_building(Vector2(350, 420), "Robot Workshop", Color(0.28, 0.38, 0.43))
