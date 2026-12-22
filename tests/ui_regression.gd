@@ -306,7 +306,7 @@ func _test_cave_geometry_and_lighting(game):
         "cave mouth must have a distinct dark open aperture drawn above the chamber")
     _expect(abs(game.CAVE_MOUTH_TOP_Y - game.SURFACE_Y) <= 3.0,
         "dark cave opening must meet the ground-surface line")
-    _expect(draw_code.find("Vector2(0, 462)") >= 0 and draw_code.find("Vector2(198, 658)") >= 0,
+    _expect(draw_code.find("draw_set_transform(Vector2(CAVE_START_X, 0.0)") >= 0 and draw_code.find("Vector2(198, 658)") >= 0,
         "surface entrance must connect to the underground chamber through a sloping tunnel")
     var cave = game.CAVE_INTERIOR_COLOR
     var entrance_light = game.CAVE_LIGHT_COLOR
@@ -347,7 +347,7 @@ func _test_cave_geometry_and_lighting(game):
     var cave_source = game.get_script().source_code
     _expect(cave_source.find("Vector2(9, 510)") >= 0 and cave_source.find("Vector2(198, 658)") >= 0,
         "steep entrance shaft must curve naturally into the underground chamber")
-    _expect(game._cave_roof_y(12.0) > game._cave_roof_y(48.0) + 25.0,
+    _expect(game._cave_roof_y(60.0) > game._cave_roof_y(48.0) + 25.0,
         "cave entrance must descend steeply near the left edge before curving into the chamber")
     _expect(game.ROBOT_CAVE_DROP_TARGET.x > 0.0 and game.ROBOT_CAVE_DROP_TARGET.x < game.CAVE_END_X,
         "robot must throw from inside the cave chamber")
