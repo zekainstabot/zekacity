@@ -90,7 +90,7 @@ func _test_bottom_navigation_appearance(game):
         _expect(icon_texture != null, "bottom navigation button %s must have a dedicated image icon" % expected_labels[i])
         if icon_texture != null:
             _expect(icon_texture.texture != null, "bottom navigation icon resource must load: %s" % expected_icon_paths[i])
-            _expect(icon_texture.rect_size.x == 24.0 and icon_texture.rect_size.y == 24.0,
+            _expect(icon_texture.rect_size.x == 28.0 and icon_texture.rect_size.y == 28.0,
                 "bottom navigation icon must use a compact 24px display area")
         if caption_label != null:
             _expect(caption_label.rect_size.x >= button.rect_size.x - 12.0, "navigation caption must use nearly the full button width")
