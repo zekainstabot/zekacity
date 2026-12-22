@@ -207,7 +207,7 @@ func _test_robot_throw_enters_cave_mouth():
             break
         previous = current
     _expect(entered, "robot's throw trajectory enters the surface-level cave opening")
-    _near(game.ROBOT_CAVE_DROP_TARGET.x, 132.0, 0.0001, "robot throws from a short distance beside the cave")
+    _near(game.ROBOT_CAVE_DROP_TARGET.x, 180.0, 0.0001, "robot throws from a short distance beside the inset cave entrance")
     game.free()
 
 func _test_delivery_exactly_once():
@@ -215,7 +215,7 @@ func _test_delivery_exactly_once():
     if game == null:
         return
     game.flying_rocks = [{
-        "pos": Vector2(12.0, 510.0),
+        "pos": Vector2(60.0, 510.0),
         "vel": Vector2(-1000.0, 0.0),
         "radius": game.ROCK_RADIUS,
         "accepted": false,
