@@ -888,9 +888,7 @@ func _enter_build_mode():
     _refresh_ui()
 
 func _request_build_spawner():
-    if not build_mode:
-        hint_label.text = "Select Build at the bottom before constructing."
-        return
+    # The fixed construction site is a direct one-tap action; Build mode is not required.
     if spawner_built:
         hint_label.text = "The Stone Spawner has already been built at its designated location."
         return
@@ -1092,9 +1090,7 @@ func _upgrade_robot_capacity():
     _refresh_ui()
 
 func _build_spawner():
-    if not build_mode:
-        hint_label.text = "Select Build at the bottom before constructing."
-        return
+    # Allow construction directly from the site button without entering Build mode.
     if spawner_built:
         hint_label.text = "The Stone Spawner has already been built."
         return
@@ -1297,8 +1293,8 @@ func _refresh_ui():
         _refresh_prestige_panel()
     if is_instance_valid(spawner_site_button):
         # Keep the site tappable so an insufficient balance can show a clear hint.
-        # It is visually active only while Build mode is selected and affordable.
-        var can_construct_spawner = build_mode and not spawner_built and prestige_count >= SPAWNER_prestige_REQUIREMENT and currency_stone >= SPAWNER_BUILD_COST
+        # It is visually active whenever the player can afford direct construction.
+        var can_construct_spawner = not spawner_built and prestige_count >= SPAWNER_prestige_REQUIREMENT and currency_stone >= SPAWNER_BUILD_COST
         spawner_site_button.disabled = false
         spawner_site_button.modulate = Color(1.0, 1.0, 1.0, 1.0) if can_construct_spawner else Color(0.52, 0.54, 0.56, 1.0)
         spawner_site_button.text = "🔨\\n%d 🪨" % SPAWNER_BUILD_COST
