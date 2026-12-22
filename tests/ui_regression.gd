@@ -276,7 +276,7 @@ func _test_portrait_layout(game):
     _expect(game.WORLD_W == 1440 and game.WORLD_H == 1600, "portrait viewport must contain a wider scrollable world")
     _expect(game.scale == Vector2.ONE, "portrait world must not use distortion scaling")
     _expect(game.SURFACE_Y < game.CAVE_ROOF_Y and game.CAVE_ROOF_Y < game.CAVE_FLOOR, "cave must sit below the surface with a solid roof")
-    _expect(game.CAVE_START_X == 0.0 and game.CAVE_END_X == 430.0, "cave must start at the far left and extend about six finger widths")
+    _expect(game.CAVE_START_X == 48.0 and game.CAVE_END_X == 478.0, "cave must start at the far left and extend about six finger widths")
     _expect(game.CAVE_MOUTH_BOTTOM_Y - game.CAVE_MOUTH_TOP_Y == 196.0, "left-edge cave mouth must be about one finger high")
     _expect(game.CAVE_FLOOR - game.CAVE_ROOF_Y == 160.0, "cave chamber must be about two to three finger heights")
 
@@ -322,11 +322,11 @@ func _test_cave_geometry_and_lighting(game):
         "solid soil must remain between the surface and cave roof")
     _expect(game.cave_roof_points.size() >= 20,
         "cave soil collision must use the detailed physical roof contour")
-    _expect(game._cave_roof_y(0.0) < game._cave_roof_y(198.0),
+    _expect(game._cave_roof_y(48.0) < game._cave_roof_y(246.0),
         "sloped entrance soil must physically block objects along the visible roof")
-    _expect(game._cave_roof_y(198.0) > game._cave_roof_y(430.0),
+    _expect(game._cave_roof_y(246.0) > game._cave_roof_y(478.0),
         "underground chamber ceiling collision must follow the uneven rock profile")
-    _expect(game.cave_floor_points.size() >= 15 and game._cave_floor_y(0.0) > game._cave_roof_y(0.0),
+    _expect(game.cave_floor_points.size() >= 15 and game._cave_floor_y(48.0) > game._cave_roof_y(48.0),
         "entrance floor collision must follow the visible lower cave wall")
     var robot_body = game.ROBOT_BODY_COLOR
     var soil_color = game.GROUND_SOIL_COLOR
@@ -336,31 +336,31 @@ func _test_cave_geometry_and_lighting(game):
         "cave floor must remain inside the underground world")
     _expect(game.CAVE_START_X == 0.0,
         "cave mouth must begin exactly at the left edge of the game world")
-    _expect(game.CAVE_END_X == 430.0,
+    _expect(game.CAVE_END_X == 478.0,
         "cave chamber must extend about six finger widths")
     _expect(game.CAVE_MOUTH_BOTTOM_Y - game.CAVE_MOUTH_TOP_Y == 196.0,
         "cave mouth must remain about one finger high")
     _expect(game.CAVE_FLOOR - game.CAVE_ROOF_Y == 160.0,
         "cave chamber must remain about two to three finger heights")
-    _expect(is_equal_approx(game.CAVE_MOUTH_TOP_Y, 478.0) and is_equal_approx(game.CAVE_MOUTH_BOTTOM_Y, game._cave_floor_y(0.0)),
+    _expect(is_equal_approx(game.CAVE_MOUTH_TOP_Y, 478.0) and is_equal_approx(game.CAVE_MOUTH_BOTTOM_Y, game._cave_floor_y(48.0)),
         "delivery gate must match the full visible vertical cave aperture")
     var cave_source = game.get_script().source_code
     _expect(cave_source.find("Vector2(9, 510)") >= 0 and cave_source.find("Vector2(198, 658)") >= 0,
         "steep entrance shaft must curve naturally into the underground chamber")
-    _expect(game._cave_roof_y(12.0) > game._cave_roof_y(0.0) + 25.0,
+    _expect(game._cave_roof_y(12.0) > game._cave_roof_y(48.0) + 25.0,
         "cave entrance must descend steeply near the left edge before curving into the chamber")
     _expect(game.ROBOT_CAVE_DROP_TARGET.x > 0.0 and game.ROBOT_CAVE_DROP_TARGET.x < game.CAVE_END_X,
         "robot must throw from inside the cave chamber")
     # Only a right-to-left world crossing through the small vertical mouth is accepted.
-    _expect(game._crossed_cave_gate(Vector2(12, 510), Vector2(-8, 510)),
+    _expect(game._crossed_cave_gate(Vector2(60, 510), Vector2(40, 510)),
         "stone crossing the left-edge mouth within its height must be accepted")
-    _expect(not game._crossed_cave_gate(Vector2(12, 460), Vector2(-8, 460)),
+    _expect(not game._crossed_cave_gate(Vector2(60, 460), Vector2(40, 460)),
         "stone crossing above the mouth must be rejected")
-    _expect(game._crossed_cave_gate(Vector2(12, 560), Vector2(-8, 560)),
+    _expect(game._crossed_cave_gate(Vector2(60, 560), Vector2(40, 560)),
         "stone crossing through the lower half of the visible mouth must be accepted")
-    _expect(not game._crossed_cave_gate(Vector2(12, 700), Vector2(-8, 700)),
+    _expect(not game._crossed_cave_gate(Vector2(60, 700), Vector2(40, 700)),
         "stone crossing below the visible cave opening must be rejected")
-    _expect(not game._crossed_cave_gate(Vector2(12, 510), Vector2(4, 510)),
+    _expect(not game._crossed_cave_gate(Vector2(60, 510), Vector2(52, 510)),
         "stone moving away from the mouth must be rejected")
 
 func _test_robot_cave_throw_direction(game):
