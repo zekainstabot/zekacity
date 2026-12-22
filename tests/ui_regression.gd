@@ -302,11 +302,11 @@ func _test_cave_geometry_and_lighting(game):
         "green foreground must begin below the blue sky and distant ridge")
     _expect(draw_code.find("Color(0.39, 0.57, 0.68, 0.76)") >= 0,
         "distant horizon must use a blue-grey ridge, not green sky")
-    _expect(draw_code.find("Color(0.035, 0.024, 0.018, 1.0)") >= 0,
+    _expect(draw_code.find("Color(0.16, 0.105, 0.075, 1.0)") >= 0,
         "cave mouth must have a distinct dark open aperture drawn above the chamber")
     _expect(abs(game.CAVE_MOUTH_TOP_Y - game.SURFACE_Y) <= 3.0,
         "dark cave opening must meet the ground-surface line")
-    _expect(draw_code.find("draw_set_transform(Vector2(CAVE_START_X, 0.0)") >= 0 and draw_code.find("Vector2(198, 658)") >= 0,
+    _expect(draw_code.find("draw_set_transform(Vector2(CAVE_START_X, 0.0)") >= 0 and draw_code.find("Vector2(170, 619)") >= 0,
         "surface entrance must connect to the underground chamber through a sloping tunnel")
     var cave = game.CAVE_INTERIOR_COLOR
     var entrance_light = game.CAVE_LIGHT_COLOR
@@ -345,7 +345,7 @@ func _test_cave_geometry_and_lighting(game):
     _expect(is_equal_approx(game.CAVE_MOUTH_TOP_Y, 478.0) and is_equal_approx(game.CAVE_MOUTH_BOTTOM_Y, game._cave_floor_y(48.0)),
         "delivery gate must match the full visible vertical cave aperture")
     var cave_source = game.get_script().source_code
-    _expect(cave_source.find("Vector2(9, 510)") >= 0 and cave_source.find("Vector2(198, 658)") >= 0,
+    _expect(cave_source.find("Vector2(18, 519)") >= 0 and cave_source.find("Vector2(170, 619)") >= 0,
         "steep entrance shaft must curve naturally into the underground chamber")
     _expect(game._cave_roof_y(60.0) > game._cave_roof_y(48.0) + 25.0,
         "cave entrance must descend steeply near the left edge before curving into the chamber")
