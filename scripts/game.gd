@@ -173,23 +173,21 @@ func _ready():
     # Physical ceiling follows the same uneven rock contour as the visible cave.
     # This prevents cave stones from passing through the soil above the tunnel.
     cave_roof_points = [
-        Vector2(48, 478), Vector2(52, 484), Vector2(56, 496),
-        Vector2(60, 513), Vector2(66, 534), Vector2(75, 557),
-        Vector2(88, 580), Vector2(104, 602), Vector2(124, 622),
-        Vector2(147, 640), Vector2(173, 653), Vector2(201, 662),
-        Vector2(229, 666), Vector2(251, 667), Vector2(272, 660),
-        Vector2(295, 653), Vector2(318, 650), Vector2(342, 654),
-        Vector2(367, 650), Vector2(393, 655), Vector2(421, 651),
-        Vector2(450, 657), Vector2(CAVE_END_X, 654)
+        Vector2(48, 478), Vector2(52, 481), Vector2(58, 491),
+        Vector2(66, 508), Vector2(77, 528), Vector2(91, 548),
+        Vector2(110, 568), Vector2(132, 586), Vector2(157, 600),
+        Vector2(185, 610), Vector2(215, 616), Vector2(245, 619),
+        Vector2(275, 615), Vector2(305, 610), Vector2(335, 613),
+        Vector2(365, 609), Vector2(395, 614), Vector2(425, 610),
+        Vector2(450, 614), Vector2(CAVE_END_X, 612)
     ]
     cave_floor_points = [
-        Vector2(48, 674), Vector2(55, 690), Vector2(65, 722),
-        Vector2(78, 750), Vector2(92, 774), Vector2(108, 794),
-        Vector2(126, 807), Vector2(146, 819), Vector2(168, 814),
-        Vector2(193, 823), Vector2(219, 817), Vector2(247, 824),
-        Vector2(276, 816), Vector2(305, 824), Vector2(334, 815),
-        Vector2(363, 822), Vector2(392, 815), Vector2(420, 822),
-        Vector2(448, 816), Vector2(CAVE_END_X, 820)
+        Vector2(48, 674), Vector2(55, 692), Vector2(66, 716),
+        Vector2(82, 738), Vector2(102, 758), Vector2(126, 774),
+        Vector2(154, 785), Vector2(184, 791), Vector2(214, 794),
+        Vector2(244, 790), Vector2(274, 796), Vector2(304, 791),
+        Vector2(334, 797), Vector2(364, 792), Vector2(394, 798),
+        Vector2(424, 792), Vector2(450, 796), Vector2(CAVE_END_X, 794)
     ]
     save_loaded = _load_game()
     if not save_loaded:
@@ -2257,42 +2255,43 @@ func _draw():
     # The silhouette is deliberately asymmetrical: a broken grass lip, a sloping
     # passage, then a wider irregular cavern. Visual only; collision bounds stay fixed.
     var cave_outline = PoolVector2Array([
-        Vector2(0, 462), Vector2(3, 474), Vector2(6, 490),
-        Vector2(9, 510), Vector2(14, 533), Vector2(22, 557),
-        Vector2(34, 580), Vector2(50, 602), Vector2(70, 622),
-        Vector2(94, 640), Vector2(122, 653), Vector2(152, 662),
-        Vector2(181, 666), Vector2(198, 658),
-        Vector2(218, 653), Vector2(239, 645), Vector2(263, 641),
-        Vector2(287, 646), Vector2(311, 641), Vector2(338, 647),
-        Vector2(365, 642), Vector2(393, 650), Vector2(430, 646),
-        Vector2(430, 834), Vector2(397, 827), Vector2(369, 833),
-        Vector2(341, 825), Vector2(312, 832), Vector2(282, 825),
-        Vector2(253, 834), Vector2(224, 826), Vector2(196, 835),
-        Vector2(169, 827), Vector2(144, 833), Vector2(119, 824),
-        Vector2(96, 831), Vector2(74, 819), Vector2(54, 807),
-        Vector2(37, 787), Vector2(22, 763), Vector2(10, 735),
-        Vector2(0, 713)
+        Vector2(0, 478), Vector2(5, 478), Vector2(11, 488),
+        Vector2(18, 507), Vector2(28, 529), Vector2(42, 550),
+        Vector2(60, 570), Vector2(82, 588), Vector2(108, 602),
+        Vector2(138, 612), Vector2(170, 619), Vector2(205, 622),
+        Vector2(240, 620), Vector2(270, 614), Vector2(300, 610),
+        Vector2(330, 613), Vector2(360, 609), Vector2(395, 614),
+        Vector2(430, 610), Vector2(430, 794), Vector2(395, 798),
+        Vector2(365, 792), Vector2(335, 797), Vector2(305, 791),
+        Vector2(275, 796), Vector2(245, 790), Vector2(215, 794),
+        Vector2(184, 791), Vector2(154, 785), Vector2(126, 774),
+        Vector2(102, 758), Vector2(82, 738), Vector2(66, 716),
+        Vector2(55, 692), Vector2(48, 674), Vector2(0, 674)
     ])
-    draw_colored_polygon(cave_outline, Color(0.25, 0.16, 0.11, 1.0))
+    draw_colored_polygon(cave_outline, Color(0.29, 0.19, 0.13, 1.0))
 
-    # Deep interior is inset from the broken rock edge, not a second rectangular tunnel.
+    # A warm, softly lit cavern floor and walls; the interior remains readable
+    # without a lamp or global light source.
     draw_colored_polygon(PoolVector2Array([
-        Vector2(0, 478), Vector2(3, 489), Vector2(7, 504),
-        Vector2(11, 523), Vector2(17, 545), Vector2(26, 568),
-        Vector2(39, 590), Vector2(56, 611), Vector2(77, 631),
-        Vector2(101, 647), Vector2(128, 659), Vector2(157, 666),
-        Vector2(184, 668), Vector2(203, 667), Vector2(224, 660),
-        Vector2(247, 653), Vector2(270, 650), Vector2(294, 654),
-        Vector2(319, 650), Vector2(345, 655), Vector2(373, 651),
-        Vector2(402, 657), Vector2(430, 654), Vector2(430, 820),
-        Vector2(400, 816), Vector2(372, 822), Vector2(344, 815),
-        Vector2(315, 822), Vector2(286, 815), Vector2(257, 824),
-        Vector2(228, 816), Vector2(199, 824), Vector2(171, 817),
-        Vector2(145, 823), Vector2(120, 814), Vector2(98, 819),
-        Vector2(78, 807), Vector2(60, 794), Vector2(44, 774),
-        Vector2(30, 750), Vector2(17, 722), Vector2(7, 690),
-        Vector2(0, 674)
-    ]), Color(0.035, 0.024, 0.018, 1.0))
+        Vector2(0, 482), Vector2(8, 485), Vector2(17, 507),
+        Vector2(31, 533), Vector2(50, 557), Vector2(74, 578),
+        Vector2(103, 594), Vector2(136, 605), Vector2(172, 612),
+        Vector2(210, 615), Vector2(250, 612), Vector2(290, 606),
+        Vector2(330, 608), Vector2(370, 605), Vector2(430, 606),
+        Vector2(430, 786), Vector2(390, 789), Vector2(350, 785),
+        Vector2(310, 789), Vector2(270, 784), Vector2(230, 787),
+        Vector2(190, 783), Vector2(154, 777), Vector2(124, 766),
+        Vector2(98, 750), Vector2(76, 730), Vector2(60, 706),
+        Vector2(51, 682), Vector2(0, 674)
+    ]), Color(0.16, 0.105, 0.075, 1.0))
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(88, 628), Vector2(130, 645), Vector2(178, 653),
+        Vector2(228, 654), Vector2(280, 648), Vector2(335, 646),
+        Vector2(390, 649), Vector2(430, 646), Vector2(430, 770),
+        Vector2(380, 766), Vector2(330, 770), Vector2(280, 765),
+        Vector2(230, 770), Vector2(180, 762), Vector2(140, 750),
+        Vector2(108, 730), Vector2(88, 700)
+    ]), Color(0.22, 0.145, 0.10, 0.72))
 
     # Exposed, broken rock around the mouth; the opening begins exactly at ground level.
     draw_polyline(PoolVector2Array([
