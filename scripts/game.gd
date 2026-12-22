@@ -691,6 +691,8 @@ func _button_style(bg, border, radius, pressed_state = false, accent = false):
     style.set_border_width_all(1)
     style.set_border_width(MARGIN_BOTTOM, 3 if not pressed_state else 1)
     style.set_corner_radius_all(radius)
+    style.shadow_color = Color(0.20, 0.13, 0.07, 0.30)
+    style.shadow_size = 3 if not pressed_state else 1
     style.content_margin_left = 12
     style.content_margin_right = 12
     style.content_margin_top = 9 if not pressed_state else 11
@@ -761,12 +763,12 @@ func _make_button(parent, text_value, rect, method_name):
     var is_close = method_name == "_close_panels"
     var is_stepper = method_name in ["_assign_spawner_robot", "_remove_spawner_robot"]
     if is_bottom_nav:
-        normal_bg = Color(0.91, 0.84, 0.69)
-        normal_border = Color(0.49, 0.36, 0.22)
-        hover_bg = Color(0.98, 0.91, 0.76)
-        hover_border = Color(0.67, 0.47, 0.25)
-        pressed_bg = Color(0.78, 0.68, 0.51)
-        pressed_border = Color(0.43, 0.30, 0.18)
+        normal_bg = Color(0.94, 0.87, 0.73)
+        normal_border = Color(0.55, 0.40, 0.24)
+        hover_bg = Color(1.0, 0.94, 0.81)
+        hover_border = Color(0.76, 0.56, 0.30)
+        pressed_bg = Color(0.82, 0.71, 0.53)
+        pressed_border = Color(0.45, 0.31, 0.17)
     elif is_primary:
         normal_bg = Color(0.25, 0.19, 0.105)
         normal_border = Color(0.73, 0.53, 0.25)
@@ -807,13 +809,15 @@ func _make_button(parent, text_value, rect, method_name):
     parent.add_child(button)
     if is_bottom_nav:
         var nav_icon_badge = Panel.new()
-        nav_icon_badge.rect_position = Vector2((rect.size.x - 36.0) / 2.0, 4.0)
-        nav_icon_badge.rect_size = Vector2(36.0, 36.0)
+        nav_icon_badge.rect_position = Vector2((rect.size.x - 42.0) / 2.0, 3.0)
+        nav_icon_badge.rect_size = Vector2(42.0, 42.0)
         var badge_style = StyleBoxFlat.new()
-        badge_style.bg_color = Color(0.39, 0.30, 0.20, 1.0)
-        badge_style.border_color = Color(0.72, 0.56, 0.34, 1.0)
+        badge_style.bg_color = Color(0.34, 0.25, 0.16, 1.0)
+        badge_style.border_color = Color(0.84, 0.68, 0.42, 1.0)
         badge_style.set_border_width_all(2)
-        badge_style.set_corner_radius_all(13)
+        badge_style.set_corner_radius_all(15)
+        badge_style.shadow_color = Color(0.12, 0.08, 0.04, 0.35)
+        badge_style.shadow_size = 2
         nav_icon_badge.add_stylebox_override("panel", badge_style)
         button.add_child(nav_icon_badge)
 
@@ -826,24 +830,24 @@ func _make_button(parent, text_value, rect, method_name):
         button.add_child(nav_icon_texture)
         # Apply geometry after parenting so Button/theme layout cannot override it.
         nav_icon_texture.set_anchors_and_margins_preset(Control.PRESET_TOP_LEFT)
-        nav_icon_texture.rect_position = Vector2((rect.size.x - 24.0) / 2.0, 10.0)
-        nav_icon_texture.rect_size = Vector2(24.0, 24.0)
-        nav_icon_texture.rect_min_size = Vector2(24.0, 24.0)
+        nav_icon_texture.rect_position = Vector2((rect.size.x - 28.0) / 2.0, 10.0)
+        nav_icon_texture.rect_size = Vector2(28.0, 28.0)
+        nav_icon_texture.rect_min_size = Vector2(28.0, 28.0)
 
         nav_caption_label = Label.new()
         nav_caption_label.text = nav_captions[method_name]
         nav_caption_label.align = Label.ALIGN_CENTER
         nav_caption_label.valign = Label.VALIGN_CENTER
         # Keep a generous, fixed gap between the icon badge and caption.
-        nav_caption_label.add_constant_override("font_size", 14)
+        nav_caption_label.add_constant_override("font_size", 15)
         nav_caption_label.clip_text = true
         nav_caption_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
         nav_caption_label.add_color_override("font_color", Color(0.25, 0.19, 0.12))
         button.add_child(nav_caption_label)
         nav_caption_label.set_anchors_and_margins_preset(Control.PRESET_TOP_LEFT)
-        nav_caption_label.rect_position = Vector2(4, 56)
-        nav_caption_label.rect_size = Vector2(rect.size.x - 8, 30)
-        nav_caption_label.rect_min_size = Vector2(rect.size.x - 8, 30)
+        nav_caption_label.rect_position = Vector2(4, 57)
+        nav_caption_label.rect_size = Vector2(rect.size.x - 8, 31)
+        nav_caption_label.rect_min_size = Vector2(rect.size.x - 8, 31)
     return button
 func _close_panels():
     if is_instance_valid(premium_shop_panel):
