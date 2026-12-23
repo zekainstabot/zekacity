@@ -39,6 +39,9 @@ jobs:
       - name: Validate project and parse scripts
         run: godot --no-window --editor --path . --quit
 
+      - name: Run cave rendering and collision seam regression
+        run: godot --no-window --path . -s tests/cave_seam_regression.gd
+
       - name: Run cave physics stress test
         run: godot --no-window --path . -s tests/physics_stress.gd
 
