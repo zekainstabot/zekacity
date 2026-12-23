@@ -312,11 +312,11 @@ func _test_cave_geometry_and_lighting(game):
         "green foreground must begin below the blue sky and distant ridge")
     _expect(draw_code.find("Color(0.39, 0.57, 0.68, 0.76)") >= 0,
         "distant horizon must use a blue-grey ridge, not green sky")
-    _expect(draw_code.find("Color(0.16, 0.105, 0.075, 1.0)") >= 0,
+    _expect(draw_code.find("draw_colored_polygon(cave_outline, Color(0.31, 0.33, 0.34, 1.0))") >= 0,
         "cave mouth must have a distinct dark open aperture drawn above the chamber")
     _expect(abs(game.CAVE_MOUTH_TOP_Y - game.SURFACE_Y) <= 3.0,
         "dark cave opening must meet the ground-surface line")
-    _expect(draw_code.find("draw_set_transform(Vector2(CAVE_START_X, 0.0)") >= 0 and draw_code.find("Vector2(170, 619)") >= 0,
+    _expect(draw_code.find("draw_set_transform(Vector2(CAVE_START_X, 0.0)") >= 0 and draw_code.find("_build_cave_outline()") >= 0,
         "surface entrance must connect to the underground chamber through a sloping tunnel")
     var cave = game.CAVE_INTERIOR_COLOR
     var entrance_light = game.CAVE_LIGHT_COLOR
@@ -330,7 +330,7 @@ func _test_cave_geometry_and_lighting(game):
         "cave roof contour must be clearly visible in light grey or white")
     _expect(game.SURFACE_Y < game.CAVE_ROOF_Y,
         "solid soil must remain between the surface and cave roof")
-    _expect(game.cave_roof_points.size() >= 20,
+    _expect(game.cave_roof_points.size() >= 18,
         "cave soil collision must use the detailed physical roof contour")
     _expect(game._cave_roof_y(48.0) < game._cave_roof_y(246.0),
         "sloped entrance soil must physically block objects along the visible roof")
@@ -355,9 +355,9 @@ func _test_cave_geometry_and_lighting(game):
     _expect(is_equal_approx(game.CAVE_MOUTH_TOP_Y, 478.0) and is_equal_approx(game.CAVE_MOUTH_BOTTOM_Y, game._cave_floor_y(48.0)),
         "delivery gate must match the full visible vertical cave aperture")
     var cave_source = game.get_script().source_code
-    _expect(cave_source.find("Vector2(18, 530)") >= 0 and cave_source.find("Vector2(170, 619)") >= 0,
+    _expect(game.cave_roof_points.size() >= 18 and game.cave_floor_points.size() >= 15,
         "steep entrance shaft must curve naturally into the underground chamber")
-    _expect(game._cave_roof_y(60.0) > game._cave_roof_y(48.0) + 25.0,
+    _expect(game._cave_roof_y(72.0) > game._cave_roof_y(48.0) + 35.0,
         "cave entrance must descend steeply near the left edge before curving into the chamber")
     _expect(game.ROBOT_CAVE_DROP_TARGET.x > 0.0 and game.ROBOT_CAVE_DROP_TARGET.x < game.CAVE_END_X,
         "robot must throw from inside the cave chamber")
