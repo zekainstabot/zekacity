@@ -798,21 +798,21 @@ func _make_button(parent, text_value, rect, method_name):
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     # Navigation labels are kept on one line and paired with small, dedicated icons.
     button.clip_text = true
-    var is_bottom_nav = method_name in ["_open_premium_shop", "_open_upgrade", "_enter_build_mode", "_open_prestige", "_locked_button"]
+    var is_bottom_nav = method_name in ["_open_premium_shop", "_open_upgrade", "_open_build_menu", "_open_prestige", "_locked_button"]
     var nav_icon_texture = null
     var nav_caption_label = null
     # Keep lookup dictionaries at function scope for Godot 3.6 GDScript.
     var nav_icon_paths = {
         "_open_premium_shop": "res://assets/icons/shop.svg",
         "_open_upgrade": "res://assets/icons/robots.svg",
-        "_enter_build_mode": "res://assets/icons/build.svg",
+        "_open_build_menu": "res://assets/icons/build.svg",
         "_open_prestige": "res://assets/icons/prestige.svg",
         "_locked_button": "res://assets/icons/locked.svg"
     }
     var nav_captions = {
         "_open_premium_shop": "Shop",
         "_open_upgrade": "Robots",
-        "_enter_build_mode": "Build",
+        "_open_build_menu": "Build",
         "_open_prestige": "Prestige",
         "_locked_button": "Locked"
     }
