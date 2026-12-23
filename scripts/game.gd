@@ -180,6 +180,7 @@ func _ready():
     # Physical ceiling follows the same uneven rock contour as the visible cave.
     # This prevents cave stones from passing through the soil above the tunnel.
     # Rounded, irregular cave boundaries. These same curves drive rock collisions.
+    # The upper lip eases into the tunnel gradually instead of dropping diagonally.
     cave_roof_points = [
         Vector2(48, 478), Vector2(53, 479), Vector2(60, 482),
         Vector2(68, 489), Vector2(77, 500), Vector2(88, 514),
