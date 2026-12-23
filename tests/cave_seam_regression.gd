@@ -11,6 +11,24 @@ func _run():
         return
 
     var game = script.new()
+    # Palette regression: earth must read as warm cream/tan while cave and
+    # loose stones stay neutral gray rather than reverting to brown.
+    if not (game.GROUND_SOIL_COLOR.r > game.GROUND_SOIL_COLOR.g and game.GROUND_SOIL_COLOR.g > game.GROUND_SOIL_COLOR.b):
+        push_error("Underground soil palette is no longer warm cream/tan")
+        game.free()
+        quit(1)
+        return
+    if abs(game.CAVE_INTERIOR_COLOR.r - game.CAVE_INTERIOR_COLOR.b) > 0.06:
+        push_error("Cave interior palette is no longer neutral gray")
+        game.free()
+        quit(1)
+        return
+    if abs(game.ROCK_BASE_COLOR.r - game.ROCK_BASE_COLOR.b) > 0.06:
+        push_error("Loose stone palette is no longer neutral gray")
+        game.free()
+        quit(1)
+        return
+
     game.cave_roof_points = [
         Vector2(48, 478), Vector2(53, 493), Vector2(60, 510),
         Vector2(68, 526), Vector2(77, 541), Vector2(88, 555),
