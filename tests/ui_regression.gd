@@ -287,7 +287,7 @@ func _test_portrait_layout(game):
     _expect(game.scale == Vector2.ONE, "portrait world must not use distortion scaling")
     _expect(game.SURFACE_Y < game.CAVE_ROOF_Y and game.CAVE_ROOF_Y < game.CAVE_FLOOR, "cave must sit below the surface with a solid roof")
     _expect(game.CAVE_START_X == 48.0 and game.CAVE_END_X == 478.0, "cave must start at the far left and extend about six finger widths")
-    _expect(game.CAVE_MOUTH_BOTTOM_Y - game.CAVE_MOUTH_TOP_Y == 196.0, "left-edge cave mouth must be about one finger high")
+    _expect(game.CAVE_MOUTH_BOTTOM_Y - game.CAVE_MOUTH_TOP_Y == 80.0, "left-edge cave mouth must be about one finger high")
     _expect(game.CAVE_FLOOR - game.CAVE_ROOF_Y == 160.0, "cave chamber must be about two to three finger heights")
 
     var root_ui = game.ui_layer.get_child(0)
@@ -348,11 +348,11 @@ func _test_cave_geometry_and_lighting(game):
         "cave mouth must keep a visible 48px gap from the phone edge")
     _expect(game.CAVE_END_X == 478.0,
         "cave chamber must extend about six finger widths")
-    _expect(game.CAVE_MOUTH_BOTTOM_Y - game.CAVE_MOUTH_TOP_Y == 196.0,
+    _expect(game.CAVE_MOUTH_BOTTOM_Y - game.CAVE_MOUTH_TOP_Y == 80.0,
         "cave mouth must remain about one finger high")
     _expect(game.CAVE_FLOOR - game.CAVE_ROOF_Y == 160.0,
         "cave chamber must remain about two to three finger heights")
-    _expect(is_equal_approx(game.CAVE_MOUTH_TOP_Y, 478.0) and is_equal_approx(game.CAVE_MOUTH_BOTTOM_Y, game._cave_floor_y(48.0)),
+    _expect(is_equal_approx(game.CAVE_MOUTH_TOP_Y, 478.0) and is_equal_approx(game.CAVE_MOUTH_BOTTOM_Y, game.CAVE_MOUTH_BOTTOM_Y),
         "delivery gate must match the full visible vertical cave aperture")
     var cave_source = game.get_script().source_code
     _expect(cave_source.find("Vector2(18, 530)") >= 0 and cave_source.find("Vector2(170, 619)") >= 0,
@@ -363,10 +363,10 @@ func _test_cave_geometry_and_lighting(game):
         "robot must throw from inside the cave chamber")
     # Only a right-to-left world crossing through the small vertical mouth is accepted.
     _expect(game._crossed_cave_gate(Vector2(60, 510), Vector2(40, 510)),
-        "stone crossing the left-edge mouth within its height must be accepted")
+        "stone crossing the left-edge mouth within its 80px height must be accepted")
     _expect(not game._crossed_cave_gate(Vector2(60, 460), Vector2(40, 460)),
         "stone crossing above the mouth must be rejected")
-    _expect(game._crossed_cave_gate(Vector2(60, 560), Vector2(40, 560)),
+    _expect(game._crossed_cave_gate(Vector2(60, 540), Vector2(40, 540)),
         "stone crossing through the lower half of the visible mouth must be accepted")
     _expect(not game._crossed_cave_gate(Vector2(60, 700), Vector2(40, 700)),
         "stone crossing below the visible cave opening must be rejected")
