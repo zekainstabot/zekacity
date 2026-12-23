@@ -182,12 +182,12 @@ func _ready():
     # Rounded, irregular cave boundaries. These same curves drive rock collisions.
     # The upper lip eases into the tunnel gradually instead of dropping diagonally.
     cave_roof_points = [
-        Vector2(48, 478), Vector2(53, 479), Vector2(60, 482),
-        Vector2(68, 489), Vector2(77, 500), Vector2(88, 514),
-        Vector2(102, 529), Vector2(120, 543), Vector2(142, 556),
-        Vector2(168, 568), Vector2(198, 579), Vector2(232, 588),
-        Vector2(270, 596), Vector2(310, 602), Vector2(350, 605),
-        Vector2(390, 607), Vector2(430, 608), Vector2(478, 610)
+        Vector2(48, 478), Vector2(53, 493), Vector2(60, 510),
+        Vector2(68, 526), Vector2(77, 541), Vector2(88, 555),
+        Vector2(102, 570), Vector2(120, 585), Vector2(142, 598),
+        Vector2(168, 612), Vector2(198, 624), Vector2(232, 630),
+        Vector2(270, 628), Vector2(310, 620), Vector2(350, 614),
+        Vector2(390, 612), Vector2(430, 610), Vector2(478, 610)
     ]
     cave_floor_points = [
         Vector2(48, 674), Vector2(53, 688), Vector2(62, 704),
