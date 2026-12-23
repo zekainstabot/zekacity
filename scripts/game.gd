@@ -118,6 +118,9 @@ var build_button
 var shop_panel
 var premium_shop_panel
 var build_panel
+var build_prestige_value_label
+var build_stone_value_label
+var build_status_label
 var upgrade_panel
 var prestige_panel
 var prestige_progress_fill
@@ -318,7 +321,7 @@ func _make_ui():
     hint_label.add_color_override("font_color", Color(1.0, 0.96, 0.86))
     root.add_child(hint_label)
 
-    spawner_entry_button = _make_button(root, "⛏ Stone Spawner", Rect2(360, 126, 340, 62), "_enter_build_mode")
+    spawner_entry_button = _make_button(root, "⛏ Stone Spawner", Rect2(360, 126, 340, 62), "_open_build_menu")
     spawner_entry_button.visible = false
 
     var bottom = Control.new()
@@ -328,7 +331,7 @@ func _make_ui():
     bottom_navigation_buttons.clear()
     bottom_navigation_buttons.append(_make_button(bottom, "Shop", Rect2(6, 12, 132, 94), "_open_premium_shop"))
     bottom_navigation_buttons.append(_make_button(bottom, "Robots", Rect2(148, 12, 132, 94), "_open_upgrade"))
-    build_button = _make_button(bottom, "Build", Rect2(290, 12, 132, 94), "_enter_build_mode")
+    build_button = _make_button(bottom, "Build", Rect2(290, 12, 132, 94), "_open_build_menu")
     bottom_navigation_buttons.append(build_button)
     prestige_button = _make_button(bottom, "Prestige", Rect2(432, 12, 132, 94), "_open_prestige")
     bottom_navigation_buttons.append(prestige_button)
@@ -408,8 +411,44 @@ func _make_ui():
     _make_shop_offer_card(premium_shop_panel, "STONE PACK\n10,000 STONES  •  10% OFF\n67,500 TOMAN", Rect2(28, 342, 212, 102), Color(0.34, 0.43, 0.48))
     _make_shop_offer_card(premium_shop_panel, "STONE PACK\n20,000 STONES  •  15% OFF\n127,500 TOMAN", Rect2(260, 342, 212, 102), Color(0.34, 0.43, 0.48))
 
-    build_panel = _make_panel(root, "Build", "The Stone Spawner produces stones over time.")
-    spawner_button = _make_button(build_panel, "Build Stone Spawner - 10 Stones", Rect2(28, 105, 390, 58), "_request_build_spawner")
+    build_panel = _make_panel(root, "Build", "Choose a building and check its requirements before construction.")
+    build_panel.rect_position = Vector2(110, 425)
+    build_panel.rect_size = Vector2(500, 330)
+
+    var spawner_card = Panel.new()
+    spawner_card.rect_position = Vector2(20, 118)
+    spawner_card.rect_size = Vector2(460, 190)
+    var spawner_card_style = StyleBoxFlat.new()
+    spawner_card_style.bg_color = Color(0.13, 0.16, 0.17, 1.0)
+    spawner_card_style.border_color = Color(0.48, 0.39, 0.27, 1.0)
+    spawner_card_style.set_border_width_all(2)
+    spawner_card_style.set_corner_radius_all(14)
+    spawner_card.add_stylebox_override("panel", spawner_card_style)
+    build_panel.add_child(spawner_card)
+
+    var spawner_title = Label.new()
+    spawner_title.text = "⛏  STONE SPAWNER"
+    spawner_title.rect_position = Vector2(14, 10)
+    spawner_title.rect_size = Vector2(430, 30)
+    spawner_title.align = Label.ALIGN_CENTER
+    spawner_title.add_constant_override("font_size", 20)
+    spawner_title.add_color_override("font_color", Color(1.0, 0.82, 0.54))
+    spawner_card.add_child(spawner_title)
+
+    var prestige_box = _make_build_requirement_box(spawner_card, "PRESTIGE REQUIRED", "0", Rect2(14, 52, 205, 76), Color(0.34, 0.25, 0.42))
+    build_prestige_value_label = prestige_box
+    var stone_box = _make_build_requirement_box(spawner_card, "STONES REQUIRED", str(SPAWNER_BUILD_COST), Rect2(238, 52, 205, 76), Color(0.36, 0.29, 0.20))
+    build_stone_value_label = stone_box
+
+    build_status_label = Label.new()
+    build_status_label.rect_position = Vector2(12, 140)
+    build_status_label.rect_size = Vector2(436, 34)
+    build_status_label.align = Label.ALIGN_CENTER
+    build_status_label.valign = Label.VALIGN_CENTER
+    build_status_label.add_color_override("font_color", Color(0.91, 0.91, 0.86))
+    build_status_label.add_constant_override("font_size", 14)
+    spawner_card.add_child(build_status_label)
+    spawner_button = null
 
     # Stone Spawner panel follows the same warm factory-card language as the reference.
     upgrade_panel = _make_panel(root, "Factory", "Assign workers to the Stone Spawner to increase stone production.")
@@ -641,6 +680,39 @@ func _make_robot_upgrade_detail_label(parent, rect):
     label.add_constant_override("line_spacing", 3)
     parent.add_child(label)
     return label
+
+
+func _make_build_requirement_box(parent, caption, value, rect, tint):
+    var box = Panel.new()
+    box.rect_position = rect.position
+    box.rect_size = rect.size
+    var style = StyleBoxFlat.new()
+    style.bg_color = tint
+    style.border_color = Color(0.78, 0.68, 0.51, 1.0)
+    style.set_border_width_all(1)
+    style.set_corner_radius_all(10)
+    box.add_stylebox_override("panel", style)
+    parent.add_child(box)
+
+    var title = Label.new()
+    title.text = caption
+    title.rect_position = Vector2(4, 7)
+    title.rect_size = Vector2(rect.size.x - 8, 24)
+    title.align = Label.ALIGN_CENTER
+    title.add_constant_override("font_size", 12)
+    title.add_color_override("font_color", Color(0.91, 0.87, 0.77))
+    box.add_child(title)
+
+    var amount = Label.new()
+    amount.text = value
+    amount.rect_position = Vector2(4, 31)
+    amount.rect_size = Vector2(rect.size.x - 8, 35)
+    amount.align = Label.ALIGN_CENTER
+    amount.valign = Label.VALIGN_CENTER
+    amount.add_constant_override("font_size", 22)
+    amount.add_color_override("font_color", Color(1.0, 0.95, 0.84))
+    box.add_child(amount)
+    return amount
 
 
 func _make_panel(root, title_text, description):
@@ -877,14 +949,11 @@ func _open_robot_shop():
     shop_panel.visible = true
     _refresh_ui()
 
-func _enter_build_mode():
-    # Build is a placement mode. Individual site buttons handle construction.
+func _open_build_menu():
     _close_panels()
-    build_mode = not build_mode
-    if build_mode:
-        hint_label.text = "Build mode: tap a construction site to build."
-    else:
-        hint_label.text = "Build mode closed."
+    build_mode = false
+    build_panel.visible = true
+    hint_label.text = "Building requirements are shown separately. Tap the hammer at the site to construct."
     _refresh_ui()
 
 func _request_build_spawner():
@@ -1281,12 +1350,23 @@ func _refresh_ui():
     if is_instance_valid(spawner_remove_robot_button):
         _set_button_enabled(spawner_remove_robot_button, spawner_built and spawner_assigned_robots > 0)
         spawner_remove_robot_button.text = "−"
-    if is_instance_valid(spawner_button):
-        _set_button_enabled(spawner_button, not spawner_built and prestige_count >= SPAWNER_prestige_REQUIREMENT and currency_stone >= SPAWNER_BUILD_COST)
+    if is_instance_valid(build_prestige_value_label):
+        build_prestige_value_label.text = "%d" % SPAWNER_prestige_REQUIREMENT
+    if is_instance_valid(build_stone_value_label):
+        build_stone_value_label.text = "%d" % SPAWNER_BUILD_COST
+    if is_instance_valid(build_status_label):
         if spawner_built:
-            spawner_button.text = "Stone Spawner Built"
+            build_status_label.text = "BUILT  •  Stone Spawner is already constructed"
+            build_status_label.add_color_override("font_color", Color(0.58, 0.88, 0.61))
+        elif prestige_count < SPAWNER_prestige_REQUIREMENT:
+            build_status_label.text = "LOCKED  •  Reach Prestige %d to unlock" % SPAWNER_prestige_REQUIREMENT
+            build_status_label.add_color_override("font_color", Color(0.96, 0.63, 0.48))
+        elif currency_stone < SPAWNER_BUILD_COST:
+            build_status_label.text = "Need %d more stones  •  Tap the hammer at the site" % (SPAWNER_BUILD_COST - currency_stone)
+            build_status_label.add_color_override("font_color", Color(0.96, 0.72, 0.48))
         else:
-            spawner_button.text = "Build Stone Spawner - %d Stones" % SPAWNER_BUILD_COST
+            build_status_label.text = "AVAILABLE  •  Tap the hammer at the site to build"
+            build_status_label.add_color_override("font_color", Color(0.67, 0.91, 0.68))
     if is_instance_valid(prestige_button):
         prestige_button.text = ""
     if is_instance_valid(prestige_panel) and prestige_panel.visible:
