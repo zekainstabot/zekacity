@@ -2405,28 +2405,8 @@ func _draw():
         Vector2(108, 730), Vector2(88, 700)
     ]), Color(0.22, 0.145, 0.10, 0.72))
 
-    # A rough, exposed rock face frames the entrance. These overlapping
-    # strata create a chipped, eroded lip instead of a clean polygon cutout.
-    draw_colored_polygon(PoolVector2Array([
-        Vector2(-5, 452), Vector2(9, 456), Vector2(18, 468),
-        Vector2(14, 481), Vector2(8, 491), Vector2(3, 510),
-        Vector2(-4, 516)
-    ]), Color(0.35, 0.23, 0.16, 1.0))
-    draw_colored_polygon(PoolVector2Array([
-        Vector2(-4, 516), Vector2(8, 520), Vector2(17, 536),
-        Vector2(21, 553), Vector2(15, 569), Vector2(5, 576),
-        Vector2(-5, 568)
-    ]), Color(0.43, 0.29, 0.19, 1.0))
-    draw_colored_polygon(PoolVector2Array([
-        Vector2(-4, 568), Vector2(7, 575), Vector2(17, 591),
-        Vector2(27, 603), Vector2(24, 619), Vector2(12, 625),
-        Vector2(-5, 610)
-    ]), Color(0.31, 0.20, 0.14, 1.0))
-    draw_colored_polygon(PoolVector2Array([
-        Vector2(-5, 610), Vector2(9, 617), Vector2(18, 633),
-        Vector2(20, 650), Vector2(11, 666), Vector2(-5, 674)
-    ]), Color(0.40, 0.27, 0.18, 1.0))
-
+    # Keep the mouth aperture clear: the previous rock-face slabs crossed
+    # the entrance itself and visually sealed the passage. Frame only its rim.
     # Broken upper and lower ledges overlap the soil, with visible rock planes.
     draw_colored_polygon(PoolVector2Array([
         Vector2(-4, 454), Vector2(10, 458), Vector2(24, 470),
