@@ -2405,27 +2405,80 @@ func _draw():
         Vector2(108, 730), Vector2(88, 700)
     ]), Color(0.22, 0.145, 0.10, 0.72))
 
-    # Exposed, broken rock around the mouth; the opening begins exactly at ground level.
-    draw_polyline(PoolVector2Array([
-        Vector2(0, 462), Vector2(3, 474), Vector2(6, 490),
-        Vector2(9, 510), Vector2(14, 533), Vector2(22, 557),
-        Vector2(34, 580), Vector2(50, 602)
-    ]), Color(0.72, 0.53, 0.34, 0.95), 3.0, true)
-    draw_polyline(PoolVector2Array([
-        Vector2(0, 523), Vector2(8, 535), Vector2(16, 552),
-        Vector2(27, 574), Vector2(43, 596), Vector2(64, 617)
-    ]), Color(0.19, 0.12, 0.08, 0.95), 4.0, true)
+    # A rough, exposed rock face frames the entrance. These overlapping
+    # strata create a chipped, eroded lip instead of a clean polygon cutout.
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(-5, 452), Vector2(9, 456), Vector2(18, 468),
+        Vector2(14, 481), Vector2(8, 491), Vector2(3, 510),
+        Vector2(-4, 516)
+    ]), Color(0.35, 0.23, 0.16, 1.0))
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(-4, 516), Vector2(8, 520), Vector2(17, 536),
+        Vector2(21, 553), Vector2(15, 569), Vector2(5, 576),
+        Vector2(-5, 568)
+    ]), Color(0.43, 0.29, 0.19, 1.0))
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(-4, 568), Vector2(7, 575), Vector2(17, 591),
+        Vector2(27, 603), Vector2(24, 619), Vector2(12, 625),
+        Vector2(-5, 610)
+    ]), Color(0.31, 0.20, 0.14, 1.0))
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(-5, 610), Vector2(9, 617), Vector2(18, 633),
+        Vector2(20, 650), Vector2(11, 666), Vector2(-5, 674)
+    ]), Color(0.40, 0.27, 0.18, 1.0))
 
-    # Natural fractures and strata follow the rock instead of forming a neat frame.
+    # Broken upper and lower ledges overlap the soil, with visible rock planes.
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(-4, 454), Vector2(10, 458), Vector2(24, 470),
+        Vector2(39, 474), Vector2(52, 486), Vector2(48, 497),
+        Vector2(34, 491), Vector2(22, 483), Vector2(9, 479),
+        Vector2(1, 488)
+    ]), Color(0.58, 0.40, 0.27, 1.0))
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(-3, 666), Vector2(11, 658), Vector2(23, 665),
+        Vector2(35, 680), Vector2(51, 691), Vector2(60, 704),
+        Vector2(49, 711), Vector2(32, 699), Vector2(16, 686),
+        Vector2(3, 681)
+    ]), Color(0.47, 0.31, 0.21, 1.0))
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(7, 478), Vector2(17, 474), Vector2(27, 480),
+        Vector2(33, 490), Vector2(29, 503), Vector2(19, 500),
+        Vector2(12, 492)
+    ]), Color(0.73, 0.54, 0.36, 1.0))
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(5, 641), Vector2(17, 635), Vector2(29, 642),
+        Vector2(37, 655), Vector2(31, 668), Vector2(17, 663),
+        Vector2(9, 654)
+    ]), Color(0.66, 0.45, 0.29, 1.0))
+
+    # The inner rim is darker and undercut; the mouth stays open and readable.
     draw_polyline(PoolVector2Array([
-        Vector2(8, 490), Vector2(13, 505), Vector2(17, 521)
-    ]), Color(0.88, 0.68, 0.45, 0.78), 2.0, true)
+        Vector2(1, 478), Vector2(5, 492), Vector2(7, 512),
+        Vector2(13, 532), Vector2(23, 548), Vector2(39, 562),
+        Vector2(57, 574), Vector2(78, 585)
+    ]), Color(0.13, 0.085, 0.06, 1.0), 5.0, true)
     draw_polyline(PoolVector2Array([
-        Vector2(22, 548), Vector2(30, 563), Vector2(39, 576)
-    ]), Color(0.48, 0.31, 0.20, 0.85), 2.0, true)
+        Vector2(1, 674), Vector2(7, 689), Vector2(18, 709),
+        Vector2(34, 729), Vector2(54, 744), Vector2(79, 751)
+    ]), Color(0.13, 0.085, 0.06, 1.0), 5.0, true)
+
+    # Exposed mineral bands and fractures follow the irregular rock face.
     draw_polyline(PoolVector2Array([
-        Vector2(50, 604), Vector2(62, 617), Vector2(76, 628)
-    ]), Color(0.62, 0.42, 0.27, 0.72), 2.0, true)
+        Vector2(-2, 460), Vector2(11, 466), Vector2(21, 478),
+        Vector2(28, 481), Vector2(39, 489)
+    ]), Color(0.84, 0.66, 0.46, 0.95), 2.5, true)
+    draw_polyline(PoolVector2Array([
+        Vector2(8, 520), Vector2(16, 534), Vector2(19, 548),
+        Vector2(27, 559)
+    ]), Color(0.73, 0.51, 0.33, 0.9), 2.0, true)
+    draw_polyline(PoolVector2Array([
+        Vector2(1, 579), Vector2(13, 590), Vector2(22, 605),
+        Vector2(35, 614)
+    ]), Color(0.18, 0.12, 0.085, 0.95), 2.5, true)
+    draw_polyline(PoolVector2Array([
+        Vector2(8, 643), Vector2(19, 651), Vector2(29, 666),
+        Vector2(43, 679)
+    ]), Color(0.79, 0.57, 0.37, 0.9), 2.0, true)
     draw_polyline(PoolVector2Array([
         Vector2(226, 674), Vector2(253, 667), Vector2(281, 671),
         Vector2(308, 664), Vector2(337, 671), Vector2(365, 665),
@@ -2435,6 +2488,22 @@ func _draw():
         Vector2(52, 790), Vector2(81, 801), Vector2(109, 798),
         Vector2(139, 807), Vector2(168, 800)
     ]), Color(0.34, 0.23, 0.16, 0.8), 2.0, true)
+
+    # A few small fractured chips at the edge make the silhouette less uniform.
+    for chip in [
+        [38.0, 501.0, 7.0], [48.0, 518.0, 5.0], [31.0, 590.0, 6.0],
+        [47.0, 630.0, 5.0], [61.0, 718.0, 6.0], [88.0, 754.0, 4.0]
+    ]:
+        var chip_x = chip[0]
+        var chip_y = chip[1]
+        var chip_size = chip[2]
+        draw_colored_polygon(PoolVector2Array([
+            Vector2(chip_x - chip_size, chip_y),
+            Vector2(chip_x - 2.0, chip_y - chip_size * 0.7),
+            Vector2(chip_x + chip_size, chip_y - chip_size * 0.2),
+            Vector2(chip_x + chip_size * 0.4, chip_y + chip_size),
+            Vector2(chip_x - chip_size * 0.5, chip_y + chip_size * 0.6)
+        ]), Color(0.51, 0.35, 0.23, 0.95))
 
     # A few naturally tapered ceiling formations and loose floor stones.
     for stalactite in [
