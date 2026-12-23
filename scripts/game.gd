@@ -2359,23 +2359,24 @@ func _draw():
     # The cave is a rounded hollow cut out of the cream soil.
     # Local x coordinates are offset by CAVE_START_X; contours match collision points.
     draw_set_transform(Vector2(CAVE_START_X, 0.0), 0.0, Vector2.ONE)
-    var cave_outline = PoolVector2Array([
-        Vector2(0, 478), Vector2(5, 481), Vector2(10, 490),
-        Vector2(16, 505), Vector2(20, 522), Vector2(27, 538),
-        Vector2(39, 551), Vector2(55, 565), Vector2(75, 579),
-        Vector2(99, 591), Vector2(127, 602), Vector2(157, 610),
-        Vector2(190, 615), Vector2(224, 617), Vector2(258, 616),
-        Vector2(292, 613), Vector2(326, 613), Vector2(360, 611),
-        Vector2(394, 614), Vector2(430, 612),
-        Vector2(430, 792), Vector2(394, 795), Vector2(360, 791),
-        Vector2(326, 794), Vector2(292, 790), Vector2(258, 794),
-        Vector2(224, 790), Vector2(190, 793), Vector2(157, 791),
-        Vector2(127, 787), Vector2(99, 779), Vector2(75, 767),
-        Vector2(55, 754), Vector2(39, 741), Vector2(27, 726),
-        Vector2(18, 710), Vector2(10, 693), Vector2(4, 680),
-        Vector2(0, 674)
-    ])
+    # Build the visible cave fill from the exact same roof/floor points used by physics.
+    # This guarantees the gray cave overlaps the cream soil edge instead of leaving seams.
+    var cave_outline = PoolVector2Array()
+    for roof_point in cave_roof_points:
+        cave_outline.append(Vector2(roof_point.x - CAVE_START_X, roof_point.y))
+    for floor_index in range(cave_floor_points.size() - 1, -1, -1):
+        var floor_point = cave_floor_points[floor_index]
+        cave_outline.append(Vector2(floor_point.x - CAVE_START_X, floor_point.y))
     draw_colored_polygon(cave_outline, Color(0.31, 0.33, 0.34, 1.0))
+    # Solid gray overdraw at the boundary intentionally overlaps the cream soil.
+    var cave_roof_visual = PoolVector2Array()
+    var cave_floor_visual = PoolVector2Array()
+    for roof_point in cave_roof_points:
+        cave_roof_visual.append(Vector2(roof_point.x - CAVE_START_X, roof_point.y))
+    for floor_point in cave_floor_points:
+        cave_floor_visual.append(Vector2(floor_point.x - CAVE_START_X, floor_point.y))
+    draw_polyline(cave_roof_visual, Color(0.31, 0.33, 0.34, 1.0), 9.0, true)
+    draw_polyline(cave_floor_visual, Color(0.31, 0.33, 0.34, 1.0), 9.0, true)
     draw_colored_polygon(PoolVector2Array([
         Vector2(3, 484), Vector2(10, 496), Vector2(18, 520),
         Vector2(29, 540), Vector2(45, 557), Vector2(68, 574),
