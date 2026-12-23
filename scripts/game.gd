@@ -26,7 +26,8 @@ const CAVE_END_X = 478.0
 const CAVE_ROOF_Y = 660.0
 const CAVE_FLOOR = 820.0
 const CAVE_MOUTH_TOP_Y = 478.0
-const CAVE_MOUTH_BOTTOM_Y = 558.0
+const CAVE_MOUTH_BOTTOM_Y = 674.0
+const CAVE_MOUTH_WIDTH = 80.0
 const GRAVITY = 820.0
 const ROCK_RADIUS = 9.0
 const ROBOT_CAVE_DROP_TARGET = Vector2(180.0, SURFACE_Y - 25.0)
@@ -186,12 +187,12 @@ func _ready():
         Vector2(450, 614), Vector2(CAVE_END_X, 612)
     ]
     cave_floor_points = [
-        Vector2(48, 558), Vector2(55, 574), Vector2(66, 594),
-        Vector2(82, 615), Vector2(102, 638), Vector2(126, 655),
-        Vector2(154, 665), Vector2(184, 671), Vector2(214, 674),
-        Vector2(244, 670), Vector2(274, 676), Vector2(304, 671),
-        Vector2(334, 677), Vector2(364, 672), Vector2(394, 678),
-        Vector2(424, 672), Vector2(450, 676), Vector2(CAVE_END_X, 674)
+        Vector2(48, 674), Vector2(55, 690), Vector2(66, 710),
+        Vector2(82, 730), Vector2(102, 744), Vector2(126, 750),
+        Vector2(154, 752), Vector2(184, 752), Vector2(214, 750),
+        Vector2(244, 748), Vector2(274, 752), Vector2(304, 748),
+        Vector2(334, 754), Vector2(364, 750), Vector2(394, 756),
+        Vector2(424, 750), Vector2(450, 754), Vector2(CAVE_END_X, 752)
     ]
     save_loaded = _load_game()
     if not save_loaded:
