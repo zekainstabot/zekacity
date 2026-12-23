@@ -2361,34 +2361,40 @@ func _draw():
     # The silhouette is deliberately asymmetrical: a broken grass lip, a sloping
     # passage, then a wider irregular cavern. Visual only; collision bounds stay fixed.
     var cave_outline = PoolVector2Array([
-        Vector2(0, 478), Vector2(5, 480), Vector2(12, 512),
-        Vector2(18, 530), Vector2(28, 548), Vector2(42, 566),
-        Vector2(60, 578), Vector2(82, 592), Vector2(108, 604),
-        Vector2(138, 612), Vector2(170, 619), Vector2(205, 622),
-        Vector2(240, 620), Vector2(270, 614), Vector2(300, 610),
-        Vector2(330, 613), Vector2(360, 609), Vector2(395, 614),
-        Vector2(430, 610), Vector2(430, 794), Vector2(395, 798),
-        Vector2(365, 792), Vector2(335, 797), Vector2(305, 791),
-        Vector2(275, 796), Vector2(245, 790), Vector2(215, 794),
-        Vector2(184, 791), Vector2(154, 785), Vector2(126, 774),
-        Vector2(102, 758), Vector2(82, 738), Vector2(66, 716),
-        Vector2(55, 692), Vector2(48, 674), Vector2(0, 674)
+        # The first 80 world pixels form the actual entrance passage.
+        # These points mirror the physical roof/floor contours above.
+        Vector2(0, 478), Vector2(4, 481), Vector2(10, 491),
+        Vector2(12, 512), Vector2(18, 530), Vector2(29, 544),
+        Vector2(43, 548), Vector2(62, 568), Vector2(80, 583),
+        # Beyond the 80px mouth, the passage opens into the main cavern.
+        Vector2(108, 598), Vector2(138, 610), Vector2(170, 619),
+        Vector2(205, 622), Vector2(240, 620), Vector2(270, 614),
+        Vector2(300, 610), Vector2(330, 613), Vector2(360, 609),
+        Vector2(395, 614), Vector2(430, 610), Vector2(430, 794),
+        Vector2(395, 798), Vector2(365, 792), Vector2(335, 797),
+        Vector2(305, 791), Vector2(275, 796), Vector2(245, 790),
+        Vector2(215, 794), Vector2(184, 791), Vector2(154, 785),
+        Vector2(126, 774), Vector2(102, 758), Vector2(80, 750),
+        Vector2(54, 744), Vector2(34, 730), Vector2(18, 710),
+        Vector2(7, 690), Vector2(0, 674)
     ])
     draw_colored_polygon(cave_outline, Color(0.29, 0.19, 0.13, 1.0))
 
     # A warm, softly lit cavern floor and walls; the interior remains readable
     # without a lamp or global light source.
     draw_colored_polygon(PoolVector2Array([
-        Vector2(0, 482), Vector2(8, 485), Vector2(17, 507),
-        Vector2(31, 533), Vector2(50, 557), Vector2(74, 578),
-        Vector2(103, 594), Vector2(136, 605), Vector2(172, 612),
-        Vector2(210, 615), Vector2(250, 612), Vector2(290, 606),
-        Vector2(330, 608), Vector2(370, 605), Vector2(430, 606),
+        Vector2(0, 482), Vector2(4, 484), Vector2(10, 494),
+        Vector2(12, 514), Vector2(18, 532), Vector2(29, 546),
+        Vector2(43, 550), Vector2(62, 570), Vector2(80, 585),
+        Vector2(108, 600), Vector2(138, 612), Vector2(172, 618),
+        Vector2(210, 621), Vector2(250, 618), Vector2(290, 612),
+        Vector2(330, 614), Vector2(370, 611), Vector2(430, 608),
         Vector2(430, 786), Vector2(390, 789), Vector2(350, 785),
         Vector2(310, 789), Vector2(270, 784), Vector2(230, 787),
         Vector2(190, 783), Vector2(154, 777), Vector2(124, 766),
-        Vector2(98, 750), Vector2(76, 730), Vector2(60, 706),
-        Vector2(51, 682), Vector2(0, 674)
+        Vector2(102, 758), Vector2(80, 750), Vector2(54, 744),
+        Vector2(34, 730), Vector2(18, 710), Vector2(7, 690),
+        Vector2(0, 674)
     ]), Color(0.16, 0.105, 0.075, 1.0))
     draw_colored_polygon(PoolVector2Array([
         Vector2(88, 628), Vector2(130, 645), Vector2(178, 653),
