@@ -348,7 +348,7 @@ func _test_cave_geometry_and_lighting(game):
         "cave mouth must keep a visible 48px gap from the phone edge")
     _expect(game.CAVE_END_X == 478.0,
         "cave chamber must extend about six finger widths")
-    _expect(game.CAVE_MOUTH_BOTTOM_Y - game.CAVE_MOUTH_TOP_Y == 196.0 and game.CAVE_MOUTH_WIDTH == 80.0,
+    _expect(game.CAVE_MOUTH_BOTTOM_Y - game.CAVE_MOUTH_TOP_Y == 196.0 and game.CAVE_MOUTH_WIDTH == 80.0 and game.CAVE_MOUTH_END_X == 128.0,
         "cave mouth must retain 196px height and 80px width")
     _expect(game.CAVE_FLOOR - game.CAVE_ROOF_Y == 160.0,
         "cave chamber must remain about two to three finger heights")
