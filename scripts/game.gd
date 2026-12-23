@@ -29,6 +29,7 @@ const CAVE_MOUTH_TOP_Y = 478.0
 const CAVE_MOUTH_BOTTOM_Y = 674.0
 const CAVE_MOUTH_WIDTH = 80.0
 const CAVE_MOUTH_END_X = CAVE_START_X + CAVE_MOUTH_WIDTH
+const CAVE_EDGE_OVERDRAW_WIDTH = 9.0
 const GRAVITY = 820.0
 const ROCK_RADIUS = 9.0
 const ROBOT_CAVE_DROP_TARGET = Vector2(180.0, SURFACE_Y - 25.0)
@@ -2284,6 +2285,18 @@ func _crossed_cave_gate(previous_pos, current_pos):
     # The accepted gate is the actual dark aperture visible at the left edge.
     return crossing_y >= CAVE_MOUTH_TOP_Y and crossing_y <= _cave_floor_y(CAVE_START_X)
 
+
+func _build_cave_outline():
+    # Single source of truth for the cave fill: exactly the same contours
+    # queried by _cave_roof_y() and _cave_floor_y() for rock collisions.
+    var outline = PoolVector2Array()
+    for point in cave_roof_points:
+        outline.append(Vector2(point.x - CAVE_START_X, point.y))
+    for index in range(cave_floor_points.size() - 1, -1, -1):
+        var point = cave_floor_points[index]
+        outline.append(Vector2(point.x - CAVE_START_X, point.y))
+    return outline
+
 func _draw():
     # Storybook-style outdoor world: layered blue sky, distant hills and soft clouds.
     draw_rect(Rect2(0, 0, WORLD_W, 430), SKY_HORIZON_COLOR, true)
@@ -2361,12 +2374,7 @@ func _draw():
     draw_set_transform(Vector2(CAVE_START_X, 0.0), 0.0, Vector2.ONE)
     # Build the visible cave fill from the exact same roof/floor points used by physics.
     # This guarantees the gray cave overlaps the cream soil edge instead of leaving seams.
-    var cave_outline = PoolVector2Array()
-    for roof_point in cave_roof_points:
-        cave_outline.append(Vector2(roof_point.x - CAVE_START_X, roof_point.y))
-    for floor_index in range(cave_floor_points.size() - 1, -1, -1):
-        var floor_point = cave_floor_points[floor_index]
-        cave_outline.append(Vector2(floor_point.x - CAVE_START_X, floor_point.y))
+    var cave_outline = _build_cave_outline()
     draw_colored_polygon(cave_outline, Color(0.31, 0.33, 0.34, 1.0))
     # Solid gray overdraw at the boundary intentionally overlaps the cream soil.
     var cave_roof_visual = PoolVector2Array()
@@ -2375,21 +2383,8 @@ func _draw():
         cave_roof_visual.append(Vector2(roof_point.x - CAVE_START_X, roof_point.y))
     for floor_point in cave_floor_points:
         cave_floor_visual.append(Vector2(floor_point.x - CAVE_START_X, floor_point.y))
-    draw_polyline(cave_roof_visual, Color(0.31, 0.33, 0.34, 1.0), 9.0, true)
-    draw_polyline(cave_floor_visual, Color(0.31, 0.33, 0.34, 1.0), 9.0, true)
-    draw_colored_polygon(PoolVector2Array([
-        Vector2(3, 484), Vector2(10, 496), Vector2(18, 520),
-        Vector2(29, 540), Vector2(45, 557), Vector2(68, 574),
-        Vector2(95, 589), Vector2(126, 601), Vector2(160, 609),
-        Vector2(196, 614), Vector2(232, 615), Vector2(270, 613),
-        Vector2(308, 611), Vector2(348, 610), Vector2(390, 612),
-        Vector2(427, 612), Vector2(427, 788), Vector2(390, 790),
-        Vector2(348, 788), Vector2(308, 789), Vector2(270, 787),
-        Vector2(232, 788), Vector2(196, 788), Vector2(160, 786),
-        Vector2(126, 781), Vector2(95, 772), Vector2(68, 760),
-        Vector2(45, 744), Vector2(29, 726), Vector2(18, 706),
-        Vector2(10, 686), Vector2(3, 674)
-    ]), CAVE_INTERIOR_COLOR)
+    draw_polyline(cave_roof_visual, Color(0.31, 0.33, 0.34, 1.0), CAVE_EDGE_OVERDRAW_WIDTH, true)
+    draw_polyline(cave_floor_visual, Color(0.31, 0.33, 0.34, 1.0), CAVE_EDGE_OVERDRAW_WIDTH, true)
 
     # Soft rounded rock strata and shallow recesses; no pointed cave corners.
     draw_colored_polygon(PoolVector2Array([
