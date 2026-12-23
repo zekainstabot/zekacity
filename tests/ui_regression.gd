@@ -617,11 +617,15 @@ func _test_panel_navigation(game):
     game.build_mode = false
     var build_balance_before = game.currency_stone
     game.build_button.emit_signal("pressed")
-    _expect(not game.build_panel.visible, "Build navigation must not open a Build panel")
-    _expect(game.build_mode, "main BUILD button must remain available for future construction placement")
-    _expect(not game.spawner_built, "selecting Build alone must not construct the Spawner")
+    _expect(game.build_panel.visible, "Build navigation must open the building list")
+    _expect(not game.spawner_built, "opening Build alone must not construct the Spawner")
     _expect(is_equal_approx(game.currency_stone, build_balance_before),
-        "selecting Build alone must not deduct stones")
+        "opening Build must not deduct stones")
+    _expect(game.build_prestige_value_label.text == str(game.SPAWNER_prestige_REQUIREMENT),
+        "building list must show Prestige requirement in its own box")
+    _expect(game.build_stone_value_label.text == str(game.SPAWNER_BUILD_COST),
+        "building list must show Stone requirement in its own box")
+    game._close_panels()
     game.spawner_site_button.emit_signal("pressed")
     _expect(game.spawner_built, "tapping the construction site must construct the Spawner")
     _expect(is_equal_approx(game.currency_stone, build_balance_before - game.SPAWNER_BUILD_COST),
