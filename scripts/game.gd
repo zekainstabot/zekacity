@@ -9,6 +9,7 @@ const BUILDING_MIN_GAP_LARGE = 37.0
 const BUILDING_MAP_EDGE_MARGIN = 35.0
 const SCREEN_W = 720
 const SCREEN_H = 1280
+const HUD_SAFE_TOP = 52.0
 const WORLD_Y_SCALE = 1.0
 const SURFACE_Y = 480.0
 const SKY_TOP_COLOR = Color(0.20, 0.52, 0.84)
@@ -268,7 +269,7 @@ func _make_ui():
     # Three compact resource rows with font-safe, readable icon initials.
     stone_counter_label = Label.new()
     stone_counter_label.text = "S  STONE: 0"
-    stone_counter_label.rect_position = Vector2(18, 10)
+    stone_counter_label.rect_position = Vector2(18, 10 + HUD_SAFE_TOP)
     stone_counter_label.rect_size = Vector2(155, 25)
     stone_counter_label.add_color_override("font_color", Color(1.0, 0.88, 0.68))
     stone_counter_label.add_constant_override("outline_size", 2)
@@ -276,7 +277,7 @@ func _make_ui():
 
     zeka_counter_label = Label.new()
     zeka_counter_label.text = "Z  ZEKA: 0"
-    zeka_counter_label.rect_position = Vector2(18, 39)
+    zeka_counter_label.rect_position = Vector2(18, 39 + HUD_SAFE_TOP)
     zeka_counter_label.rect_size = Vector2(155, 25)
     zeka_counter_label.add_color_override("font_color", Color(1.0, 0.82, 0.35))
     zeka_counter_label.add_constant_override("outline_size", 2)
@@ -284,7 +285,7 @@ func _make_ui():
 
     prestige_counter_label = Label.new()
     prestige_counter_label.text = "P  PRESTIGE: 0"
-    prestige_counter_label.rect_position = Vector2(18, 68)
+    prestige_counter_label.rect_position = Vector2(18, 68 + HUD_SAFE_TOP)
     prestige_counter_label.rect_size = Vector2(155, 25)
     prestige_counter_label.add_color_override("font_color", Color(0.78, 0.83, 1.0))
     prestige_counter_label.add_constant_override("outline_size", 2)
@@ -292,7 +293,7 @@ func _make_ui():
 
     # Centered level progress bar at the top of the portrait HUD.
     level_bar_background = Panel.new()
-    level_bar_background.rect_position = Vector2(180, 62)
+    level_bar_background.rect_position = Vector2(180, 62 + HUD_SAFE_TOP)
     level_bar_background.rect_size = Vector2(360, 24)
     var level_bar_style = StyleBoxFlat.new()
     level_bar_style.bg_color = Color(0.055, 0.07, 0.085, 0.96)
@@ -316,7 +317,7 @@ func _make_ui():
     level_bar_background.add_child(level_label)
 
     hint_label = Label.new()
-    hint_label.rect_position = Vector2(20, 96)
+    hint_label.rect_position = Vector2(20, 96 + HUD_SAFE_TOP)
     hint_label.rect_size = Vector2(680, 25)
     hint_label.add_color_override("font_color", Color(1.0, 0.96, 0.86))
     root.add_child(hint_label)
