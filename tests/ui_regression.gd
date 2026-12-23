@@ -352,7 +352,7 @@ func _test_cave_geometry_and_lighting(game):
         "cave mouth must remain about one finger high")
     _expect(game.CAVE_FLOOR - game.CAVE_ROOF_Y == 160.0,
         "cave chamber must remain about two to three finger heights")
-    _expect(is_equal_approx(game.CAVE_MOUTH_TOP_Y, 478.0) and is_equal_approx(game.CAVE_MOUTH_BOTTOM_Y, game.CAVE_MOUTH_BOTTOM_Y),
+    _expect(is_equal_approx(game.CAVE_MOUTH_TOP_Y, 478.0) and is_equal_approx(game.CAVE_MOUTH_BOTTOM_Y, game._cave_floor_y(48.0)),
         "delivery gate must match the full visible vertical cave aperture")
     var cave_source = game.get_script().source_code
     _expect(cave_source.find("Vector2(18, 530)") >= 0 and cave_source.find("Vector2(170, 619)") >= 0,
