@@ -12,13 +12,12 @@ func _run():
 
     var game = script.new()
     game.cave_roof_points = [
-        Vector2(48, 478), Vector2(52, 482), Vector2(58, 492),
-        Vector2(64, 510), Vector2(72, 528), Vector2(84, 544),
-        Vector2(100, 557), Vector2(120, 572), Vector2(145, 586),
-        Vector2(174, 598), Vector2(205, 606), Vector2(238, 611),
-        Vector2(272, 612), Vector2(306, 609), Vector2(340, 610),
-        Vector2(374, 608), Vector2(408, 611), Vector2(442, 609),
-        Vector2(478, 610)
+        Vector2(48, 478), Vector2(53, 479), Vector2(60, 482),
+        Vector2(68, 489), Vector2(77, 500), Vector2(88, 514),
+        Vector2(102, 529), Vector2(120, 543), Vector2(142, 556),
+        Vector2(168, 568), Vector2(198, 579), Vector2(232, 588),
+        Vector2(270, 596), Vector2(310, 602), Vector2(350, 605),
+        Vector2(390, 607), Vector2(430, 608), Vector2(478, 610)
     ]
     game.cave_floor_points = [
         Vector2(48, 674), Vector2(53, 688), Vector2(62, 704),
