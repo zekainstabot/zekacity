@@ -17,8 +17,13 @@ const SKY_HORIZON_COLOR = Color(0.57, 0.78, 0.91)
 const SKY_CLOUD_COLOR = Color(0.96, 0.97, 0.94)
 const GROUND_GRASS_COLOR = Color(0.20, 0.43, 0.19)
 const GROUND_GRASS_EDGE_COLOR = Color(0.27, 0.51, 0.22)
-const GROUND_SOIL_COLOR = Color(0.83, 0.75, 0.61)
-const CAVE_INTERIOR_COLOR = Color(0.48, 0.50, 0.51)
+const GROUND_SOIL_COLOR = Color(0.79, 0.70, 0.55)
+const GROUND_SOIL_LIGHT_COLOR = Color(0.88, 0.80, 0.66, 0.72)
+const GROUND_SOIL_MID_COLOR = Color(0.68, 0.57, 0.42, 0.34)
+const CAVE_INTERIOR_COLOR = Color(0.38, 0.40, 0.41)
+const ROCK_BASE_COLOR = Color(0.39, 0.40, 0.40)
+const ROCK_LIGHT_COLOR = Color(0.64, 0.65, 0.63)
+const ROCK_DARK_COLOR = Color(0.25, 0.27, 0.28)
 const CAVE_LIGHT_COLOR = Color(0.72, 0.74, 0.74, 0.16)
 const CAVE_ROOF_LINE_COLOR = Color(0.70, 0.72, 0.73, 0.98)
 const CAVE_START_X = 48.0
@@ -2351,7 +2356,7 @@ func _draw():
         Vector2(0, 480), Vector2(250, 487), Vector2(500, 481),
         Vector2(760, 490), Vector2(1010, 482), Vector2(WORLD_W, 488),
         Vector2(WORLD_W, 610), Vector2(0, 610)
-    ]), Color(0.91, 0.83, 0.69, 0.72))
+    ]), GROUND_SOIL_LIGHT_COLOR)
     draw_polyline(PoolVector2Array([
         Vector2(0, 535), Vector2(260, 541), Vector2(520, 534),
         Vector2(790, 544), Vector2(1080, 536), Vector2(WORLD_W, 542)
@@ -2359,7 +2364,7 @@ func _draw():
     draw_polyline(PoolVector2Array([
         Vector2(0, 625), Vector2(300, 619), Vector2(590, 630),
         Vector2(900, 621), Vector2(1190, 629), Vector2(WORLD_W, 622)
-    ]), Color(0.68, 0.58, 0.44, 0.35), 4.0, true)
+    ]), GROUND_SOIL_MID_COLOR, 4.0, true)
     draw_polyline(PoolVector2Array([
         Vector2(0, 790), Vector2(280, 798), Vector2(570, 788),
         Vector2(860, 800), Vector2(1160, 790), Vector2(WORLD_W, 797)
@@ -2375,7 +2380,7 @@ func _draw():
     # Build the visible cave fill from the exact same roof/floor points used by physics.
     # This guarantees the gray cave overlaps the cream soil edge instead of leaving seams.
     var cave_outline = _build_cave_outline()
-    draw_colored_polygon(cave_outline, Color(0.31, 0.33, 0.34, 1.0))
+    draw_colored_polygon(cave_outline, CAVE_INTERIOR_COLOR)
     # Solid gray overdraw at the boundary intentionally overlaps the cream soil.
     var cave_roof_visual = PoolVector2Array()
     var cave_floor_visual = PoolVector2Array()
@@ -2574,8 +2579,18 @@ func _spawner_outlet_position():
 
 
 func _draw_rock(pos, radius):
-    draw_circle(pos, radius, Color(0.43, 0.42, 0.38))
-    draw_circle(pos + Vector2(-2, -2), radius * 0.38, Color(0.62, 0.59, 0.52))
+    # Natural gray stone: cool neutral body, darker lower face and a small
+    # pale mineral highlight instead of the previous brown pebble palette.
+    draw_circle(pos + Vector2(0.8, 1.2), radius * 1.02, ROCK_DARK_COLOR)
+    draw_circle(pos, radius * 0.94, ROCK_BASE_COLOR)
+    draw_colored_polygon(PoolVector2Array([
+        pos + Vector2(-radius * 0.72, -radius * 0.10),
+        pos + Vector2(-radius * 0.28, -radius * 0.78),
+        pos + Vector2(radius * 0.30, -radius * 0.68),
+        pos + Vector2(radius * 0.68, -radius * 0.08),
+        pos + Vector2(radius * 0.10, radius * 0.18)
+    ]), ROCK_LIGHT_COLOR)
+    draw_circle(pos + Vector2(-radius * 0.30, -radius * 0.34), radius * 0.16, Color(0.76, 0.77, 0.74))
 
 # Faded ivory enamel, old oxblood tin, tarnished brass and dark iron.
 # The light shell stays distinct from the earth while the painted body feels aged.
