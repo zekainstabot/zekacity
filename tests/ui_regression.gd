@@ -156,6 +156,16 @@ func _test_save_restore(game):
         "save must restore loose rocks and Vector2 position")
 
 func _test_resource_hud_labels(game):
+    _expect(game.stone_counter_label.rect_position.y >= game.HUD_SAFE_TOP,
+        "Stone counter must respect the top safe area")
+    _expect(game.zeka_counter_label.rect_position.y >= game.HUD_SAFE_TOP,
+        "Zeka counter must respect the top safe area")
+    _expect(game.prestige_counter_label.rect_position.y >= game.HUD_SAFE_TOP,
+        "Prestige counter must respect the top safe area")
+    _expect(game.level_bar_background.rect_position.y >= game.HUD_SAFE_TOP,
+        "Level bar must respect the top safe area")
+    _expect(game.hint_label.rect_position.y >= game.HUD_SAFE_TOP,
+        "Hint text must respect the top safe area")
     game.currency_stone = 123.0
     game.zeka_coins = 45
     game.prestige_count = 2
