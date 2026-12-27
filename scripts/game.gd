@@ -2381,18 +2381,6 @@ func _draw():
     # This guarantees the gray cave overlaps the cream soil edge instead of leaving seams.
     var cave_outline = _build_cave_outline()
     draw_colored_polygon(cave_outline, CAVE_INTERIOR_COLOR)
-    # Recessed entrance: a shaded opening following the same left-hand contour
-    # as the collision boundary. Keep the chamber beyond it softly lit.
-    draw_colored_polygon(PoolVector2Array([
-        Vector2(0, 478), Vector2(5, 493), Vector2(12, 510),
-        Vector2(20, 526), Vector2(29, 541), Vector2(40, 555),
-        Vector2(54, 570), Vector2(72, 585), Vector2(94, 598),
-        Vector2(120, 612), Vector2(150, 624),
-        Vector2(139, 645), Vector2(125, 666), Vector2(116, 689),
-        Vector2(105, 710), Vector2(92, 732), Vector2(65, 719),
-        Vector2(44, 704), Vector2(31, 688), Vector2(20, 674),
-        Vector2(14, 674), Vector2(0, 674)
-    ]), Color(0.31, 0.33, 0.34, 1.0))
     # Solid gray overdraw at the boundary intentionally overlaps the cream soil.
     var cave_roof_visual = PoolVector2Array()
     var cave_floor_visual = PoolVector2Array()
@@ -2430,6 +2418,16 @@ func _draw():
     ]), Color(0.34, 0.36, 0.37, 0.9), 3.0, true)
     for pebble in [Vector2(70, 786), Vector2(132, 798), Vector2(226, 798), Vector2(330, 797), Vector2(405, 796)]:
         draw_circle(pebble, 3.0, Color(0.58, 0.60, 0.61, 0.9))
+
+    # A clearly visible dark aperture is drawn LAST so rock decoration cannot
+    # paint over it. Its rectangular face reads as an open tunnel, not a solid wall.
+    var aperture_rect = Rect2(2.0, CAVE_MOUTH_TOP_Y + 2.0, CAVE_MOUTH_WIDTH - 4.0, CAVE_MOUTH_BOTTOM_Y - CAVE_MOUTH_TOP_Y - 4.0)
+    draw_rect(aperture_rect, Color(0.12, 0.14, 0.15, 1.0), true)
+    # A narrow inner bevel and a soft lit edge make the depth legible at phone size.
+    draw_rect(Rect2(CAVE_MOUTH_WIDTH - 8.0, CAVE_MOUTH_TOP_Y + 8.0, 3.0, CAVE_MOUTH_BOTTOM_Y - CAVE_MOUTH_TOP_Y - 16.0), Color(0.23, 0.26, 0.27, 1.0), true)
+    draw_line(Vector2(CAVE_MOUTH_WIDTH - 3.0, CAVE_MOUTH_TOP_Y + 10.0), Vector2(CAVE_MOUTH_WIDTH - 3.0, CAVE_MOUTH_BOTTOM_Y - 10.0), Color(0.58, 0.60, 0.60, 0.85), 3.0, true)
+    draw_line(Vector2(4.0, CAVE_MOUTH_TOP_Y + 3.0), Vector2(CAVE_MOUTH_WIDTH - 4.0, CAVE_MOUTH_TOP_Y + 3.0), Color(0.18, 0.20, 0.21, 1.0), 4.0, true)
+    draw_line(Vector2(4.0, CAVE_MOUTH_BOTTOM_Y - 3.0), Vector2(CAVE_MOUTH_WIDTH - 4.0, CAVE_MOUTH_BOTTOM_Y - 3.0), Color(0.18, 0.20, 0.21, 1.0), 4.0, true)
 
     draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
