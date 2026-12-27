@@ -2381,6 +2381,18 @@ func _draw():
     # This guarantees the gray cave overlaps the cream soil edge instead of leaving seams.
     var cave_outline = _build_cave_outline()
     draw_colored_polygon(cave_outline, CAVE_INTERIOR_COLOR)
+    # Recessed entrance: a shaded opening following the same left-hand contour
+    # as the collision boundary. Keep the chamber beyond it softly lit.
+    draw_colored_polygon(PoolVector2Array([
+        Vector2(0, 478), Vector2(5, 493), Vector2(12, 510),
+        Vector2(20, 526), Vector2(29, 541), Vector2(40, 555),
+        Vector2(54, 570), Vector2(72, 585), Vector2(94, 598),
+        Vector2(120, 612), Vector2(150, 624),
+        Vector2(139, 645), Vector2(125, 666), Vector2(116, 689),
+        Vector2(105, 710), Vector2(92, 732), Vector2(65, 719),
+        Vector2(44, 704), Vector2(31, 688), Vector2(20, 674),
+        Vector2(14, 674), Vector2(0, 674)
+    ]), Color(0.31, 0.33, 0.34, 1.0))
     # Solid gray overdraw at the boundary intentionally overlaps the cream soil.
     var cave_roof_visual = PoolVector2Array()
     var cave_floor_visual = PoolVector2Array()
