@@ -312,8 +312,12 @@ func _test_cave_geometry_and_lighting(game):
         "green foreground must begin below the blue sky and distant ridge")
     _expect(draw_code.find("Color(0.39, 0.57, 0.68, 0.76)") >= 0,
         "distant horizon must use a blue-grey ridge, not green sky")
-    _expect(draw_code.find("draw_colored_polygon(cave_outline, Color(0.31, 0.33, 0.34, 1.0))") >= 0,
-        "cave mouth must have a distinct dark open aperture drawn above the chamber")
+    var aperture_draw_index = draw_code.find("draw_rect(aperture_rect, Color(0.12, 0.14, 0.15, 1.0), true)")
+    var cave_decor_index = draw_code.find("for pebble in [Vector2(70, 786)")
+    _expect(aperture_draw_index > cave_decor_index and aperture_draw_index >= 0,
+        "dark rectangular cave aperture must be drawn after chamber decorations so it stays visibly open")
+    _expect(draw_code.find("draw_line(Vector2(CAVE_MOUTH_WIDTH - 3.0") > aperture_draw_index,
+        "cave opening must have a visible inner depth edge")
     _expect(abs(game.CAVE_MOUTH_TOP_Y - game.SURFACE_Y) <= 3.0,
         "dark cave opening must meet the ground-surface line")
     _expect(draw_code.find("draw_set_transform(Vector2(CAVE_START_X, 0.0)") >= 0 and draw_code.find("_build_cave_outline()") >= 0,
